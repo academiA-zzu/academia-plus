@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# builds
+.next/
+out/
+build/
+dist/
+
+# environment — never commit real values
+.env
+.env.local
+.env.*.local
+
+# vercel
+.vercel
+
+# logs
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# testing
+coverage/
+
+# editor and OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# misc
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,114 @@
+# AcademiA+
+
+**Smart Campus Student Support System** — one platform for students, faculty and administrators.
+
+| | |
+|---|---|
+| Course | Software Project Management (Dr. Hussain) |
+| Team | Nakhkhottro Mustafi (PM) · Asibur Rahman Siam · Kenza Fadel · Fahim MD Furkan Ahamed · Akibul Islam Imon |
+| Build window | 25 November → 20 December 2026 |
+| Stack | Next.js (App Router) · TypeScript · Tailwind · Supabase (Postgres + Auth + Storage) · Vercel |
+
+---
+
+## What it does
+
+| Role | Can |
+|---|---|
+| **Student** | See attendance and the 75 % warning, read notices, submit leave with documents, add activity records, ask EMA questions, take quizzes |
+| **Faculty** | Open an attendance session with a rotating code, see the live list, publish notices and see read receipts, review leave requests, verify activities, build quizzes, view reports |
+| **Admin** | Manage users and roles, create classes, read the audit log |
+
+AI features (EMA assistant, notice summary, document pre-check, attendance risk) are
+assisted, never authoritative: every number comes from a database query, and a human makes
+every decision.
+
+---
+
+## Repository layout
+
+```
+app/                 routes and pages
+  (auth)/login
+  student/  faculty/  admin/
+components/          design system — one owner, everyone reuses it
+lib/
+  supabase/          browser and server clients
+  ai/                EMA, summariser, document check
+  attendance/        session engine, rotating code
+db/
+  schema.sql         run first, in the Supabase SQL editor
+  seed.sql           run second, after creating the five auth users
+docs/                SPM and SRE deliverables
+```
+
+---
+
+## Branches
+
+`main` is protected. Nobody pushes to it. Every change arrives through a pull request.
+
+| Person | Branch | Owns |
+|---|---|---|
+| NK | `nk/auth` | Auth, roles, shell, deployment, security |
+| Fahim | `fahim/attendance` | Attendance engine, rotating code, quizzes |
+| Siam | `siam/notices` | Notices, read receipts, leave, uploads, docs |
+| Kenza | `kenza/ai` | EMA, summariser, document check, QA |
+| Akib | `akib/ui` | Design system, all dashboards |
+
+Merge order on integration day: **Fahim → Siam → Akib → Kenza**.
+
+---
+
+## Rules
+
+1. One branch per person. Never commit to `main`.
+2. Every pull request needs a review from someone who is not the author.
+3. `main` must always run. A broken `main` blocks four other people.
+4. One GitHub issue per work package — the WBS item and the issue share the same name.
+5. Blocked for more than two hours? Say so in the group. Being stuck silently is the only real failure.
+6. New idea during the build goes on a v2.0 list, not into this build.
+
+---
+
+## First run
+
+```bash
+cp .env.example .env.local        # then fill in the values from Supabase
+npm install
+npm run dev                       # http://localhost:3000
+```
+
+### Database
+
+1. Supabase → **SQL Editor** → paste `db/schema.sql` → Run
+2. Supabase → **Storage** → new bucket `documents`, **Private**
+3. Supabase → **Authentication** → create the five users, then edit the email addresses at
+   the top of `db/seed.sql`
+4. Paste `db/seed.sql` → Run
+5. Check: `select * from attendance_stats` should return 66.67 %, 100 % and 75 %
+
+### Secrets
+
+`SUPABASE_SERVICE_ROLE_KEY` and the AI key are **server-only**. They go in `.env.local`
+locally and in Vercel environment variables in production. They never appear in a commit, a
+screenshot or the README. A key that reaches the repository is treated as leaked and is
+rotated the same day.
+
+---
+
+## Milestones
+
+| | Date | Bar |
+|---|---|---|
+| M1 | 30 Nov | Live URL, three roles log in, schema frozen |
+| M2 | 7 Dec | The whole manual workflow works end to end |
+| M3 | 14 Dec | Every feature live; every AI feature has a tested fallback |
+| M4 | 20 Dec | Tested, documented, demo rehearsed, submitted |
+
+---
+
+## Documents
+
+- `PLAN.md` — delivery plan, feature list, budget, risks
+- `WORK_ASSIGNMENT.md` — every task, its owner, its hours and its acceptance test
