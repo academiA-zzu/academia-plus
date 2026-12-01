@@ -4,11 +4,11 @@
 --
 --  BEFORE RUNNING
 --    1. Create four users in Supabase → Authentication → Users:
---         nk@example.com      (admin)
---         siam@example.com    (faculty)
---         kenza@example.com   (student)
---         fahim@example.com   (student)
---         akib@example.com    (student)
+--         nk@zzu.edu.cn      (admin)
+--         siam@zzu.edu.cn    (faculty)
+--         kenza@zzu.edu.cn   (student)
+--         fahim@zzu.edu.cn   (student)
+--         akib@zzu.edu.cn    (student)
 --    2. Replace the five email addresses below with the real ones.
 --    3. Run this file.
 --
@@ -35,15 +35,15 @@ declare
   v_i       integer;
 begin
   -- 1. resolve profiles -------------------------------------------------
-  select id into v_nk    from public.profiles where lower(email) = 'nk@example.com';
-  select id into v_siam  from public.profiles where lower(email) = 'siam@example.com';
-  select id into v_kenza from public.profiles where lower(email) = 'kenza@example.com';
-  select id into v_fahim from public.profiles where lower(email) = 'fahim@example.com';
-  select id into v_akib  from public.profiles where lower(email) = 'akib@example.com';
+  select id into v_nk    from public.profiles where lower(email) = 'nk@zzu.edu.cn';
+  select id into v_siam  from public.profiles where lower(email) = 'siam@zzu.edu.cn';
+  select id into v_kenza from public.profiles where lower(email) = 'kenza@zzu.edu.cn';
+  select id into v_fahim from public.profiles where lower(email) = 'fahim@zzu.edu.cn';
+  select id into v_akib  from public.profiles where lower(email) = 'akib@zzu.edu.cn';
 
   if v_nk is null or v_siam is null or v_kenza is null
      or v_fahim is null or v_akib is null then
-    raise exception 'Create the five auth users first, then edit the emails in seed.sql';
+    raise exception 'Create the five auth users first, then edit the emails at the top of seed.sql';
   end if;
 
   -- 2. roles ------------------------------------------------------------
