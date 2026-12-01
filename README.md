@@ -86,7 +86,7 @@ npm run dev                       # http://localhost:3000
 3. Supabase → **Authentication** → create the five users, then edit the email addresses at
    the top of `db/seed.sql`
 4. Paste `db/seed.sql` → Run
-5. Check: `select * from attendance_stats` should return 66.67 %, 100 % and 75 %
+5. Check: `select * from attendance_stats` should return 50.00 %, 100.00 % and 75.00 %
 
 ### Secrets
 

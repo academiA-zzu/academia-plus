@@ -59,14 +59,20 @@ Three rules decided every assignment:
 
 ## 2. NK — Leader: auth, roles, deployment
 
-### NK-1 · Repository and rules — 25 Nov · 4 h
+### NK-1 · Repository and rules — 26 Nov · 4 h
 
-Create the GitHub **organization** `academia-plus` (not a personal repo) and a **private**
-repository `academia-plus`. Invite all five as owners. Protect `main` so nobody can push to it
-directly. Write `README.md` with the branch names, the PR rule and the module owners.
+Create a **private** repository `academia-plus` and invite all five. Protect `main` so nobody
+can push to it directly. Write `README.md` with the branch names, the PR rule and the module
+owners.
 
-**Why this first:** if the repo owner is one person, losing that account stops all five. An
-organization removes that single point of failure.
+**Status 1 Dec:** repository created at `github.com/nakhkhottro-NK/academia-plus` and the first
+commit is pushed. Two items remain: the organization (needed because branch protection on a
+private repo requires GitHub Pro on a personal account, but is free for an organization) and
+the four collaborator invites.
+
+**Why an organization:** if the repo owner is one person, losing that account stops all five.
+An organization removes that single point of failure. A repository can be transferred later
+without losing history, so the build is not blocked on this.
 
 **Done when:** five people have accepted the invite, `main` is protected, README is visible.
 
@@ -79,8 +85,8 @@ The service-role key never leaves Supabase and never appears in any file.
 **Why:** every other person builds against this database. If the schema moves after 26 Nov,
 five branches break at once.
 
-**Done when:** `select * from attendance_stats` returns three students with 66.67 %, 100 % and
-75 %, and each of the five can open the project in the Supabase dashboard.
+**Done when:** `select * from attendance_stats` returns three students with 50.00 %, 100.00 %
+and 75.00 %, and each of the five can open the project in the Supabase dashboard.
 
 ### NK-3 · Authentication and three roles — 27–30 Nov · 12 h
 

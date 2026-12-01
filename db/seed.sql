@@ -13,9 +13,10 @@
 --    3. Run this file.
 --
 --  What it creates
---    1 class · 5 people · 3 sessions · 1 notice with a read receipt
+--    1 class · 5 people · 4 sessions · 1 notice with a read receipt
 --    1 leave request, so the faculty screen has something to review
---  Kenza ends on 66.67 % so the 75 % alert has something to fire on.
+--  Kenza ends on 50.00 % so the 75 % alert has something to fire on.
+--  Akib ends on exactly 75.00 % - the boundary case: 75 % is not below 75 %.
 -- =====================================================================
 
 do $$
@@ -66,8 +67,8 @@ begin
   values (v_class, v_kenza), (v_class, v_fahim), (v_class, v_akib)
   on conflict do nothing;
 
-  -- 4. three past sessions ---------------------------------------------
-  for v_i in 1..3 loop
+  -- 4. four past sessions ----------------------------------------------
+  for v_i in 1..4 loop
     insert into public.sessions (class_id, topic, session_date, status, created_by)
     values (v_class,
             'Lecture ' || v_i,
@@ -76,7 +77,7 @@ begin
             v_siam)
     returning id into v_session;
 
-    -- Kenza attends 2 of 3 -> 66.67 %, which is below the 75 % threshold
+    -- Kenza attends 2 of 4 -> 50.00 %, which is below the 75 % threshold
     if v_i <= 2 then
       insert into public.attendance (session_id, student_id, status, method, marked_by)
       values (v_session, v_kenza, 'present', 'manual', v_siam)
@@ -87,6 +88,8 @@ begin
     values (v_session, v_fahim, 'present', 'manual', v_siam)
     on conflict do nothing;
 
+    -- Akib is late 3 of 4 -> 75.00 %, exactly on the line: a boundary case,
+    -- because 75 % is NOT below the threshold
     if v_i <= 3 then
       insert into public.attendance (session_id, student_id, status, method, marked_by)
       values (v_session, v_akib, 'late', 'manual', v_siam)
@@ -129,9 +132,9 @@ end $$;
 -- ---------------------------------------------------------------------
 --  CHECK THE RESULT
 -- ---------------------------------------------------------------------
--- Expect Kenza at 66.67 % (below_threshold = true),
---        Fahim at 100 %,
---        Akib  at 75 %.
+-- Expect Kenza at 50.00 % (below_threshold = true),
+--        Fahim at 100.00 %,
+--        Akib  at 75.00 % (below_threshold = false - exactly on the line).
 select p.full_name,
        p.student_no,
        st.sessions_held,

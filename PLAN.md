@@ -341,7 +341,7 @@ A module is DONE only when:
 
 ## 12. Immediate next actions
 
-1. **Today** — create GitHub org `academia-plus`, private repo, add all five as owners
+1. **Today** — create GitHub org `academiaplus-zzu`, private repo, add all five as owners
 2. **Today** — create the Supabase project; nobody but NK holds the keys
 3. **Tomorrow** — run `db/schema.sql` in the Supabase SQL editor, then `db/seed.sql`
 4. **Then** — each person creates their branch and starts their week-1 task from section 5
