@@ -65,11 +65,17 @@ Create a **private** repository `academia-plus` and invite all five. Protect `ma
 can push to it directly. Write `README.md` with the branch names, the PR rule and the module
 owners.
 
-**Status 1 Dec:** organization created at `github.com/academiA-zzu` (GitHub removed the `+`
-from the typed name, which is expected — organization names cannot contain it). Repository
-created at `github.com/nakhkhottro-NK/academia-plus` with the first commits pushed; it is
-transferred into the organization next. Remaining: four collaborator invites and `main`
-protection, which the organization makes free.
+**Status 1 Dec:** organization created at `github.com/academiA-zzu` (GitHub strips the `+` from
+the login but keeps it in the display name `academiA+-zzu`). Repository moved into the
+organization: `github.com/academiA-zzu/academia-plus`, private, two commits pushed.
+`AsiburRahmanSiam` and `fahimclaude-byte` have accepted; `kenza-fadel` and `akib307` are still
+pending.
+
+**Correction, recorded so it is not repeated:** branch protection and rulesets on a **private**
+repository require GitHub Pro even inside a free organization. The earlier assumption that an
+organization makes it free was wrong. Either the repository becomes public (protection is then
+free and the teacher can read the history without an invite), or the project pays for Pro, or
+the team relies on discipline alone. Decision pending.
 
 **Why an organization:** if the repo owner is one person, losing that account stops all five.
 An organization removes that single point of failure. A repository can be transferred later
