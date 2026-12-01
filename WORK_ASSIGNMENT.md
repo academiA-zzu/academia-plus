@@ -65,10 +65,11 @@ Create a **private** repository `academia-plus` and invite all five. Protect `ma
 can push to it directly. Write `README.md` with the branch names, the PR rule and the module
 owners.
 
-**Status 1 Dec:** repository created at `github.com/nakhkhottro-NK/academia-plus` and the first
-commit is pushed. Two items remain: the organization (needed because branch protection on a
-private repo requires GitHub Pro on a personal account, but is free for an organization) and
-the four collaborator invites.
+**Status 1 Dec:** organization created at `github.com/academiA-zzu` (GitHub removed the `+`
+from the typed name, which is expected — organization names cannot contain it). Repository
+created at `github.com/nakhkhottro-NK/academia-plus` with the first commits pushed; it is
+transferred into the organization next. Remaining: four collaborator invites and `main`
+protection, which the organization makes free.
 
 **Why an organization:** if the repo owner is one person, losing that account stops all five.
 An organization removes that single point of failure. A repository can be transferred later
