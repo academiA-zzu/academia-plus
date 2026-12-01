@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+:root {
+  --zzu-blue: #0b4a8f;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}

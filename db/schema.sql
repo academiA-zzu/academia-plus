@@ -308,7 +308,8 @@ create index if not exists idx_audit_entity         on public.audit_log (entity,
 --  8. ATTENDANCE PERCENTAGE VIEW
 --     percentage = attended sessions / sessions actually held
 -- ---------------------------------------------------------------------
-create or replace view public.attendance_stats as
+create or replace view public.attendance_stats
+with (security_invoker = true) as
 select m.class_id,
        m.student_id,
        coalesce(h.total, 0)                       as sessions_held,
