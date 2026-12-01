@@ -58,6 +58,13 @@ begin
   update public.profiles set student_no = '202480090003' where id = v_akib;
   update public.profiles set staff_no   = 'ZZU-SE-001'   where id = v_siam;
 
+  -- 2b. names — the dashboard does not ask for one, so set them here
+  update public.profiles set full_name = 'Nakhkhottro Mustafi'    where id = v_nk;
+  update public.profiles set full_name = 'Asibur Rahman Siam'     where id = v_siam;
+  update public.profiles set full_name = 'Kenza Fadel'            where id = v_kenza;
+  update public.profiles set full_name = 'Fahim MD Furkan Ahamed' where id = v_fahim;
+  update public.profiles set full_name = 'Akibul Islam Imon'      where id = v_akib;
+
   -- 3. class ------------------------------------------------------------
   insert into public.classes (code, name, department, semester, faculty_id)
   values ('SE-2024-01', 'Software Engineering 2024 Batch 1',
@@ -68,6 +75,12 @@ begin
   insert into public.class_members (class_id, student_id)
   values (v_class, v_kenza), (v_class, v_fahim), (v_class, v_akib)
   on conflict do nothing;
+
+  -- 3b. idempotency guard: never add the same history twice
+  if exists (select 1 from public.sessions where class_id = v_class) then
+    raise notice 'Seed already applied to this class; nothing added.';
+    return;
+  end if;
 
   -- 4. four past sessions ----------------------------------------------
   for v_i in 1..4 loop
