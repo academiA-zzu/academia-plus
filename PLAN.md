@@ -20,9 +20,9 @@ One system, one name, one database. Nothing about AcademiA+ changes between cour
 
 ## 2. Full feature list
 
-`FR-01`–`FR-14` keep the identifiers already fixed in the SRS and the FRS. `FR-15` and `FR-16`
-are additions agreed for this build; **they must also be added to the SRS (v1.1)**, otherwise
-the two courses disagree.
+`FR-01`–`FR-14` keep the identifiers already fixed in the SRS. `FR-15` and `FR-16` are
+additions agreed during the build; FRS version 2.1 already carries them, and **the SRS must be
+brought to version 1.1**, otherwise the two courses disagree.
 
 ### 2.1 Core
 
@@ -45,7 +45,7 @@ the two courses disagree.
 |---|---|---|---|
 | FR-06 | EMA — natural-language answers from the class database, ≤ 5 s | Kenza | 3 |
 | FR-07 | Notice summariser — 3–4 key points | Kenza | 3 |
-| FR-12 | Attendance risk prediction (student trending below 75 %) | Kenza | 3 |
+| FR-12 | Attendance risk prediction (student trending below 75 %) | — | v2.0 | Deferred 1 Dec: the same percentage is already on the faculty dashboard |
 
 ### 2.3 Extended
 
@@ -53,7 +53,7 @@ the two courses disagree.
 |---|---|---|---|---|
 | FR-14 | Online quizzes / exams + teacher document verification | Fahim | 3–4 | Last priority, cut if testing slips |
 | FR-15 | Secure attendance session — rotating 6-digit code, 2-minute window, one record per student, device + IP log | Fahim | 2 | Anti-proxy |
-| FR-16 | Document upload with AI-assisted pre-check for leave requests | Kenza | 3 | Teacher always makes the decision |
+| FR-16 | Document integrity pre-check — hash, perceptual hash, metadata, date/name consistency, stamp presence; flags with reasons, teacher decides | Kenza | 3 | Never certifies a stamp as genuine |
 
 ### 2.4 Non-functional
 
@@ -98,7 +98,7 @@ anybody. Estimated load is equal at **48 hours each** (240 hours in total) — s
 | **NK** | Auth, roles, deployment | Login, 3 roles, session, route protection, Vercel + CI, Supabase owner | Project manager, review Fahim |
 | **Fahim** | Attendance engine | Sessions, %, 75 % alert, rotating code, duplicate block, device log, quizzes | Review Siam |
 | **Siam** | Notices, forms, uploads | Announcements, read receipts, activity records, leave requests, file upload | Documentation lead, review Akib |
-| **Kenza** | AI services + QA | EMA, summariser, risk prediction, document pre-check, test plan execution | QA gate before every merge to `main` |
+| **Kenza** | AI services + QA | EMA, summariser, document integrity pre-check, test plan execution | QA gate before every merge to `main` |
 | **Akib** | Design + dashboards | Design system, ZZU branding, student/faculty/admin screens, landing page | Review Kenza |
 
 **Shared, nobody owns alone:** database schema (frozen 26 Nov), seed data, demo script.
@@ -137,8 +137,7 @@ anybody. Estimated load is equal at **48 hours each** (240 hours in total) — s
 |---|---|
 | EMA chatbot over the class database, 5 s timeout, fallback | Kenza |
 | Notice summariser | Kenza |
-| Document pre-check (extract → classify → flag, teacher decides) | Kenza |
-| Attendance risk prediction | Kenza |
+| Document integrity pre-check (hash, perceptual hash, metadata, consistency, stamp presence) | Kenza |
 | Faculty reports, at-risk list, admin overview | Akib |
 | Remote-access check (China / outside) | NK |
 

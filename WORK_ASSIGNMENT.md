@@ -46,8 +46,8 @@ Three rules decided every assignment:
 | **7 Dec** | **Milestone M2** — the full manual workflow works |
 | **8 Dec** | Kenza KE-3, Fahim FA-4, Siam SI-5, Akib AK-5 |
 | **10 Dec** | Kenza KE-4 |
-| **11 Dec** | Kenza KE-5 |
-| **12 Dec** | Kenza KE-6 |
+| **11 Dec** | Kenza KE-5a/5b — duplicate hashes and metadata forensics |
+| **12 Dec** | Kenza KE-5c/5d — consistency rules and the teacher's flag view (KE-6 cut) |
 | **14 Dec** | **Milestone M3** — every feature live, every AI feature has a fallback |
 | **15 Dec** | Kenza KE-7 (QA), Fahim FA-6, Akib AK-7, Siam SI-6 |
 | **16 Dec** | NK-6 (security) |
@@ -325,27 +325,37 @@ can edit it before publishing.
 **Done when:** a 400-word notice produces four usable points, and editing the summary before
 publishing keeps the edited version.
 
-### KE-5 · Document pre-check — 11–12 Dec · 6 h
+### KE-5 · Document integrity pre-check — 11–13 Dec · 13 h
 
-When a leave request has an attachment: extract the text, identify the document type, read the
-dates and the issuer, and compare the dates with the requested leave. Result is stored in
-`documents.ai_extract` with a confidence value, and the request is marked for the teacher.
+Five checks, four of them deterministic, all of them explainable to an examiner. Full design in
+`docs/document-integrity.md`.
 
-**The hard rule:** the AI never approves. It flags; the teacher decides. A wrong AI decision on
-a medical document is a serious problem; a wrong flag is a minor inconvenience.
+| Sub-task | What it does | Hours |
+|---|---|---|
+| KE-5a | SHA-256 duplicate detection + PDF/image metadata forensics | 4 |
+| KE-5b | Perceptual hash, catches the same certificate re-photographed or cropped | 3 |
+| KE-5c | Date, name and issuer consistency against the leave request | 4 |
+| KE-5d | Risk score, reasons list, approve/reject/ask-for-clearer-copy | 2 |
 
-**Done when:** a certificate dated outside the requested range is flagged, and the teacher can
-still approve it with a note.
+**The hard rule:** the system flags with reasons; the teacher decides. It never approves, never
+rejects, and never claims a stamp is genuine — it only records whether a stamp is present and
+legible.
 
-### KE-6 · Attendance risk view — 12–13 Dec · 4 h
+**Done when:** a reused certificate is flagged as `duplicate_file`, a Photoshopped PDF is flagged
+by its producer tag, and a certificate dated outside the requested range is flagged — and in all
+three cases the teacher can still approve with a note.
 
-A simple, honest calculation: current percentage, how many sessions the class has left, and
-how many the student must attend to reach 75 %. No machine learning, no invented prediction —
-just arithmetic the teacher can verify by hand.
+### KE-6 · Attendance risk view — deferred to v2.0 · 0 h
 
-**Done when:** the numbers match a manual calculation for three students.
+Cut on 1 Dec to fund the document integrity checks. The arithmetic itself is simple
+(percentage, sessions left, sessions needed), but it belongs on the faculty dashboard that Akib
+is already building, and the demo does not need a second view of the same percentage.
 
-### KE-7 · QA execution and sign-off — 15–19 Dec · 9 h
+If time appears in week 4, it is a two-hour addition, not a new module.
+
+**No hours are assigned to this task in v1.0.**
+
+### KE-7 · QA execution and sign-off — 15–19 Dec · 6 h
 
 Run the week-2 test matrix. Report each failure as a GitHub issue with steps to reproduce, a
 screenshot and a severity. Re-test after fixes. Produce the final test report.
