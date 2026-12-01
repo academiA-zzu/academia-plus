@@ -47,13 +47,15 @@ begin
   end if;
 
   -- 2. roles ------------------------------------------------------------
+-- Student numbers below are placeholders on purpose: the repository is public, so no
+-- real roll number of a teammate is published.
   update public.profiles set role = 'admin'   where id = v_nk;
   update public.profiles set role = 'faculty' where id = v_siam;
   update public.profiles set role = 'student' where id in (v_kenza, v_fahim, v_akib);
 
-  update public.profiles set student_no = '202480090150' where id = v_kenza;
-  update public.profiles set student_no = '202480090129' where id = v_fahim;
-  update public.profiles set student_no = '202480090999' where id = v_akib;
+  update public.profiles set student_no = '202480090001' where id = v_kenza;
+  update public.profiles set student_no = '202480090002' where id = v_fahim;
+  update public.profiles set student_no = '202480090003' where id = v_akib;
   update public.profiles set staff_no   = 'ZZU-SE-001'   where id = v_siam;
 
   -- 3. class ------------------------------------------------------------
