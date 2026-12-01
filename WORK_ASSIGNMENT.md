@@ -73,9 +73,16 @@ pending.
 
 **Correction, recorded so it is not repeated:** branch protection and rulesets on a **private**
 repository require GitHub Pro even inside a free organization. The earlier assumption that an
-organization makes it free was wrong. Either the repository becomes public (protection is then
-free and the teacher can read the history without an invite), or the project pays for Pro, or
-the team relies on discipline alone. Decision pending.
+organization makes it free was wrong. Resolved on 1 Dec by making the repository **public**,
+which makes protection free and also lets the teacher read the history, the issues and the pull
+requests without being invited.
+
+**Protection now active on `main`:** pull request required, one approving review, stale reviews
+dismissed on new commits, force pushes blocked, deletion blocked. Administrators can bypass, and
+that bypass is reserved for emergencies — a feature never reaches `main` that way.
+
+**Because the repository is public:** no real student number, no personal email, no key. The
+demo seed uses placeholder numbers `202480090001`–`202480090003`.
 
 **Why an organization:** if the repo owner is one person, losing that account stops all five.
 An organization removes that single point of failure. A repository can be transferred later

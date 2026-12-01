@@ -68,6 +68,8 @@ Merge order on integration day: **Fahim → Siam → Akib → Kenza**.
 4. One GitHub issue per work package — the WBS item and the issue share the same name.
 5. Blocked for more than two hours? Say so in the group. Being stuck silently is the only real failure.
 6. New idea during the build goes on a v2.0 list, not into this build.
+7. **This repository is public.** No real student number, no personal email, no key, no
+   screenshot of a real document. Demo data uses placeholder values.
 
 ---
 
