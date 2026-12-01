@@ -43,6 +43,8 @@ brightening.
 
 - **Catches:** the same certificate re-photographed on another phone, cropped, or screenshotted.
 - **Effort:** ~3 h (`sharp` to decode, ~30 lines for dHash, Hamming distance in SQL or JS).
+- **Storage:** the 64-bit value goes into `documents.ai_extract->>'phash'`, so no schema change is
+  needed. `documents.sha256` already exists for check 1.
 - **Guard:** only compare images with enough edge density, otherwise two blank scans collide.
 
 ### Check 3 · Metadata forensics — the strongest cheap signal
