@@ -52,6 +52,33 @@ Search is a name match on the building table (`ilike`), not semantic search.
    university's own campus map — `[need from NK]`. They are never invented, because a route
    built on guessed positions is worse than no route.
 
+### 4.1 What already exists in OpenStreetMap (checked 3 December 2026)
+
+A query over the main campus (bounding box 34.8092–34.8279 N, 113.5230–113.5355 E) returns:
+
+| Feature | Count |
+|---|---|
+| Building footprints | 184 |
+| Buildings with a Chinese name | 124 |
+| Footpaths and pedestrian ways | 48 |
+| Gate nodes tagged `barrier=gate` | 0 |
+
+So roughly two thirds of step 2 is free, under the ODbL licence, provided the map carries the
+attribution "© OpenStreetMap contributors". What is **not** free:
+
+- English or pinyin names for the buildings — a one-off mapping pass, about an hour
+- the campus gates — no gate is tagged, so four to six points must be marked by hand
+- cleaning the footpath graph into a connected network, because OSM paths include service roads
+  and dead ends
+
+OpenStreetMap data is WGS-84. It aligns with OpenStreetMap tiles, and must be converted to
+GCJ-02 before it is drawn on AMap or Tencent tiles. Mixing the two without conversion is exactly
+the 50–500 m error described above.
+
+Scraping AMap or Google is not a substitute: both forbid extracting their data in their terms,
+and Google's map endpoints are not reachable from mainland China. A university-issued campus
+plan, or a phone walked around the site, is the legitimate alternative.
+
 ## 5. Why it was deferred
 
 On 3 December the build had 17 days left, M1 was not yet verified, and every person was already
