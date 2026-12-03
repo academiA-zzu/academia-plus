@@ -338,7 +338,19 @@ A module is DONE only when:
 
 ---
 
-## 12. Immediate next actions
+## 12. Version 2.0 backlog
+
+Ideas raised during the build go here, not into v1.0. Each carries an estimate and a
+requirement id, so nothing is silently dropped.
+
+| Item | Requirement | Hours | Note |
+|---|---|---|---|
+| Campus wayfinder — gate → building search → walking route | FR-W06 | 10 | `docs/campus-wayfinder.md`; needs surveyed coordinates and a GCJ-02-aware tile provider |
+| Passkey / WebAuthn login | FR-W05 | 6 | Authenticates the device, not the person in the room |
+| Attendance risk prediction | FR-12 | 4 | The same percentage is already on the faculty dashboard |
+| Native mobile application | FR-W02 | — | A PWA covers install-free use |
+
+## 13. Immediate next actions
 
 1. **Today** — create GitHub org `academiA-zzu`, private repo, add all five as owners
 2. **Today** — create the Supabase project; nobody but NK holds the keys
