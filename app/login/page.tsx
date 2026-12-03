@@ -41,7 +41,7 @@ export default async function LoginPage({
           ) : null}
 
           <label className="mt-5 block text-sm font-medium" htmlFor="email">
-            Email
+            Email Address
           </label>
           <input
             id="email"
@@ -49,7 +49,7 @@ export default async function LoginPage({
             type="email"
             autoComplete="username"
             required
-            placeholder="you@zzu.edu.cn"
+            placeholder="Enter your email address"
             className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
           />
 
