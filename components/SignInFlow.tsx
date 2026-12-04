@@ -1,0 +1,490 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { signIn } from "@/app/login/actions";
+import { AuthSteps } from "@/components/AuthSteps";
+import { CampusSlideshow } from "@/components/CampusSlideshow";
+import type { University } from "@/lib/universities";
+
+type Role = "student" | "faculty" | "admin";
+
+const roleChoices: {
+  role: Role;
+  label: string;
+  line: string;
+}[] = [
+  {
+    role: "student",
+    label: "Student",
+    line: "Attendance, notices, leave requests, EMA answers",
+  },
+  {
+    role: "faculty",
+    label: "Faculty",
+    line: "Sessions, rotating attendance codes, approvals",
+  },
+  {
+    role: "admin",
+    label: "Administrator",
+    line: "People, classes, documents and the audit trail",
+  },
+];
+
+/**
+ * The whole sign-in, on one screen.
+ *
+ * Left: search and pick a university. Right: pick a role, then give the email
+ * address and password for that university. The three layers of the system are
+ * visible at once instead of hidden behind three page loads, which is what a
+ * visitor at a demo actually needs.
+ *
+ * The role buttons are a courtesy, not a permission: after sign-in the
+ * dashboard comes from the role stored in the database, so a student who picks
+ * "Administrator" still lands on /student.
+ */
+export function SignInFlow({
+  universities,
+  images,
+  initialUniversity,
+  initialRole,
+  initialError,
+  next,
+}: {
+  universities: University[];
+  images: string[];
+  initialUniversity: string | null;
+  initialRole: string | null;
+  initialError: string | null;
+  next: string | null;
+}) {
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<string | null>(() =>
+    universities.some((u) => u.slug === initialUniversity)
+      ? initialUniversity
+      : null,
+  );
+  const [role, setRole] = useState<Role | null>(() =>
+    roleChoices.some((choice) => choice.role === initialRole)
+      ? (initialRole as Role)
+      : null,
+  );
+  const [error, setError] = useState<string | null>(initialError);
+
+  const university = useMemo(
+    () => universities.find((u) => u.slug === selected) ?? null,
+    [universities, selected],
+  );
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return universities;
+
+    return universities.filter((u) =>
+      [u.name, u.localName, u.city, ...u.domains]
+        .join(" ")
+        .toLowerCase()
+        .includes(needle),
+    );
+  }, [universities, query]);
+
+  // Keep the address in step with the screen, so a reload returns here.
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (selected) params.set("u", selected);
+    if (selected && role) params.set("role", role);
+    const qs = params.toString();
+    window.history.replaceState(null, "", qs ? `/?${qs}` : "/");
+  }, [selected, role]);
+
+  function choose(slug: string) {
+    setSelected(slug);
+    setRole(null);
+    setError(null);
+
+    // On a phone the panel is below the list: bring it into view, calmly.
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      window.setTimeout(() => {
+        document
+          .getElementById("signin-panel")
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  }
+
+  return (
+    <main className="min-h-screen md:grid md:grid-cols-[1.05fr_1fr]">
+      {/* ---------- Layer 1: which university ---------- */}
+      <section className="relative flex flex-col overflow-hidden bg-[#0b4a8f] px-5 py-7 text-white sm:px-7 md:h-screen md:px-9 md:py-9">
+        <CampusSlideshow images={images} />
+
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-sm font-bold text-[#0b4a8f]">
+              A+
+            </div>
+            <div>
+              <p className="text-base font-semibold leading-tight">AcademiA+</p>
+              <p className="text-[11px] text-white/70">
+                Smart Campus Student Support System
+              </p>
+            </div>
+          </div>
+
+          <label className="mt-6 block">
+            <span className="sr-only">Search university</span>
+            <span className="relative block">
+              <svg
+                aria-hidden
+                viewBox="0 0 20 20"
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+              >
+                <circle cx="9" cy="9" r="5.5" />
+                <path d="M13.2 13.2 17 17" strokeLinecap="round" />
+              </svg>
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search university, city or domain"
+                className="w-full rounded-xl border border-white/25 bg-white/10 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/55 outline-none backdrop-blur transition focus:border-white/60 focus:bg-white/15 focus:ring-2 focus:ring-white/20"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+                >
+                  Clear
+                </button>
+              ) : null}
+            </span>
+          </label>
+
+          <p className="mt-4 text-[11px] uppercase tracking-wider text-white/55">
+            {filtered.length} universities
+          </p>
+
+          <ul className="-mr-2 mt-2 min-h-0 max-h-[52vh] flex-1 space-y-2 overflow-y-auto pr-2 md:max-h-none">
+            {filtered.map((u, index) => {
+              const active = u.slug === selected;
+
+              return (
+                <li
+                  key={u.slug}
+                  className="motion-row"
+                  style={{ animationDelay: `${Math.min(index, 9) * 28}ms` }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => choose(u.slug)}
+                    aria-pressed={active}
+                    className={[
+                      "flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition duration-200",
+                      active
+                        ? "border-white/80 bg-white text-[#0b4a8f] shadow-lg"
+                        : "border-white/15 bg-white/5 text-white hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/10",
+                    ].join(" ")}
+                  >
+                    <span
+                      className={[
+                        "relative flex h-10 w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-white",
+                        active ? "" : "ring-1 ring-white/20",
+                      ].join(" ")}
+                    >
+                      <Image
+                        src={u.logo}
+                        alt=""
+                        fill
+                        sizes="104px"
+                        className={`object-contain p-1 ${u.invertLogo ? "invert" : ""}`}
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">
+                        {u.name}
+                      </span>
+                      <span
+                        className={[
+                          "block truncate text-[11px]",
+                          active ? "text-[#0b4a8f]/70" : "text-white/60",
+                        ].join(" ")}
+                      >
+                        {u.localName} · {u.city} · @{u.domains[0]}
+                      </span>
+                    </span>
+                    {u.status === "live" ? (
+                      <span
+                        className={[
+                          "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium",
+                          active
+                            ? "bg-[#0b4a8f]/10 text-[#0b4a8f]"
+                            : "bg-emerald-400/20 text-emerald-100",
+                        ].join(" ")}
+                      >
+                        Live
+                      </span>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+
+            {filtered.length === 0 ? (
+              <li className="rounded-xl border border-dashed border-white/25 px-3 py-6 text-center text-xs text-white/60">
+                No university matches “{query}”. A new one is one entry in{" "}
+                <code className="rounded bg-white/10 px-1">lib/universities.ts</code>
+                .
+              </li>
+            ) : null}
+          </ul>
+
+          <p className="mt-4 text-[11px] text-white/45">
+            75 % attendance threshold · three roles · EMA assistant
+          </p>
+        </div>
+      </section>
+
+      {/* ---------- Layers 2 and 3: role, then credentials ---------- */}
+      <section
+        id="signin-panel"
+        className="flex items-start justify-center bg-slate-50 px-4 py-9 sm:px-6 md:h-screen md:items-center md:overflow-y-auto"
+      >
+        <div className="w-full max-w-md">
+          {!university ? (
+            <div className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <AuthSteps current={1} />
+              <h1 className="mt-4 text-lg font-medium">Choose a university</h1>
+              <p className="mt-1 text-sm text-slate-600">
+                Pick one on the left. Its email domain decides who can sign in
+                here — the role and the password come next.
+              </p>
+              <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center text-sm text-slate-500">
+                Nothing selected yet
+              </div>
+              <p className="mt-5 text-xs text-slate-500">
+                Accounts are created by each university&apos;s administrator.
+                There is no public sign-up.
+              </p>
+            </div>
+          ) : (
+            <div
+              key={`${university.slug}-${role ?? "role"}`}
+              className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            >
+              <AuthSteps current={role ? 3 : 2} />
+
+              <div className="mt-4 flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
+                <span className="relative flex h-9 w-[92px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-white ring-1 ring-slate-200">
+                  <Image
+                    src={university.logo}
+                    alt=""
+                    fill
+                    sizes="92px"
+                    className={`object-contain p-1 ${university.invertLogo ? "invert" : ""}`}
+                  />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-medium text-slate-900">
+                    {university.name}
+                  </span>
+                  <span className="block truncate text-[11px] text-slate-500">
+                    {university.localName} · @{university.domains[0]}
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelected(null);
+                    setRole(null);
+                    setError(null);
+                  }}
+                  className="shrink-0 text-xs text-slate-500 underline hover:text-slate-900"
+                >
+                  Change
+                </button>
+              </div>
+
+              {university.status !== "live" ? (
+                <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+                  Sign-in is not open for {university.name} on this deployment
+                  yet — its accounts do not exist in the database. Choose
+                  Zhengzhou University for the demonstration.
+                </p>
+              ) : null}
+
+              {error ? (
+                <p
+                  role="alert"
+                  className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                >
+                  {error}
+                </p>
+              ) : null}
+
+              {!role ? (
+                <RoleStep onChoose={setRole} />
+              ) : (
+                <CredentialStep
+                  university={university}
+                  role={role}
+                  roleLabel={
+                    roleChoices.find((choice) => choice.role === role)?.label ??
+                    role
+                  }
+                  next={next}
+                  onBack={() => {
+                    setRole(null);
+                    setError(null);
+                  }}
+                />
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function RoleStep({ onChoose }: { onChoose: (role: Role) => void }) {
+  return (
+    <>
+      <h2 className="mt-4 text-lg font-medium">How do you sign in?</h2>
+      <p className="mt-1 text-sm text-slate-600">
+        The three roles see different screens. Your account decides which one
+        you actually get.
+      </p>
+
+      <ul className="mt-4 space-y-2.5">
+        {roleChoices.map((choice) => (
+          <li key={choice.role}>
+            <button
+              type="button"
+              onClick={() => onChoose(choice.role)}
+              className="group flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left transition hover:border-[#0b4a8f] hover:bg-[#0b4a8f]/5"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-medium text-slate-900">
+                  {choice.label}
+                </span>
+                <span className="block text-xs text-slate-500">
+                  {choice.line}
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className="text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#0b4a8f]"
+              >
+                →
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function CredentialStep({
+  university,
+  role,
+  roleLabel,
+  next,
+  onBack,
+}: {
+  university: University;
+  role: Role;
+  roleLabel: string;
+  next: string | null;
+  onBack: () => void;
+}) {
+  return (
+    <>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-medium">
+          Sign in as {roleLabel.toLowerCase()}
+        </h2>
+        <button
+          type="button"
+          onClick={onBack}
+          className="text-xs text-slate-500 underline hover:text-slate-900"
+        >
+          Change role
+        </button>
+      </div>
+      <p className="mt-1 text-sm text-slate-600">
+        Use the {university.name} email address registered for you.
+      </p>
+
+      <form action={signIn}>
+        <input type="hidden" name="university" value={university.slug} />
+        <input type="hidden" name="role" value={role} />
+        {next ? <input type="hidden" name="next" value={next} /> : null}
+
+        <label className="mt-4 block text-sm font-medium" htmlFor="email">
+          Email Address
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          placeholder={`yourname@${university.domains[0]}`}
+          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
+        />
+        <p className="mt-1 text-xs text-slate-500">
+          Only @{university.domains.join(" or @")} addresses belong to this
+          university.
+        </p>
+
+        <label className="mt-4 block text-sm font-medium" htmlFor="password">
+          Password
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
+        />
+
+        <button
+          type="submit"
+          className="mt-5 w-full rounded-lg bg-[#0b4a8f] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#093a72]"
+        >
+          Sign in
+        </button>
+
+        <div className="mt-3">
+          <Link
+            href={`/login/phone?u=${university.slug}`}
+            className="text-xs text-slate-600 underline hover:text-slate-900"
+          >
+            Sign in with a phone number (SMS code)
+          </Link>
+        </div>
+
+        <p className="mt-3 text-center text-xs text-slate-500">
+          Accounts are created by the administrator. There is no public sign-up.
+        </p>
+      </form>
+    </>
+  );
+}

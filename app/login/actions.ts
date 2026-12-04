@@ -21,7 +21,7 @@ function back(
   if (role) params.set("role", role);
   if (next) params.set("next", next);
 
-  redirect(`/login?${params.toString()}`);
+  redirect(`/?${params.toString()}`);
 }
 
 export async function signIn(formData: FormData) {
@@ -37,6 +37,15 @@ export async function signIn(formData: FormData) {
   if (!university) {
     // No university means layer one was skipped or the link is stale.
     redirect("/");
+  }
+
+  if (university.status !== "live") {
+    back(
+      `Sign-in is not open for ${university.name} on this deployment yet. Choose Zhengzhou University for the demonstration.`,
+      university.slug,
+      role,
+      next,
+    );
   }
 
   if (!email || !password) {

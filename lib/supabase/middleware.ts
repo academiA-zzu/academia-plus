@@ -1,6 +1,5 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { findUniversity } from "@/lib/universities";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
@@ -49,20 +48,11 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (user && pathname === "/login") {
+  // The sign-in is one screen at "/", so /login only carries its query along.
+  // Old links and the ?next= above keep working.
+  if (pathname === "/login") {
     const url = request.nextUrl.clone();
     url.pathname = "/";
-    url.search = "";
-    return NextResponse.redirect(url);
-  }
-
-  // Layer one has not happened yet: /login on its own is not a page, it is the
-  // university choice. A real 307 beats rendering a page that then redirects.
-  const slug = request.nextUrl.searchParams.get("u");
-  if (!user && pathname === "/login" && !findUniversity(slug ?? undefined)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
-    url.search = "";
     return NextResponse.redirect(url);
   }
 
