@@ -32,6 +32,10 @@ whole word then breathes. Clicking it opens the sign-in at `/signin`, and a sign
 person is sent straight to their dashboard instead. `/login` forwards to `/signin`, so old
 links and the middleware's `?next=` keep working.
 
+Refreshing a bare `/signin` goes back to `/`, so the welcome screen is always the way in;
+the wordmark's own link carries `?from=welcome` and is let through, and a deep link such
+as `/signin?u=zzu` keeps its address across a refresh.
+
 The system is built for more than one university, so the sign-in asks three questions in
 order, and each answer is checked on the server:
 
@@ -53,12 +57,12 @@ no page changes. Ten universities are listed, and `db/create-university-students
 seeds two demo students for nine of them (password `AcademiA#2026`). Zhengzhou
 University keeps the team's five real accounts instead of invented ones.
 
-Picking a university fills the right-hand panel with that university's own colour crest
-as a watermark (`public/universities/<slug>-emblem.webp`, all ten). The crest is drawn
-large and faint so the form stays readable, and the colours are the university's own —
-nothing is inverted, tinted or redrawn. A university added before its crest arrives
-falls back to a grey silhouette of its wordmark, because white ink on white paper would
-be invisible.
+Picking a university puts that university's own colour crest behind the right-hand panel
+(`public/universities/<slug>-emblem.webp`, all ten). It sits at 12 % in the middle, small
+enough that the whole circle stays inside the white area instead of running off the edge.
+The colours are the university's own — nothing is inverted, tinted or redrawn. A
+university added before its crest arrives falls back to a grey silhouette of its
+wordmark, because white ink on white paper would be invisible.
 
 ---
 

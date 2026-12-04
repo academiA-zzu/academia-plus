@@ -16,7 +16,7 @@ export function SplashWordmark() {
   return (
     <div className="flex flex-col items-center">
       <Link
-        href="/signin"
+        href="/signin?from=welcome"
         aria-label="Enter AcademiA+"
         className="group rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-4 focus-visible:ring-offset-[#0b4a8f]"
       >

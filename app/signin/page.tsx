@@ -24,12 +24,12 @@ export default async function SignInPage({
 }: {
   searchParams: Promise<Search>;
 }) {
+  const { u, role, error, next } = await searchParams;
+
   const { user, profile } = await getSessionProfile();
 
   // Already signed in: no reason to show the door again.
   if (user) redirect(profile ? `/${profile.role}` : "/no-profile");
-
-  const { u, role, error, next } = await searchParams;
 
   return (
     <SignInFlow

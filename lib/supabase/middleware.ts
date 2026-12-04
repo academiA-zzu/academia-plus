@@ -39,7 +39,24 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
+  const { pathname, searchParams } = request.nextUrl;
+
+  // The welcome screen is the way in, so a bare /signin is only ever a refresh
+  // or a bookmark: send it back to "/". The wordmark links to /signin?from=welcome
+  // (the flag is dropped as soon as the page mounts), real deep links (?u=...),
+  // the error round trip (?error=...) and ?next= keep their address.
+  if (
+    pathname === "/signin" &&
+    !searchParams.get("u") &&
+    !searchParams.get("error") &&
+    !searchParams.get("next") &&
+    !searchParams.get("from")
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
 
   if (!user && PROTECTED.some((p) => pathname.startsWith(p))) {
     const url = request.nextUrl.clone();
