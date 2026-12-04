@@ -48,6 +48,12 @@ no page changes. Ten universities are listed, and `db/create-university-students
 seeds two demo students for nine of them (password `AcademiA#2026`). Zhengzhou
 University keeps the team's five real accounts instead of invented ones.
 
+Picking a university fills the right-hand panel with that university's own artwork as a
+watermark. Zhengzhou University publishes a colour crest, so
+`public/universities/zzu-emblem.webp` is drawn in its real colours at 12 %. The other
+nine publish only a white-ink wordmark, which would disappear on white paper, so those
+are shown as a 4 % grey silhouette of the same file. No logo is ever recoloured.
+
 ---
 
 ## Repository layout

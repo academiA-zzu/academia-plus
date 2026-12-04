@@ -359,23 +359,37 @@ export function SignInFlow({
             </div>
           )}
 
-        {/* The chosen university covers the whole panel as a watermark. The
-            files are white ink, so they are inverted here and used at 7 % —
-            a grey ghost of the logo, never a coloured claim about it. */}
+        {/* The chosen university fills the whole white panel as a watermark.
+            Zhengzhou University has a colour crest, so it is drawn in its own
+            colours at 12 %. The other nine publish only a white-ink wordmark,
+            which would vanish on white paper, so those are inverted to a 4 %
+            grey silhouette instead. Neither is ever recoloured. */}
         {university ? (
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
           >
-            <div className="relative h-[74%] w-[94%] opacity-[0.04] invert">
-              <Image
-                src={university.logo}
-                alt=""
-                fill
-                sizes="70vw"
-                className="object-contain"
-              />
-            </div>
+            {university.watermark ? (
+              <div className="relative h-[86%] w-[96%] opacity-[0.12]">
+                <Image
+                  src={university.watermark}
+                  alt=""
+                  fill
+                  sizes="70vw"
+                  className="object-contain"
+                />
+              </div>
+            ) : (
+              <div className="relative h-[74%] w-[94%] opacity-[0.04] invert">
+                <Image
+                  src={university.logo}
+                  alt=""
+                  fill
+                  sizes="70vw"
+                  className="object-contain"
+                />
+              </div>
+            )}
           </div>
         ) : null}
         </div>

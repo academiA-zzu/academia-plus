@@ -24,6 +24,12 @@ export type University = {
   domains: string[];
   /** Wordmark from the university's own website, stored locally. */
   logo: string;
+  /**
+   * Optional full-colour crest for the watermark behind the sign-in panel.
+   * Most universities publish only a white-ink wordmark, which cannot be shown
+   * in colour on white paper — those fall back to a grey silhouette of `logo`.
+   */
+  watermark?: string;
   status: "live" | "preview";
 };
 
@@ -35,6 +41,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["zzu.edu.cn"],
     logo: "/universities/zzu.png",
+    watermark: "/universities/zzu-emblem.webp",
     status: "live",
   },
   {
