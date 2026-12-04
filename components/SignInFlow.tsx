@@ -200,18 +200,21 @@ export function SignInFlow({
                         : "border-white/15 bg-white/5 text-white hover:-translate-y-0.5 hover:border-white/40 hover:bg-white/10",
                     ].join(" ")}
                   >
+                    {/* The wordmarks are the universities' own white-ink
+                        versions, so they sit on the navy chip in their
+                        original colours instead of being inverted. */}
                     <span
                       className={[
-                        "relative flex h-10 w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-white",
-                        active ? "" : "ring-1 ring-white/20",
+                        "relative flex h-11 w-[116px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#0e3a6d] ring-1",
+                        active ? "ring-[#0e3a6d]/40" : "ring-white/25",
                       ].join(" ")}
                     >
                       <Image
                         src={u.logo}
                         alt=""
                         fill
-                        sizes="104px"
-                        className={`object-contain p-1 ${u.invertLogo ? "invert" : ""}`}
+                        sizes="116px"
+                        className="object-contain p-1.5"
                       />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -289,13 +292,13 @@ export function SignInFlow({
               <AuthSteps current={role ? 3 : 2} />
 
               <div className="mt-4 flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
-                <span className="relative flex h-9 w-[92px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-white ring-1 ring-slate-200">
+                <span className="relative flex h-10 w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#0e3a6d] ring-1 ring-[#0e3a6d]/20">
                   <Image
                     src={university.logo}
                     alt=""
                     fill
-                    sizes="92px"
-                    className={`object-contain p-1 ${university.invertLogo ? "invert" : ""}`}
+                    sizes="104px"
+                    className="object-contain p-1.5"
                   />
                 </span>
                 <span className="min-w-0 flex-1">

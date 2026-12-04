@@ -24,8 +24,6 @@ export type University = {
   domains: string[];
   /** Wordmark from the university's own website, stored locally. */
   logo: string;
-  /** True when the wordmark is white ink, which needs inverting on a white chip. */
-  invertLogo?: boolean;
   status: "live" | "preview";
 };
 
@@ -37,7 +35,6 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["zzu.edu.cn"],
     logo: "/universities/zzu.png",
-    invertLogo: true,
     status: "live",
   },
   {
@@ -65,7 +62,6 @@ export const universities: University[] = [
     city: "Jiaozuo",
     domains: ["hpu.edu.cn"],
     logo: "/universities/hpu.png",
-    invertLogo: true,
     status: "preview",
   },
   {
@@ -75,7 +71,6 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["haut.edu.cn"],
     logo: "/universities/haut.png",
-    invertLogo: true,
     status: "preview",
   },
   {
@@ -85,7 +80,6 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["zut.edu.cn"],
     logo: "/universities/zut.png",
-    invertLogo: true,
     status: "preview",
   },
   {
@@ -95,7 +89,6 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["zzuli.edu.cn"],
     logo: "/universities/zzuli.png",
-    invertLogo: true,
     status: "preview",
   },
   {
@@ -123,7 +116,6 @@ export const universities: University[] = [
     city: "Xinxiang",
     domains: ["htu.edu.cn"],
     logo: "/universities/htu.png",
-    invertLogo: true,
     status: "preview",
   },
 ];
