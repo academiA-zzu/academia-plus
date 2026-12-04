@@ -1,13 +1,25 @@
 import Link from "next/link";
+import { findUniversity } from "@/lib/universities";
 import { sendCode, verifyCode } from "./actions";
 
 export default async function PhoneLoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ step?: string; phone?: string; error?: string }>;
+  searchParams: Promise<{
+    step?: string;
+    phone?: string;
+    error?: string;
+    u?: string;
+  }>;
 }) {
-  const { step, phone = "", error } = await searchParams;
+  const { step, phone = "", error, u = "" } = await searchParams;
   const waitingForCode = step === "code" && phone.length > 0;
+  const university = findUniversity(u);
+
+  // Back to the credential step of the same university, or to layer one.
+  const emailInstead = university
+    ? `/login?u=${university.slug}&role=student`
+    : "/login";
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
@@ -18,7 +30,9 @@ export default async function PhoneLoginPage({
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">AcademiA+</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Smart Campus Student Support System
+            {university
+              ? university.name
+              : "Smart Campus Student Support System"}
           </p>
         </div>
 
@@ -43,6 +57,7 @@ export default async function PhoneLoginPage({
 
           {waitingForCode ? (
             <form action={verifyCode} className="mt-5">
+              <input type="hidden" name="university" value={u} />
               <input type="hidden" name="phone" value={phone} />
               <label className="block text-sm font-medium" htmlFor="token">
                 Code from the message
@@ -62,7 +77,7 @@ export default async function PhoneLoginPage({
                 Verify and sign in
               </button>
               <Link
-                href="/login/phone"
+                href={u ? `/login/phone?u=${u}` : "/login/phone"}
                 className="mt-3 block text-center text-xs text-slate-500 underline"
               >
                 Use a different number
@@ -70,6 +85,7 @@ export default async function PhoneLoginPage({
             </form>
           ) : (
             <form action={sendCode} className="mt-5">
+              <input type="hidden" name="university" value={u} />
               <label className="block text-sm font-medium" htmlFor="phone">
                 Phone number
               </label>
@@ -96,7 +112,7 @@ export default async function PhoneLoginPage({
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-500">
-          <Link href="/login" className="underline hover:text-slate-700">
+          <Link href={emailInstead} className="underline hover:text-slate-700">
             Sign in with email and password instead
           </Link>
         </p>

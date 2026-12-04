@@ -25,6 +25,26 @@ every decision.
 
 ---
 
+## Signing in: three layers
+
+The system is built for more than one university, so the sign-in asks three questions in
+order, and each answer is checked on the server:
+
+| Layer | Page | Question | Enforced by |
+|---|---|---|---|
+| 1 | `/` | Which university? | `lib/universities.ts` — the address must end in that university's domain |
+| 2 | `/login?u=zzu` | Student, faculty or administrator? | Interface only; the dashboard is chosen from the role stored in the database |
+| 3 | `/login?u=zzu&role=student` | Email and password | Supabase Auth, plus the domain rule from layer 1 |
+
+The choices travel in the address, so a reload or a pasted link returns to the same step.
+The role buttons are a courtesy, not a permission: a student who selects "Administrator"
+still lands on `/student`, because `requireRole()` reads the profile row.
+
+Adding a university is one entry in `lib/universities.ts` plus its accounts in Supabase —
+no page changes. This deployment has accounts for Zhengzhou University only.
+
+---
+
 ## Repository layout
 
 ```

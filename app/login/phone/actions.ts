@@ -20,12 +20,24 @@ function explain(message: string): string {
   return message;
 }
 
+/** Keeps the university chosen in layer one attached to every step. */
+function phoneUrl(university: string, params: Record<string, string> = {}) {
+  const search = new URLSearchParams(params);
+  if (university) search.set("u", university);
+  const query = search.toString();
+  return query ? `/login/phone?${query}` : "/login/phone";
+}
+
 export async function sendCode(formData: FormData) {
+  const university = String(formData.get("university") ?? "");
   const phone = normalisePhone(String(formData.get("phone") ?? ""));
 
   if (!phone) {
     redirect(
-      `/login/phone?error=${encodeURIComponent("Enter a phone number with a country code, for example +8613800138000.")}`,
+      phoneUrl(university, {
+        error:
+          "Enter a phone number with a country code, for example +8613800138000.",
+      }),
     );
   }
 
@@ -39,19 +51,24 @@ export async function sendCode(formData: FormData) {
   });
 
   if (error) {
-    redirect(`/login/phone?error=${encodeURIComponent(explain(error.message))}`);
+    redirect(phoneUrl(university, { error: explain(error.message) }));
   }
 
-  redirect(`/login/phone?step=code&phone=${encodeURIComponent(phone)}`);
+  redirect(phoneUrl(university, { step: "code", phone }));
 }
 
 export async function verifyCode(formData: FormData) {
+  const university = String(formData.get("university") ?? "");
   const phone = String(formData.get("phone") ?? "");
   const token = String(formData.get("token") ?? "").trim();
 
   if (!phone || token.length < 4) {
     redirect(
-      `/login/phone?step=code&phone=${encodeURIComponent(phone)}&error=${encodeURIComponent("Enter the code from the message.")}`,
+      phoneUrl(university, {
+        step: "code",
+        phone,
+        error: "Enter the code from the message.",
+      }),
     );
   }
 
@@ -64,7 +81,11 @@ export async function verifyCode(formData: FormData) {
 
   if (error) {
     redirect(
-      `/login/phone?step=code&phone=${encodeURIComponent(phone)}&error=${encodeURIComponent(explain(error.message))}`,
+      phoneUrl(university, {
+        step: "code",
+        phone,
+        error: explain(error.message),
+      }),
     );
   }
 

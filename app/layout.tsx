@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "AcademiA+ · Smart Campus Student Support",
   description:
-    "Attendance, notices, leave requests and AI help for Zhengzhou University.",
+    "Attendance, notices, leave requests and AI help for university students, faculty and administrators.",
 };
 
 export default function RootLayout({

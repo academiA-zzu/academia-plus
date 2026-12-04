@@ -2,17 +2,61 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { domainList, emailBelongsTo, findUniversity } from "@/lib/universities";
 
-function back(message: string): never {
-  redirect(`/login?error=${encodeURIComponent(message)}`);
+/**
+ * Sends the person back to the step they were on, with the reason.
+ *
+ * The university and role travel along so a wrong password does not throw away
+ * the two choices already made.
+ */
+function back(
+  message: string,
+  university: string,
+  role: string,
+  next?: string,
+): never {
+  const params = new URLSearchParams({ error: message });
+  if (university) params.set("u", university);
+  if (role) params.set("role", role);
+  if (next) params.set("next", next);
+
+  redirect(`/login?${params.toString()}`);
 }
 
 export async function signIn(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const universitySlug = String(formData.get("university") ?? "");
+  const role = String(formData.get("role") ?? "");
+  const next = String(formData.get("next") ?? "");
+
+  const university = findUniversity(universitySlug);
+  if (!university) {
+    // No university means layer one was skipped or the link is stale.
+    redirect("/");
+  }
 
   if (!email || !password) {
-    back("Enter both your email and your password.");
+    back(
+      "Enter both your email and your password.",
+      university.slug,
+      role,
+      next,
+    );
+  }
+
+  // Layer one is enforced here, not only in the interface: an address from
+  // another university must not sign in through this door.
+  if (!emailBelongsTo(university, email)) {
+    back(
+      `That address is not a ${university.name} account. This university accepts ${domainList(university)} addresses only.`,
+      university.slug,
+      role,
+      next,
+    );
   }
 
   const supabase = await createClient();
@@ -22,14 +66,18 @@ export async function signIn(formData: FormData) {
   if (error) {
     // Same message for a wrong password and an unknown account: telling them
     // apart would let someone discover which accounts exist.
-    back("Email or password is incorrect.");
+    back("Email or password is incorrect.", university.slug, role, next);
   }
 
-  redirect("/");
+  // The dashboard comes from the role in the database, never from the button
+  // that was pressed — a student who chose "Administrator" still lands on
+  // /student.
+  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  redirect(safeNext);
 }
 
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect("/");
 }
