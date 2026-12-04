@@ -7,6 +7,9 @@ export type ScheduleRow = {
   room: string | null;
   building_id: string | null;
   classes?: { code: string; name: string } | null;
+  /** Teaching weeks from the official timetable, e.g. [[6, 13]]. */
+  weeks?: [number, number][];
+  oddWeeksOnly?: boolean;
 };
 
 export type TimedClass = ScheduleRow & {
@@ -19,6 +22,14 @@ function atTime(day: Date, time: string) {
   const d = new Date(day);
   d.setHours(h ?? 0, m ?? 0, s ?? 0, 0);
   return d;
+}
+
+export function semesterWeek(date: Date) {
+  const start = new Date("2026-09-07T00:00:00");
+  return (
+    Math.floor((date.getTime() - start.getTime()) / (7 * 24 * 60 * 60 * 1000)) +
+    1
+  );
 }
 
 /**
@@ -38,6 +49,14 @@ export function upcomingClasses(
 
     for (const row of rows) {
       if (row.weekday !== day.getDay()) continue;
+      if (row.weeks) {
+        const week = semesterWeek(day);
+        const inRange = row.weeks.some(
+          ([from, to]) => week >= from && week <= to,
+        );
+        if (!inRange) continue;
+        if (row.oddWeeksOnly && week % 2 === 0) continue;
+      }
       const start = atTime(day, row.start_time);
       const end = atTime(day, row.end_time);
       if (end.getTime() < now.getTime() - 60 * 60 * 1000) continue;

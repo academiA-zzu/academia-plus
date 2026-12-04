@@ -2,6 +2,8 @@ import { requireRole } from "@/lib/auth";
 import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
 import { nextClass, upcomingClasses, type ScheduleRow } from "@/lib/student";
+import { AcademicCalendar } from "@/components/AcademicCalendar";
+import { ZZU_UNIVERSITY, zzuCalendar, zzuSchedule } from "@/lib/zzu-data";
 
 const days = [
   "Sunday",
@@ -33,6 +35,11 @@ export default async function RoutinePage() {
       .order("weekday")
       .order("start_time");
     if (!error) schedule = (data ?? []) as unknown as ScheduleRow[];
+  }
+
+  // ZZU's official timetable is bundled until the same rows live in Supabase.
+  if (schedule.length === 0 && profile.university === ZZU_UNIVERSITY) {
+    schedule = zzuSchedule;
   }
 
   const next = nextClass(schedule);
@@ -68,29 +75,20 @@ export default async function RoutinePage() {
       )}
 
       <div className="mt-6">
-        <Card title="University calendar">
-          {!calendar || calendar.length === 0 ? (
-            <p className="text-sm text-slate-500">
-              No semester dates or holidays published yet. [need from NK]
-            </p>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {calendar.map((event) => (
-                <li
-                  key={event.id}
-                  className="flex items-center justify-between py-2 text-sm"
-                >
-                  <span>{event.title}</span>
-                  <span className="text-xs text-slate-500">
-                    {event.starts_on}
-                    {event.ends_on && event.ends_on !== event.starts_on
-                      ? ` → ${event.ends_on}`
-                      : ""}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
+        <Card title="University calendar — Autumn 2026">
+          <AcademicCalendar
+            events={
+              profile.university === ZZU_UNIVERSITY
+                ? zzuCalendar
+                : (calendar ?? []).map((event) => ({
+                    title: event.title,
+                    kind: event.kind as
+                      "semester" | "holiday" | "exam" | "other",
+                    starts_on: event.starts_on,
+                    ends_on: event.ends_on,
+                  }))
+            }
+          />
         </Card>
       </div>
 

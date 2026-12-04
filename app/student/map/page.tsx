@@ -1,6 +1,7 @@
 import { requireRole } from "@/lib/auth";
 import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
 import { CampusMap } from "./CampusMap";
+import { ZZU_MAP_CENTER, ZZU_UNIVERSITY } from "@/lib/zzu-data";
 
 export default async function MapPage() {
   const { supabase, profile } = await requireRole("student");
@@ -13,7 +14,9 @@ export default async function MapPage() {
   const hasBuildings = !error && (buildings?.length ?? 0) > 0;
   const center: [number, number] = hasBuildings
     ? [buildings![0].lat, buildings![0].lng]
-    : [34.7466, 113.6254]; // Zhengzhou city centre only, until buildings exist
+    : profile.university === ZZU_UNIVERSITY
+      ? ZZU_MAP_CENTER
+      : [34.7466, 113.6254]; // Zhengzhou city centre for other universities
 
   return (
     <StudentShell

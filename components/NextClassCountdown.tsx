@@ -30,6 +30,10 @@ export function NextClassCountdown({
   const startMs = new Date(start).getTime();
   const endMs = new Date(end).getTime();
   const [now, setNow] = useState(() => Date.now());
+  const [reminderState, setReminderState] = useState<
+    "off" | "on" | "denied" | "unsupported"
+  >("off");
+  const [notifiedFor, setNotifiedFor] = useState<string | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
@@ -39,6 +43,32 @@ export function NextClassCountdown({
   const live = now >= startMs && now <= endMs;
   const untilStart = startMs - now;
   const soon = !live && untilStart > 0 && untilStart <= 30 * 60 * 1000;
+
+  // The 30-minute reminder: an in-app banner always, plus a browser
+  // notification if the student has explicitly allowed it on this device.
+  useEffect(() => {
+    if (!soon || reminderState !== "on" || notifiedFor === start) return;
+    if (
+      typeof Notification === "undefined" ||
+      Notification.permission !== "granted"
+    )
+      return;
+
+    new Notification(`Class in 30 minutes: ${code}`, {
+      body: `${name}${room ? ` · ${room}` : ""} · ${new Date(start).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+      tag: `class-${start}`,
+    });
+    setNotifiedFor(start);
+  }, [soon, reminderState, notifiedFor, start, code, name, room]);
+
+  async function enableReminder() {
+    if (typeof Notification === "undefined") {
+      setReminderState("unsupported");
+      return;
+    }
+    const permission = await Notification.requestPermission();
+    setReminderState(permission === "granted" ? "on" : "denied");
+  }
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
@@ -69,6 +99,31 @@ export function NextClassCountdown({
           code before you leave.
         </p>
       ) : null}
+
+      <div className="mt-3 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={enableReminder}
+          disabled={reminderState === "on"}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-60"
+        >
+          {reminderState === "on"
+            ? "30-minute reminder on"
+            : "Remind me 30 minutes before class"}
+        </button>
+        {reminderState === "denied" ? (
+          <span className="text-xs text-red-600">
+            Notifications are blocked in browser settings; the in-app banner
+            still works.
+          </span>
+        ) : null}
+        {reminderState === "unsupported" ? (
+          <span className="text-xs text-slate-500">
+            This browser has no push notifications; the in-app banner still
+            works.
+          </span>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
 import { nextClass, type ScheduleRow } from "@/lib/student";
+import { ZZU_UNIVERSITY, zzuSchedule } from "@/lib/zzu-data";
 
 export default async function StudentPage() {
   const { supabase, user, profile } = await requireRole("student");
@@ -49,6 +50,9 @@ export default async function StudentPage() {
       )
       .in("class_id", classIds);
     if (!error) schedule = (data ?? []) as unknown as ScheduleRow[];
+  }
+  if (schedule.length === 0 && profile.university === ZZU_UNIVERSITY) {
+    schedule = zzuSchedule;
   }
   const next = nextClass(schedule);
 
