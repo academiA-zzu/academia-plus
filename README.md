@@ -57,9 +57,13 @@ no page changes. Ten universities are listed, and `db/create-university-students
 seeds two demo students for nine of them (password `AcademiA#2026`). Zhengzhou
 University keeps the team's five real accounts instead of invented ones.
 
-Picking a university puts that university's own colour crest behind the right-hand panel
-(`public/universities/<slug>-emblem.webp`, all ten). It sits at 12 % in the middle, small
-enough that the whole circle stays inside the white area instead of running off the edge.
+Picking a university puts that university's own colour crest under the card, in its own
+white space (`public/universities/<slug>-emblem.webp`, all ten). It is part of the layout,
+not a layer behind the form: earlier versions were absolutely positioned and grew upward
+into the blue welcome band, or sat under the fields, depending on the window size. In the
+flow it can only ever be below the card, fully visible, and in the university's own
+colours. A university added before its crest arrives falls back to a grey silhouette of
+its wordmark, because white ink on white paper would be invisible.
 The colours are the university's own — nothing is inverted, tinted or redrawn. A
 university added before its crest arrives falls back to a grey silhouette of its
 wordmark, because white ink on white paper would be invisible.
