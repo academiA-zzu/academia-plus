@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CampusSlideshow } from "@/components/CampusSlideshow";
+import { campusImages } from "@/lib/campus-images";
 import { signIn } from "./actions";
 
 const roles = [
@@ -18,14 +20,7 @@ export default async function LoginPage({
     <main className="min-h-screen lg:grid lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel. Hidden on a phone, where the form must come first. */}
       <section className="relative hidden overflow-hidden bg-[#0b4a8f] px-12 py-14 text-white lg:flex lg:flex-col lg:justify-between">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-40"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 18% 12%, rgba(255,255,255,0.28), transparent 42%), radial-gradient(circle at 82% 78%, rgba(255,255,255,0.18), transparent 46%), radial-gradient(circle at 60% 30%, rgba(255,255,255,0.10), transparent 38%)",
-          }}
-        />
+        <CampusSlideshow images={campusImages()} />
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-[0.07]"

@@ -7,3 +7,41 @@
 body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+
+/* Sign-in background. Deliberately slow: anything faster reads as a video
+   background, which distracts from the form. */
+@keyframes campus-drift {
+  0% {
+    transform: translate3d(-2%, -1%, 0) scale(1.05);
+  }
+  50% {
+    transform: translate3d(2%, 1.5%, 0) scale(1.12);
+  }
+  100% {
+    transform: translate3d(-2%, -1%, 0) scale(1.05);
+  }
+}
+
+@keyframes campus-kenburns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}
+
+.campus-drift {
+  animation: campus-drift 38s ease-in-out infinite;
+}
+
+.campus-kenburns {
+  animation: campus-kenburns 22s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campus-drift,
+  .campus-kenburns {
+    animation: none;
+  }
+}
