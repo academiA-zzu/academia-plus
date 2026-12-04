@@ -1,6 +1,8 @@
 "use server";
 
 import { requireRole } from "@/lib/auth";
+import { upcomingClasses } from "@/lib/student";
+import { zzuCalendar, zzuSchedule } from "@/lib/zzu-data";
 
 /**
  * EMA answers from the student's own record first. When a DeepSeek key is
@@ -35,6 +37,25 @@ export async function askEma(question: string) {
     ? `Latest leave ${leave.from_date} to ${leave.to_date}: ${leave.status}.`
     : "No leave requests.";
 
+  // University context: the official ZZU timetable and calendar, so EMA can
+  // answer "when is my next class" or "when is the holiday" from real data.
+  const now = new Date();
+  const classes = upcomingClasses(zzuSchedule, now)
+    .slice(0, 4)
+    .map(
+      (c) =>
+        `${c.classes?.code} ${c.classes?.name}, ${c.start.toLocaleString("en-GB")}, room ${c.room ?? "TBA"}`,
+    )
+    .join("\n- ");
+  const today = now.toISOString().slice(0, 10);
+  const events = zzuCalendar
+    .filter((e) => (e.ends_on ?? e.starts_on) >= today)
+    .slice(0, 6)
+    .map((e) => `${e.title}: ${e.starts_on}${e.ends_on ? ` to ${e.ends_on}` : ""}`)
+    .join("\n- ");
+
+  const universityContext = `University: Zhengzhou University (main campus, 100 Science Avenue).\nUpcoming classes:\n- ${classes || "none in the next week"}\nUpcoming calendar events:\n- ${events}`;
+
   const key = process.env.AI_API_KEY;
   if (key) {
     try {
@@ -61,11 +82,11 @@ export async function askEma(question: string) {
             {
               role: "system",
               content:
-                "You are EMA, a campus assistant. Answer briefly and only from the verified student record provided. If the answer is not in the record, say you do not have that information and suggest the relevant page. Never invent numbers, dates, grades or policies.",
+                "You are EMA, the Zhengzhou University campus assistant. Answer briefly, clearly and helpfully using the verified student record and the official university timetable/calendar provided. You may explain what a date or rule means, but never invent numbers, dates, grades, rooms or policies. If the answer is not in the provided information, say so and suggest the relevant page (Attendance, Routine, Leave, Notices).",
             },
             {
               role: "user",
-              content: `Verified record:\n- ${attendance}\n- ${leaveText}\n\nStudent question: ${question}`,
+              content: `Verified student record:\n- ${attendance}\n- ${leaveText}\n\nOfficial university information:\n${universityContext}\n\nStudent question: ${question}`,
             },
           ],
         }),
