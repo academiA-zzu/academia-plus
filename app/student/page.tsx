@@ -1,59 +1,92 @@
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { DashboardShell, ModuleCard } from "@/components/DashboardShell";
-
-type Stats = {
-  sessions_held: number;
-  sessions_attended: number;
-  percentage: number | null;
-  below_threshold: boolean;
-};
+import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
+import { NextClassCountdown } from "@/components/NextClassCountdown";
+import { nextClass, type ScheduleRow } from "@/lib/student";
 
 export default async function StudentPage() {
   const { supabase, user, profile } = await requireRole("student");
 
-  const { data: stats, error: statsError } = await supabase
-    .from("attendance_stats")
-    .select("sessions_held, sessions_attended, percentage, below_threshold")
-    .eq("student_id", user.id)
-    .limit(1)
-    .maybeSingle();
+  const [
+    { data: stats },
+    { data: notices },
+    { data: memberships },
+    { data: leave },
+    { data: unread },
+  ] = await Promise.all([
+    supabase
+      .from("attendance_stats")
+      .select("sessions_held, sessions_attended, percentage, below_threshold")
+      .eq("student_id", user.id)
+      .maybeSingle(),
+    supabase
+      .from("notices")
+      .select("id, title, published_at")
+      .order("published_at", { ascending: false })
+      .limit(3),
+    supabase.from("class_members").select("class_id").eq("student_id", user.id),
+    supabase
+      .from("leave_requests")
+      .select("status, from_date, to_date")
+      .eq("student_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .eq("is_read", false),
+  ]);
 
-  const { data: notices } = await supabase
-    .from("notices")
-    .select("id, title, published_at")
-    .order("published_at", { ascending: false })
-    .limit(3);
+  const classIds = (memberships ?? []).map((m) => m.class_id);
+  let schedule: ScheduleRow[] = [];
+  if (classIds.length > 0) {
+    const { data, error } = await supabase
+      .from("class_schedule")
+      .select(
+        "id, class_id, weekday, start_time, end_time, room, building_id, classes(code, name)",
+      )
+      .in("class_id", classIds);
+    if (!error) schedule = (data ?? []) as unknown as ScheduleRow[];
+  }
+  const next = nextClass(schedule);
 
-  const row = (stats as Stats | null) ?? null;
-  const pct = row?.percentage ?? null;
-  const below = row?.below_threshold ?? false;
+  const pct = stats?.percentage ?? null;
+  const below = stats?.below_threshold ?? false;
 
   return (
-    <DashboardShell
+    <StudentShell
       profile={profile}
-      title="My dashboard"
-      subtitle="Attendance, notices and everything waiting for you."
+      current="/student"
+      title={`Welcome, ${profile.full_name ?? "student"}`}
+      subtitle="Today at a glance: your next class, attendance, notices and requests."
     >
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:col-span-1">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            Attendance
-          </p>
+      <div className="grid gap-4 md:grid-cols-2">
+        {next ? (
+          <NextClassCountdown
+            name={next.classes?.name ?? "Class"}
+            code={next.classes?.code ?? ""}
+            room={next.room}
+            start={next.start.toISOString()}
+            end={next.end.toISOString()}
+          />
+        ) : (
+          <Card title="Next class">
+            <EmptyState title="No routine yet">
+              Once your weekly routine is added, the next class and its
+              countdown will show here.
+            </EmptyState>
+          </Card>
+        )}
 
-          {statsError ? (
-            <p className="mt-3 text-sm text-slate-500">
-              Not available yet. {statsError.message}
-            </p>
-          ) : pct === null ? (
-            <p className="mt-3 text-sm text-slate-500">
-              No sessions recorded yet.
-            </p>
+        <Card title="Attendance">
+          {pct === null ? (
+            <p className="text-sm text-slate-500">No sessions recorded yet.</p>
           ) : (
             <>
               <p
-                className={`mt-2 text-3xl font-semibold ${
-                  below ? "text-red-600" : "text-slate-900"
-                }`}
+                className={`text-3xl font-semibold ${below ? "text-red-600" : "text-slate-900"}`}
               >
                 {pct.toFixed(2)}%
               </p>
@@ -64,67 +97,100 @@ export default async function StudentPage() {
                 />
               </div>
               <p className="mt-2 text-xs text-slate-500">
-                {row!.sessions_attended} of {row!.sessions_held} sessions
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Threshold: 75%
+                {stats?.sessions_attended} of {stats?.sessions_held} sessions ·
+                threshold 75%
               </p>
               {below ? (
                 <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                  You are below 75%. Attend the next sessions or submit a leave
-                  request.
+                  Below 75%. Attend the next sessions or submit a leave request.
                 </p>
               ) : null}
             </>
           )}
-        </div>
+          <Link
+            href="/student/attendance"
+            className="mt-3 inline-block text-xs font-medium text-[#0b4a8f] underline"
+          >
+            Mark attendance →
+          </Link>
+        </Card>
+      </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-            Latest notices
-          </p>
+      <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <Card title="Latest notices">
           {notices && notices.length > 0 ? (
-            <ul className="mt-3 divide-y divide-slate-100">
+            <ul className="space-y-2">
               {notices.map((n) => (
-                <li key={n.id} className="py-2">
-                  <p className="text-sm font-medium">{n.title}</p>
-                  <p className="text-xs text-slate-500">
+                <li key={n.id} className="text-sm">
+                  {n.title}
+                  <span className="block text-xs text-slate-500">
                     {new Date(n.published_at).toLocaleDateString()}
-                  </p>
+                  </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-slate-500">Nothing published yet.</p>
+            <p className="text-sm text-slate-500">Nothing published yet.</p>
           )}
-        </div>
+          <Link
+            href="/student/notices"
+            className="mt-3 inline-block text-xs font-medium text-[#0b4a8f] underline"
+          >
+            All notices →
+          </Link>
+        </Card>
+
+        <Card title="Leave status">
+          {leave ? (
+            <p className="text-sm">
+              {leave.from_date} → {leave.to_date}
+              <span className="mt-1 block text-xs font-medium capitalize text-slate-600">
+                {leave.status}
+              </span>
+            </p>
+          ) : (
+            <p className="text-sm text-slate-500">No leave requests.</p>
+          )}
+          <Link
+            href="/student/leave"
+            className="mt-3 inline-block text-xs font-medium text-[#0b4a8f] underline"
+          >
+            Submit leave →
+          </Link>
+        </Card>
+
+        <Card title="Unread alerts">
+          <p className="text-3xl font-semibold">{unread?.length ?? 0}</p>
+          <Link
+            href="/student/notifications"
+            className="mt-3 inline-block text-xs font-medium text-[#0b4a8f] underline"
+          >
+            Open alerts →
+          </Link>
+        </Card>
       </div>
 
-      <h2 className="mt-8 text-sm font-semibold uppercase tracking-wide text-slate-500">
-        Modules
-      </h2>
-      <div className="mt-3 grid gap-4 sm:grid-cols-2">
-        <ModuleCard
-          title="Mark attendance"
-          owner="Fahim"
-          description="Enter the rotating code the teacher shows on screen. One record per session."
-        />
-        <ModuleCard
-          title="Leave request"
-          owner="Siam"
-          description="Submit a leave request with a medical or official document attached."
-        />
-        <ModuleCard
-          title="Ask EMA"
-          owner="Kenza"
-          description="Ask a question in plain language and get an answer taken from your own record."
-        />
-        <ModuleCard
-          title="Activities"
-          owner="Siam"
-          description="Add a competition, workshop or event and attach the evidence."
-        />
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          ["/student/routine", "Routine", "Weekly classes and reminders"],
+          ["/student/quiz", "Quiz & exam", "Published quizzes and scores"],
+          ["/student/ema", "EMA support", "Ask about your own record"],
+          ["/student/map", "Campus map", "Buildings and opt-in location"],
+          ["/student/results", "Results", "Published semester results"],
+          ["/student/course-plan", "Course plan", "Semester course outline"],
+          ["/student/leave", "Documents", "Medical and official uploads"],
+          ["/student/notifications", "Alerts", "Everything needing attention"],
+        ].map(([href, label, line]) => (
+          <Link
+            key={href}
+            href={href}
+            className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-[#0b4a8f]"
+          >
+            <p className="text-sm font-semibold">{label}</p>
+            <p className="mt-1 text-xs text-slate-500">{line}</p>
+          </Link>
+        ))}
       </div>
-    </DashboardShell>
+    </StudentShell>
   );
 }

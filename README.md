@@ -160,3 +160,21 @@ rotated the same day.
 
 - `PLAN.md` — delivery plan, feature list, budget, risks
 - `WORK_ASSIGNMENT.md` — every task, its owner, its hours and its acceptance test
+
+## Student area
+
+`/student` is a full module area, not a single page. The navigation covers Today,
+Attendance, Routine, Notices, Leave & documents, Quiz & exam, EMA, Results,
+Course plan, Campus map and Alerts.
+
+- Attendance uses the rotating class code plus one optional location reading.
+  A reading outside the classroom geofence is flagged for the teacher instead of
+  being silently accepted as verified.
+- Routine drives the next-class countdown and the 30-minute in-app reminder.
+- Results, course plan and building markers are never invented. They stay empty
+  until real data is supplied, and say so on the page.
+- The campus map is scoped to the student's own university. Live location is
+  opt-in and stays on the device; no movement history is stored.
+
+`db/student-modules.sql` adds the routine, result, course-plan and building
+tables plus the geofence columns. Run it once in the Supabase SQL Editor.
