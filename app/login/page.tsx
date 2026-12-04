@@ -18,5 +18,5 @@ export default async function LoginRedirect({
   }
 
   const query = search.toString();
-  redirect(query ? `/?${query}` : "/");
+  redirect(query ? `/signin?${query}` : "/signin");
 }

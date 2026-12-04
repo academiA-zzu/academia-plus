@@ -1,0 +1,44 @@
+import { redirect } from "next/navigation";
+import { SignInFlow } from "@/components/SignInFlow";
+import { getSessionProfile } from "@/lib/auth";
+import { campusImages } from "@/lib/campus-images";
+import { universities } from "@/lib/universities";
+
+type Search = {
+  u?: string;
+  role?: string;
+  error?: string;
+  next?: string;
+};
+
+/**
+ * The sign-in screen: university on the left, role and credentials on the
+ * right. One route, because all three layers are visible at once and the
+ * answers live in the address (?u=zzu&role=student), so a reload or a pasted
+ * link returns to the same step.
+ *
+ * The welcome screen at "/" is the door to this page, not part of it.
+ */
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<Search>;
+}) {
+  const { user, profile } = await getSessionProfile();
+
+  // Already signed in: no reason to show the door again.
+  if (user) redirect(profile ? `/${profile.role}` : "/no-profile");
+
+  const { u, role, error, next } = await searchParams;
+
+  return (
+    <SignInFlow
+      universities={universities}
+      images={campusImages()}
+      initialUniversity={u ?? null}
+      initialRole={role ?? null}
+      initialError={error ?? null}
+      next={next ?? null}
+    />
+  );
+}

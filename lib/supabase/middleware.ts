@@ -48,11 +48,11 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // The sign-in is one screen at "/", so /login only carries its query along.
-  // Old links and the ?next= above keep working.
+  // The sign-in is one screen at /signin, so /login only carries its query
+  // along. Old links and the ?next= above keep working.
   if (pathname === "/login") {
     const url = request.nextUrl.clone();
-    url.pathname = "/";
+    url.pathname = "/signin";
     return NextResponse.redirect(url);
   }
 

@@ -21,7 +21,7 @@ function back(
   if (role) params.set("role", role);
   if (next) params.set("next", next);
 
-  redirect(`/?${params.toString()}`);
+  redirect(`/signin?${params.toString()}`);
 }
 
 export async function signIn(formData: FormData) {
@@ -36,7 +36,7 @@ export async function signIn(formData: FormData) {
   const university = findUniversity(universitySlug);
   if (!university) {
     // No university means layer one was skipped or the link is stale.
-    redirect("/");
+    redirect("/signin");
   }
 
   if (university.status !== "live") {

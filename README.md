@@ -27,6 +27,11 @@ every decision.
 
 ## Signing in: three layers
 
+The first screen (`/`) is only the name: `AcademiA+` rolls in letter by letter and the
+whole word then breathes. Clicking it opens the sign-in at `/signin`, and a signed-in
+person is sent straight to their dashboard instead. `/login` forwards to `/signin`, so old
+links and the middleware's `?next=` keep working.
+
 The system is built for more than one university, so the sign-in asks three questions in
 order, and each answer is checked on the server:
 
@@ -36,9 +41,9 @@ order, and each answer is checked on the server:
 | 2 | right panel | Student, faculty or administrator? | Interface only; the dashboard is chosen from the role stored in the database |
 | 3 | right panel | Email and password | Supabase Auth, plus the domain rule from layer 1 |
 
-All three layers are on one screen (`/`): search and pick a university on the left, then the
-role and the credentials on the right. The choices travel in the address (`/?u=zzu&role=student`),
-so a reload or a pasted link returns to the same step. `/login` forwards to `/`.
+All three layers are on one screen (`/signin`): search and pick a university on the left,
+then the role and the credentials on the right. The choices travel in the address
+(`/signin?u=zzu&role=student`), so a reload or a pasted link returns to the same step.
 
 The role buttons are a courtesy, not a permission: a student who selects "Administrator"
 still lands on `/student`, because `requireRole()` reads the profile row.

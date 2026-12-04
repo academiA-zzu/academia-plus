@@ -95,7 +95,7 @@ export function SignInFlow({
     if (selected) params.set("u", selected);
     if (selected && role) params.set("role", role);
     const qs = params.toString();
-    window.history.replaceState(null, "", qs ? `/?${qs}` : "/");
+    window.history.replaceState(null, "", qs ? `/signin?${qs}` : "/signin");
   }, [selected, role]);
 
   function choose(slug: string) {
@@ -244,9 +244,6 @@ export function SignInFlow({
             ) : null}
           </ul>
 
-          <p className="mt-4 text-[11px] text-white/45">
-            75 % attendance threshold · three roles · EMA assistant
-          </p>
         </div>
       </section>
 

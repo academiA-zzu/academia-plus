@@ -17,7 +17,7 @@ export default async function PhoneLoginPage({
   const university = findUniversity(u);
 
   // Back to the credential step of the same university, or to layer one.
-  const emailInstead = university ? `/?u=${university.slug}` : "/";
+  const emailInstead = university ? `/signin?u=${university.slug}` : "/signin";
 
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
