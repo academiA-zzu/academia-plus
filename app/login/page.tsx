@@ -72,7 +72,16 @@ export default async function LoginPage({
             Sign in
           </button>
 
-          <p className="mt-4 text-center text-xs text-slate-500">
+          <div className="mt-3 text-left">
+            <Link
+              href="/login/phone"
+              className="text-xs text-slate-600 underline hover:text-slate-900"
+            >
+              Sign in with a phone number (SMS code)
+            </Link>
+          </div>
+
+          <p className="mt-3 text-center text-xs text-slate-500">
             Accounts are created by the administrator. There is no public
             sign-up.
           </p>

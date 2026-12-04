@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
-const PROTECTED = ["/student", "/faculty", "/admin"];
+const PROTECTED = ["/student", "/faculty", "/admin", "/account"];
 
 /**
  * Refreshes the session on every request and blocks the role areas for anyone

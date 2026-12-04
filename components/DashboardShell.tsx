@@ -1,4 +1,5 @@
 import { type ReactNode } from "react";
+import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { roleLabel, type Profile } from "@/lib/auth";
 
@@ -40,6 +41,12 @@ export function DashboardShell({
                 {profile.staff_no ? ` · ${profile.staff_no}` : ""}
               </p>
             </div>
+            <Link
+              href="/account/password"
+              className="text-xs text-slate-500 underline hover:text-slate-800"
+            >
+              Change password
+            </Link>
             <form action={signOut}>
               <button
                 type="submit"
