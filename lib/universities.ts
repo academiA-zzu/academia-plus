@@ -25,9 +25,9 @@ export type University = {
   /** Wordmark from the university's own website, stored locally. */
   logo: string;
   /**
-   * Optional full-colour crest for the watermark behind the sign-in panel.
-   * Most universities publish only a white-ink wordmark, which cannot be shown
-   * in colour on white paper — those fall back to a grey silhouette of `logo`.
+   * Full-colour crest for the watermark behind the sign-in panel. Every listed
+   * university has one; the field stays optional so a university added before
+   * its crest arrives still renders (it falls back to a grey silhouette).
    */
   watermark?: string;
   status: "live" | "preview";
@@ -51,6 +51,7 @@ export const universities: University[] = [
     city: "Kaifeng",
     domains: ["henu.edu.cn"],
     logo: "/universities/henu.png",
+    watermark: "/universities/henu-emblem.webp",
     status: "live",
   },
   {
@@ -60,6 +61,7 @@ export const universities: University[] = [
     city: "Luoyang",
     domains: ["haust.edu.cn"],
     logo: "/universities/haust.png",
+    watermark: "/universities/haust-emblem.webp",
     status: "live",
   },
   {
@@ -69,6 +71,7 @@ export const universities: University[] = [
     city: "Jiaozuo",
     domains: ["hpu.edu.cn"],
     logo: "/universities/hpu.png",
+    watermark: "/universities/hpu-emblem.webp",
     status: "live",
   },
   {
@@ -78,6 +81,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["haut.edu.cn"],
     logo: "/universities/haut.png",
+    watermark: "/universities/haut-emblem.webp",
     status: "live",
   },
   {
@@ -87,6 +91,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["zut.edu.cn"],
     logo: "/universities/zut.png",
+    watermark: "/universities/zut-emblem.webp",
     status: "live",
   },
   {
@@ -96,6 +101,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["zzuli.edu.cn"],
     logo: "/universities/zzuli.png",
+    watermark: "/universities/zzuli-emblem.webp",
     status: "live",
   },
   {
@@ -105,6 +111,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["huel.edu.cn"],
     logo: "/universities/huel.png",
+    watermark: "/universities/huel-emblem.webp",
     status: "live",
   },
   {
@@ -114,6 +121,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["henau.edu.cn"],
     logo: "/universities/henau.png",
+    watermark: "/universities/henau-emblem.webp",
     status: "live",
   },
   {
@@ -123,6 +131,7 @@ export const universities: University[] = [
     city: "Xinxiang",
     domains: ["htu.edu.cn"],
     logo: "/universities/htu.png",
+    watermark: "/universities/htu-emblem.webp",
     status: "live",
   },
 ];

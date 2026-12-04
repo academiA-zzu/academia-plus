@@ -359,11 +359,11 @@ export function SignInFlow({
             </div>
           )}
 
-        {/* The chosen university fills the whole white panel as a watermark.
-            Zhengzhou University has a colour crest, so it is drawn in its own
-            colours at 12 %. The other nine publish only a white-ink wordmark,
-            which would vanish on white paper, so those are inverted to a 4 %
-            grey silhouette instead. Neither is ever recoloured. */}
+        {/* The chosen university fills the whole white panel with its own
+            colour crest, at 8 % so the form stays readable. Every crest is the
+            university's published artwork — nothing is recoloured. A university
+            without a crest yet falls back to a grey silhouette of its wordmark,
+            because white ink on white paper would be invisible. */}
         {university ? (
           <div
             aria-hidden
@@ -373,7 +373,7 @@ export function SignInFlow({
               /* shrink-0 matters: as a flex child this box was being squeezed
                  back to the panel width, so every percentage above ~100 % was
                  silently ignored and the crest stopped growing. */
-              <div className="relative h-[278%] w-[278%] shrink-0 opacity-[0.08]">
+              <div className="relative h-[556%] w-[556%] shrink-0 opacity-[0.08]">
                 <Image
                   src={university.watermark}
                   alt=""
