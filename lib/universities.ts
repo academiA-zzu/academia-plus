@@ -9,10 +9,10 @@
  * Adding a university is one entry here plus its accounts in Supabase — no
  * page changes.
  *
- * Only entries marked "live" have accounts on this deployment. The others are
- * listed because the picker should look like a real product, and the interface
- * says plainly that sign-in is not open for them yet. Claiming otherwise would
- * be a lie an examiner can check in ten seconds.
+ * Every entry here has two seeded student accounts (db/create-university-students.mjs),
+ * so the status field is "live" for all of them. It stays in the type because a
+ * new university is added before its accounts exist, and the interface must say
+ * so rather than pretend.
  */
 export type University = {
   slug: string;
@@ -44,7 +44,7 @@ export const universities: University[] = [
     city: "Kaifeng",
     domains: ["henu.edu.cn"],
     logo: "/universities/henu.png",
-    status: "preview",
+    status: "live",
   },
   {
     slug: "haust",
@@ -53,7 +53,7 @@ export const universities: University[] = [
     city: "Luoyang",
     domains: ["haust.edu.cn"],
     logo: "/universities/haust.png",
-    status: "preview",
+    status: "live",
   },
   {
     slug: "hpu",
@@ -62,7 +62,7 @@ export const universities: University[] = [
     city: "Jiaozuo",
     domains: ["hpu.edu.cn"],
     logo: "/universities/hpu.png",
-    status: "preview",
+    status: "live",
   },
   {
     slug: "haut",
@@ -71,7 +71,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["haut.edu.cn"],
     logo: "/universities/haut.png",
-    status: "preview",
+    status: "live",
   },
   {
     slug: "zut",
@@ -80,7 +80,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["zut.edu.cn"],
     logo: "/universities/zut.png",
-    status: "preview",
+    status: "live",
   },
   {
     slug: "zzuli",
@@ -89,7 +89,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["zzuli.edu.cn"],
     logo: "/universities/zzuli.png",
-    status: "preview",
+    status: "live",
   },
   {
     slug: "huel",
@@ -98,7 +98,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["huel.edu.cn"],
     logo: "/universities/huel.png",
-    status: "preview",
+    status: "live",
   },
   {
     slug: "henau",
@@ -107,7 +107,7 @@ export const universities: University[] = [
     city: "Zhengzhou",
     domains: ["henau.edu.cn"],
     logo: "/universities/henau.png",
-    status: "preview",
+    status: "live",
   },
   {
     slug: "htu",
@@ -116,7 +116,7 @@ export const universities: University[] = [
     city: "Xinxiang",
     domains: ["htu.edu.cn"],
     logo: "/universities/htu.png",
-    status: "preview",
+    status: "live",
   },
 ];
 

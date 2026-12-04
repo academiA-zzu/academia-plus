@@ -230,18 +230,6 @@ export function SignInFlow({
                         {u.localName} · {u.city} · @{u.domains[0]}
                       </span>
                     </span>
-                    {u.status === "live" ? (
-                      <span
-                        className={[
-                          "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium",
-                          active
-                            ? "bg-[#0b4a8f]/10 text-[#0b4a8f]"
-                            : "bg-emerald-400/20 text-emerald-100",
-                        ].join(" ")}
-                      >
-                        Live
-                      </span>
-                    ) : null}
                   </button>
                 </li>
               );
@@ -265,7 +253,7 @@ export function SignInFlow({
       {/* ---------- Layers 2 and 3: role, then credentials ---------- */}
       <section
         id="signin-panel"
-        className="flex items-start justify-center bg-slate-50 px-4 py-9 sm:px-6 md:h-screen md:items-center md:overflow-y-auto"
+        className="relative flex items-start justify-center overflow-hidden bg-white px-4 py-9 sm:px-6 md:h-screen md:items-center md:overflow-y-auto"
       >
         <div className="w-full max-w-md">
           {!university ? (
@@ -287,75 +275,100 @@ export function SignInFlow({
           ) : (
             <div
               key={`${university.slug}-${role ?? "role"}`}
-              className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="motion-panel"
             >
-              <AuthSteps current={role ? 3 : 2} />
-
-              <div className="mt-4 flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
-                <span className="relative flex h-10 w-[104px] shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#0e3a6d] ring-1 ring-[#0e3a6d]/20">
+              {/* The university takes over the top of the panel: its own logo,
+                  its own name, so the person can see which door this is before
+                  reading a single label. The oversized copy behind the text is
+                  the same file, not a second asset. */}
+              <div className="relative overflow-hidden rounded-2xl bg-[#0b4a8f] px-5 py-4 text-white shadow-sm">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -bottom-12 -right-6 h-40 w-64 opacity-10"
+                >
                   <Image
                     src={university.logo}
                     alt=""
                     fill
-                    sizes="104px"
-                    className="object-contain p-1.5"
+                    sizes="256px"
+                    className="object-contain"
                   />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-slate-900">
-                    {university.name}
+                </div>
+
+                <div className="relative flex items-start gap-3">
+                  <span className="relative flex h-12 w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0e3a6d] ring-1 ring-white/25">
+                    <Image
+                      src={university.logo}
+                      alt=""
+                      fill
+                      sizes="124px"
+                      className="object-contain p-1.5"
+                    />
                   </span>
-                  <span className="block truncate text-[11px] text-slate-500">
-                    {university.localName} · @{university.domains[0]}
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] uppercase tracking-wider text-white/60">
+                      Welcome to
+                    </span>
+                    <span className="block text-base font-semibold leading-snug">
+                      {university.name}
+                    </span>
+                    <span className="block truncate text-[11px] text-white/70">
+                      {university.localName} · @{university.domains[0]}
+                    </span>
                   </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelected(null);
-                    setRole(null);
-                    setError(null);
-                  }}
-                  className="shrink-0 text-xs text-slate-500 underline hover:text-slate-900"
-                >
-                  Change
-                </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelected(null);
+                      setRole(null);
+                      setError(null);
+                    }}
+                    className="shrink-0 text-xs text-white/80 underline hover:text-white"
+                  >
+                    Change
+                  </button>
+                </div>
               </div>
 
-              {university.status !== "live" ? (
-                <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
-                  Sign-in is not open for {university.name} on this deployment
-                  yet — its accounts do not exist in the database. Choose
-                  Zhengzhou University for the demonstration.
-                </p>
-              ) : null}
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <AuthSteps current={role ? 3 : 2} />
 
-              {error ? (
-                <p
-                  role="alert"
-                  className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-                >
-                  {error}
-                </p>
-              ) : null}
+                {university.status !== "live" ? (
+                  <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+                    Sign-in is not open for {university.name} on this deployment
+                    yet — its accounts do not exist in the database.
+                  </p>
+                ) : null}
 
-              {!role ? (
-                <RoleStep onChoose={setRole} />
-              ) : (
-                <CredentialStep
-                  university={university}
-                  role={role}
-                  roleLabel={
-                    roleChoices.find((choice) => choice.role === role)?.label ??
-                    role
-                  }
-                  next={next}
-                  onBack={() => {
-                    setRole(null);
-                    setError(null);
-                  }}
-                />
-              )}
+                {error ? (
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                  >
+                    {error}
+                  </p>
+                ) : null}
+
+                {!role ? (
+                  <RoleStep onChoose={setRole} />
+                ) : (
+                  <CredentialStep
+                    university={university}
+                    role={role}
+                    roleLabel={
+                      roleChoices.find((choice) => choice.role === role)
+                        ?.label ?? role
+                    }
+                    next={next}
+                    onBack={() => {
+                      setRole(null);
+                      setError(null);
+                    }}
+                  />
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -367,13 +380,7 @@ export function SignInFlow({
 function RoleStep({ onChoose }: { onChoose: (role: Role) => void }) {
   return (
     <>
-      <h2 className="mt-4 text-lg font-medium">How do you sign in?</h2>
-      <p className="mt-1 text-sm text-slate-600">
-        The three roles see different screens. Your account decides which one
-        you actually get.
-      </p>
-
-      <ul className="mt-4 space-y-2.5">
+      <ul className="mt-5 space-y-2.5">
         {roleChoices.map((choice) => (
           <li key={choice.role}>
             <button

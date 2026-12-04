@@ -44,8 +44,9 @@ The role buttons are a courtesy, not a permission: a student who selects "Admini
 still lands on `/student`, because `requireRole()` reads the profile row.
 
 Adding a university is one entry in `lib/universities.ts` plus its accounts in Supabase —
-no page changes. Ten universities are listed; only Zhengzhou University has accounts on
-this deployment, and the interface says so rather than pretending.
+no page changes. Ten universities are listed, and `db/create-university-students.mjs`
+seeds two demo students for nine of them (password `AcademiA#2026`). Zhengzhou
+University keeps the team's five real accounts instead of invented ones.
 
 ---
 

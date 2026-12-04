@@ -25,7 +25,7 @@ export function DashboardShell({
             <div>
               <p className="text-sm font-semibold leading-tight">AcademiA+</p>
               <p className="text-xs text-slate-500">
-                {profile.department ?? "Zhengzhou University"}
+                {profile.university ?? profile.department ?? "AcademiA+"}
               </p>
             </div>
           </div>

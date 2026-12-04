@@ -10,6 +10,8 @@ export type Profile = {
   student_no: string | null;
   staff_no: string | null;
   department: string | null;
+  /** Which university the account belongs to. Null until the column is filled. */
+  university?: string | null;
 };
 
 /**
@@ -26,9 +28,11 @@ export async function getSessionProfile() {
     return { supabase, user: null, profile: null as Profile | null };
   }
 
+  // select("*") so a new profile column (university) does not break the shell
+  // before the migration has run.
   const { data } = await supabase
     .from("profiles")
-    .select("id, full_name, role, student_no, staff_no, department")
+    .select("*")
     .eq("id", user.id)
     .maybeSingle();
 
