@@ -283,12 +283,12 @@ export function SignInFlow({
                   the same file, not a second asset. */}
               <div className="relative overflow-hidden rounded-2xl bg-[#0b4a8f] px-5 py-4 text-white shadow-sm">
                 <div className="relative flex items-start gap-3">
-                  <span className="relative flex h-12 w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0e3a6d] ring-1 ring-white/25">
+                  <span className="relative flex h-14 w-[142px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0e3a6d] ring-1 ring-white/25">
                     <Image
                       src={university.logo}
                       alt=""
                       fill
-                      sizes="124px"
+                      sizes="142px"
                       className="object-contain p-1.5"
                     />
                   </span>
@@ -370,7 +370,7 @@ export function SignInFlow({
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
           >
             {university.watermark ? (
-              <div className="relative h-[86%] w-[96%] opacity-[0.12]">
+              <div className="relative h-[142%] w-[142%] opacity-[0.10]">
                 <Image
                   src={university.watermark}
                   alt=""
