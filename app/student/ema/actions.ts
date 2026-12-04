@@ -47,10 +47,7 @@ export async function askEma(question: string) {
         `${c.classes?.code} ${c.classes?.name}, ${c.start.toLocaleString("en-GB")}, room ${c.room ?? "TBA"}`,
     )
     .join("\n- ");
-  const today = now.toISOString().slice(0, 10);
   const events = zzuCalendar
-    .filter((e) => (e.ends_on ?? e.starts_on) >= today)
-    .slice(0, 6)
     .map((e) => `${e.title}: ${e.starts_on}${e.ends_on ? ` to ${e.ends_on}` : ""}`)
     .join("\n- ");
 
