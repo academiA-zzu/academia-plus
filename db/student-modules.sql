@@ -87,7 +87,29 @@ create table if not exists public.course_plan (
 );
 
 -- ---------------------------------------------------------------------
--- 5. Row Level Security. Students read only what belongs to them; the
+-- 5. University academic calendar (semester dates, holidays, exam weeks)
+-- ---------------------------------------------------------------------
+create table if not exists public.academic_calendar (
+  id          uuid primary key default gen_random_uuid(),
+  university  text not null,
+  title       text not null,               -- e.g. "Autumn semester begins"
+  kind        text not null default 'other', -- semester | holiday | exam | other
+  starts_on   date not null,
+  ends_on     date,
+  created_at  timestamptz not null default now()
+);
+
+alter table public.academic_calendar enable row level security;
+
+do $$
+begin
+  if not exists (select 1 from pg_policies where tablename = 'academic_calendar' and policyname = 'calendar_read') then
+    create policy calendar_read on public.academic_calendar for select to authenticated using (true);
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- 6. Row Level Security. Students read only what belongs to them; the
 --    reference data (schedule, buildings, course plan) is readable by any
 --    signed-in user but writable only by service role / faculty tooling.
 -- ---------------------------------------------------------------------

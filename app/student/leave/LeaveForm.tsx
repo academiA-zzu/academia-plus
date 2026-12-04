@@ -90,14 +90,25 @@ export function LeaveForm({
       </label>
 
       <label className="block text-sm font-medium">
-        Medical or official document (optional)
+        Medical or official document (PDF only, max 10 MB)
         <input
           type="file"
           name="document"
-          accept=".pdf,image/*"
+          accept="application/pdf,.pdf"
           className="mt-1 block w-full text-xs text-slate-600"
         />
       </label>
+      <p className="text-xs text-slate-500">
+        Need the blank form?{" "}
+        <a
+          href="/forms/leave-request.pdf"
+          download
+          className="font-medium text-[#0b4a8f] underline"
+        >
+          Download the leave request PDF
+        </a>
+        , print or fill it, then upload the signed copy here.
+      </p>
 
       <button
         type="submit"

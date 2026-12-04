@@ -37,6 +37,14 @@ export default async function RoutinePage() {
 
   const next = nextClass(schedule);
 
+  const { data: calendar } = await supabase
+    .from("academic_calendar")
+    .select("id, title, kind, starts_on, ends_on")
+    .eq("university", profile.university ?? "")
+    .gte("ends_on", new Date().toISOString().slice(0, 10))
+    .order("starts_on")
+    .limit(10);
+
   return (
     <StudentShell
       profile={profile}
@@ -58,6 +66,33 @@ export default async function RoutinePage() {
           appear here. Ask your administrator to add the weekly routine.
         </EmptyState>
       )}
+
+      <div className="mt-6">
+        <Card title="University calendar">
+          {!calendar || calendar.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              No semester dates or holidays published yet. [need from NK]
+            </p>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {calendar.map((event) => (
+                <li
+                  key={event.id}
+                  className="flex items-center justify-between py-2 text-sm"
+                >
+                  <span>{event.title}</span>
+                  <span className="text-xs text-slate-500">
+                    {event.starts_on}
+                    {event.ends_on && event.ends_on !== event.starts_on
+                      ? ` → ${event.ends_on}`
+                      : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </div>
 
       <div className="mt-6">
         <Card title="This week">

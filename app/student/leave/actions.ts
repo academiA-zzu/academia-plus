@@ -36,6 +36,16 @@ export async function submitLeave(formData: FormData) {
   if (error) throw new Error(error.message);
 
   if (file instanceof File && file.size > 0) {
+    const isPdf =
+      file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
+    if (!isPdf) {
+      throw new Error("Documents must be uploaded as PDF files.");
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error("The PDF must be smaller than 10 MB.");
+    }
+
     const path = `${user.id}/${leave.id}/${Date.now()}-${file.name}`;
     const upload = await supabase.storage.from("documents").upload(path, file, {
       contentType: file.type || "application/octet-stream",
