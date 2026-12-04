@@ -370,7 +370,7 @@ export function SignInFlow({
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
           >
             {university.watermark ? (
-              <div className="relative h-[142%] w-[142%] opacity-[0.10]">
+              <div className="relative h-[185%] w-[185%] opacity-[0.09]">
                 <Image
                   src={university.watermark}
                   alt=""
