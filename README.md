@@ -52,19 +52,20 @@ then the role and the credentials on the right. The choices travel in the addres
 The role buttons are a courtesy, not a permission: a student who selects "Administrator"
 still lands on `/student`, because `requireRole()` reads the profile row.
 
+The password field has a **Show** button. It reveals the typed password for three seconds
+and then hides it again on its own, so a typo can be checked without leaving the password
+readable on a shared machine. Pressing Show again restarts the three seconds.
+
 Adding a university is one entry in `lib/universities.ts` plus its accounts in Supabase —
 no page changes. Ten universities are listed, and `db/create-university-students.mjs`
 seeds two demo students for nine of them (password `AcademiA#2026`). Zhengzhou
 University keeps the team's five real accounts instead of invented ones.
 
-Picking a university puts that university's own colour crest under the card, in its own
-white space (`public/universities/<slug>-emblem.webp`, all ten). It is part of the layout,
-not a layer behind the form: earlier versions were absolutely positioned and grew upward
-into the blue welcome band, or sat under the fields, depending on the window size. In the
-flow it can only ever be below the card, fully visible, and in the university's own
-colours. A university added before its crest arrives falls back to a grey silhouette of
-its wordmark, because white ink on white paper would be invisible.
-The colours are the university's own — nothing is inverted, tinted or redrawn. A
+Picking a university puts that university's own colour crest behind the right-hand panel
+(`public/universities/<slug>-emblem.webp`, all ten). It sits at 12 %, anchored low in the
+panel and sized from the panel's width rather than its height, so the circle clears the
+blue welcome band on a short window. The colours are the university's own — nothing is
+inverted, tinted or redrawn. A
 university added before its crest arrives falls back to a grey silhouette of its
 wordmark, because white ink on white paper would be invisible.
 

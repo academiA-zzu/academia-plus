@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { signIn } from "@/app/login/actions";
 import { AuthSteps } from "@/components/AuthSteps";
 import { CampusSlideshow } from "@/components/CampusSlideshow";
@@ -251,143 +251,140 @@ export function SignInFlow({
       {/* ---------- Layers 2 and 3: role, then credentials ---------- */}
       <section
         id="signin-panel"
-        className="relative flex flex-col items-center overflow-hidden bg-white px-4 py-9 sm:px-6 md:h-screen md:overflow-y-auto md:py-6"
+        className="relative flex items-start justify-center overflow-hidden bg-white px-4 py-9 sm:px-6 md:h-screen md:items-center md:overflow-y-auto"
       >
-        {/* my-auto, not justify-center: a centred flex item taller than its
-            scroll container loses its top edge, which cut the welcome band off
-            on a short laptop window. Auto margins centre when there is room and
-            collapse to zero when there is not. */}
-        <div className="my-auto flex w-full flex-col items-center">
-          <div className="relative w-full max-w-md">
-            {!university ? (
-              <div className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <AuthSteps current={1} />
-                <h1 className="mt-4 text-lg font-medium">
-                  Choose a university
-                </h1>
-                <p className="mt-1 text-sm text-slate-600">
-                  Pick one on the left. Its email domain decides who can sign in
-                  here — the role and the password come next.
-                </p>
-                <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center text-sm text-slate-500">
-                  Nothing selected yet
-                </div>
-                <p className="mt-5 text-xs text-slate-500">
-                  Accounts are created by each university&apos;s administrator.
-                  There is no public sign-up.
-                </p>
-              </div>
-            ) : (
-              <div
-                key={`${university.slug}-${role ?? "role"}`}
-                className="motion-panel"
-              >
-                {/* The university takes over the top of the panel: its own logo,
+        <div className="relative w-full max-w-md">
+          {!university ? (
+            <div className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <AuthSteps current={1} />
+              <h1 className="mt-4 text-lg font-medium">Choose university</h1>
+              <p className="mt-1 text-sm text-slate-600">
+                Pick one on the left to continue.
+              </p>
+            </div>
+          ) : (
+            <div
+              key={`${university.slug}-${role ?? "role"}`}
+              className="motion-panel"
+            >
+              {/* The university takes over the top of the panel: its own logo,
                   its own name, so the person can see which door this is before
                   reading a single label. The oversized copy behind the text is
                   the same file, not a second asset. */}
-                <div className="relative overflow-hidden rounded-2xl bg-[#0b4a8f] px-5 py-4 text-white shadow-sm">
-                  <div className="relative flex items-start gap-3">
-                    <span className="relative flex h-14 w-[142px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0e3a6d] ring-1 ring-white/25">
-                      <Image
-                        src={university.logo}
-                        alt=""
-                        fill
-                        sizes="142px"
-                        className="object-contain p-1.5"
-                      />
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[11px] uppercase tracking-wider text-white/60">
-                        Welcome to
-                      </span>
-                      <span className="block text-base font-semibold leading-snug">
-                        {university.name}
-                      </span>
-                      <span className="block truncate text-[11px] text-white/70">
-                        {university.localName} · @{university.domains[0]}
-                      </span>
-                    </span>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelected(null);
-                        setRole(null);
-                        setError(null);
-                      }}
-                      className="shrink-0 text-xs text-white/80 underline hover:text-white"
-                    >
-                      Change
-                    </button>
-                  </div>
-                </div>
-
-                <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <AuthSteps current={role ? 3 : 2} />
-
-                  {university.status !== "live" ? (
-                    <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
-                      Sign-in is not open for {university.name} on this
-                      deployment yet — its accounts do not exist in the
-                      database.
-                    </p>
-                  ) : null}
-
-                  {error ? (
-                    <p
-                      role="alert"
-                      className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
-                    >
-                      {error}
-                    </p>
-                  ) : null}
-
-                  {!role ? (
-                    <RoleStep onChoose={setRole} />
-                  ) : (
-                    <CredentialStep
-                      university={university}
-                      role={role}
-                      roleLabel={
-                        roleChoices.find((choice) => choice.role === role)
-                          ?.label ?? role
-                      }
-                      next={next}
-                      onBack={() => {
-                        setRole(null);
-                        setError(null);
-                      }}
+              <div className="relative overflow-hidden rounded-2xl bg-[#0b4a8f] px-5 py-4 text-white shadow-sm">
+                <div className="relative flex items-start gap-3">
+                  <span className="relative flex h-14 w-[142px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0e3a6d] ring-1 ring-white/25">
+                    <Image
+                      src={university.logo}
+                      alt=""
+                      fill
+                      sizes="142px"
+                      className="object-contain p-1.5"
                     />
-                  )}
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[11px] uppercase tracking-wider text-white/60">
+                      Welcome to
+                    </span>
+                    <span className="block text-base font-semibold leading-snug">
+                      {university.name}
+                    </span>
+                    <span className="block truncate text-[11px] text-white/70">
+                      {university.localName} · @{university.domains[0]}
+                    </span>
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelected(null);
+                      setRole(null);
+                      setError(null);
+                    }}
+                    className="shrink-0 text-xs text-white/80 underline hover:text-white"
+                  >
+                    Change
+                  </button>
                 </div>
               </div>
-            )}
-          </div>
 
-          {/* The chosen university's own colour crest sits under the card, in
-              its own white space. It is part of the layout rather than a layer
-              behind the form: that is what stopped it sliding under the blue
-              welcome band on short windows and being covered by the fields on
-              tall ones. The whole crest is always visible, in the university's
-              own colours — nothing is recoloured. A university without a crest
-              yet falls back to a grey silhouette of its wordmark, because white
-              ink on white paper would be invisible. */}
+              <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <AuthSteps current={role ? 3 : 2} />
+
+                {university.status !== "live" ? (
+                  <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+                    Sign-in is not open for {university.name} on this deployment
+                    yet — its accounts do not exist in the database.
+                  </p>
+                ) : null}
+
+                {error ? (
+                  <p
+                    role="alert"
+                    className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+                  >
+                    {error}
+                  </p>
+                ) : null}
+
+                {!role ? (
+                  <RoleStep onChoose={setRole} />
+                ) : (
+                  <CredentialStep
+                    university={university}
+                    role={role}
+                    roleLabel={
+                      roleChoices.find((choice) => choice.role === role)
+                        ?.label ?? role
+                    }
+                    next={next}
+                    onBack={() => {
+                      setRole(null);
+                      setError(null);
+                    }}
+                  />
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* The chosen university's own colour crest fills the lower part of the
+            white panel at 12 %. It is anchored to the bottom and sized from the
+            panel's WIDTH, not its height: a height-based size grew upward on a
+            short window and slid under the blue welcome band. Every crest is the
+            university's published artwork; nothing is recoloured. A university
+            without a crest falls back to a grey silhouette of its wordmark,
+            because white ink on white paper would be invisible. */}
           {university ? (
             <div
               aria-hidden
-              className="relative mt-5 h-28 w-28 shrink-0 opacity-30 [@media(min-height:860px)]:mt-7 [@media(min-height:860px)]:h-36 [@media(min-height:860px)]:w-36"
+              className="pointer-events-none absolute inset-0 z-10 flex items-end justify-center pb-[3%]"
             >
-              <Image
-                src={university.watermark ?? university.logo}
-                alt=""
-                fill
-                sizes="144px"
-                className={`object-contain ${
-                  university.watermark ? "" : "invert opacity-50"
-                }`}
-              />
+              {university.watermark ? (
+                /* shrink-0 matters: as a flex child this box was being squeezed
+                 back to the panel width, so every percentage above ~100 % was
+                 silently ignored and the crest stopped growing. */
+                <div className="relative aspect-square w-[62%] max-w-[20rem] shrink-0 opacity-[0.12]">
+                  <Image
+                    src={university.watermark}
+                    alt=""
+                    fill
+                    sizes="70vw"
+                    className="object-contain"
+                  />
+                </div>
+              ) : (
+                <div className="relative h-[74%] w-[94%] shrink-0 opacity-[0.04] invert">
+                  <Image
+                    src={university.logo}
+                    alt=""
+                    fill
+                    sizes="70vw"
+                    className="object-contain"
+                  />
+                </div>
+              )}
             </div>
           ) : null}
         </div>
@@ -442,6 +439,25 @@ function CredentialStep({
   next: string | null;
   onBack: () => void;
 }) {
+  // The password can be looked at, but only for three seconds: long enough to
+  // check a typed character, short enough that it is not left on screen in a
+  // lecture hall or a shared lab machine. A second press restarts the clock.
+  const [showPassword, setShowPassword] = useState(false);
+  const hideTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+    },
+    [],
+  );
+
+  function revealPassword() {
+    setShowPassword(true);
+    if (hideTimer.current !== null) window.clearTimeout(hideTimer.current);
+    hideTimer.current = window.setTimeout(() => setShowPassword(false), 3000);
+  }
+
   return (
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
@@ -485,14 +501,34 @@ function CredentialStep({
         <label className="mt-4 block text-sm font-medium" htmlFor="password">
           Password
         </label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
-        />
+        <div className="relative mt-1">
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            className="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-16 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
+          />
+          <button
+            type="button"
+            onClick={revealPassword}
+            aria-pressed={showPassword}
+            aria-label={
+              showPassword
+                ? "Password is visible for 3 seconds"
+                : "Show password for 3 seconds"
+            }
+            className="absolute inset-y-0 right-1 my-auto h-7 rounded-md px-2 text-xs font-medium text-[#0b4a8f] transition hover:bg-[#0b4a8f]/10"
+          >
+            {showPassword ? "Hide" : "Show"}
+          </button>
+        </div>
+        <p className="mt-1 text-xs text-slate-500">
+          {showPassword
+            ? "Visible for 3 seconds, then hidden again."
+            : "Press Show to check what you typed."}
+        </p>
 
         <button
           type="submit"
