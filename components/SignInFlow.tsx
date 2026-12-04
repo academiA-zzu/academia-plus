@@ -370,7 +370,10 @@ export function SignInFlow({
             className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
           >
             {university.watermark ? (
-              <div className="relative h-[185%] w-[185%] opacity-[0.09]">
+              /* shrink-0 matters: as a flex child this box was being squeezed
+                 back to the panel width, so every percentage above ~100 % was
+                 silently ignored and the crest stopped growing. */
+              <div className="relative h-[278%] w-[278%] shrink-0 opacity-[0.08]">
                 <Image
                   src={university.watermark}
                   alt=""
@@ -380,7 +383,7 @@ export function SignInFlow({
                 />
               </div>
             ) : (
-              <div className="relative h-[74%] w-[94%] opacity-[0.04] invert">
+              <div className="relative h-[74%] w-[94%] shrink-0 opacity-[0.04] invert">
                 <Image
                   src={university.logo}
                   alt=""
