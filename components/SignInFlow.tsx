@@ -255,7 +255,7 @@ export function SignInFlow({
         id="signin-panel"
         className="relative flex items-start justify-center overflow-hidden bg-white px-4 py-9 sm:px-6 md:h-screen md:items-center md:overflow-y-auto"
       >
-        <div className="w-full max-w-md">
+        <div className="relative w-full max-w-md">
           {!university ? (
             <div className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <AuthSteps current={1} />
@@ -282,19 +282,6 @@ export function SignInFlow({
                   reading a single label. The oversized copy behind the text is
                   the same file, not a second asset. */}
               <div className="relative overflow-hidden rounded-2xl bg-[#0b4a8f] px-5 py-4 text-white shadow-sm">
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute -bottom-12 -right-6 h-40 w-64 opacity-10"
-                >
-                  <Image
-                    src={university.logo}
-                    alt=""
-                    fill
-                    sizes="256px"
-                    className="object-contain"
-                  />
-                </div>
-
                 <div className="relative flex items-start gap-3">
                   <span className="relative flex h-12 w-[124px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0e3a6d] ring-1 ring-white/25">
                     <Image
@@ -371,6 +358,26 @@ export function SignInFlow({
               </div>
             </div>
           )}
+
+        {/* The chosen university covers the whole panel as a watermark. The
+            files are white ink, so they are inverted here and used at 7 % —
+            a grey ghost of the logo, never a coloured claim about it. */}
+        {university ? (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center"
+          >
+            <div className="relative h-[74%] w-[94%] opacity-[0.04] invert">
+              <Image
+                src={university.logo}
+                alt=""
+                fill
+                sizes="70vw"
+                className="object-contain"
+              />
+            </div>
+          </div>
+        ) : null}
         </div>
       </section>
     </main>
@@ -491,8 +498,11 @@ function CredentialStep({
           </Link>
         </div>
 
-        <p className="mt-3 text-center text-xs text-slate-500">
-          Accounts are created by the administrator. There is no public sign-up.
+        <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
+          First time here? Sign in with the password your administrator gave
+          you, then change it from <span className="whitespace-nowrap">Change password</span>{" "}
+          in the header. There is no public sign-up — accounts are created by the
+          university.
         </p>
       </form>
     </>
