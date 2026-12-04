@@ -71,14 +71,18 @@ export function NextClassCountdown({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b4a8f] via-[#0a3b74] to-[#07294f] p-5 text-white shadow-[0_12px_30px_-12px_rgba(11,74,143,0.55)]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10"
+      />
+      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
         {live ? "Class in progress" : "Next class"}
       </p>
-      <p className="mt-2 text-lg font-semibold">
+      <p className="mt-2 text-lg font-semibold leading-snug">
         {code} · {name}
       </p>
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="mt-1 text-sm text-white/70">
         {new Date(start).toLocaleString([], {
           weekday: "short",
           hour: "2-digit",
@@ -87,7 +91,7 @@ export function NextClassCountdown({
         {room ? ` · ${room}` : ""}
       </p>
 
-      <p className="mt-3 text-2xl font-semibold text-[#0b4a8f]">
+      <p className="mt-4 text-[28px] font-semibold tracking-tight">
         {live
           ? `Ends in ${parts(endMs - now)}`
           : `Starts in ${parts(untilStart)}`}
@@ -105,7 +109,7 @@ export function NextClassCountdown({
           type="button"
           onClick={enableReminder}
           disabled={reminderState === "on"}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-60"
+          className="rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/20 disabled:opacity-60"
         >
           {reminderState === "on"
             ? "30-minute reminder on"

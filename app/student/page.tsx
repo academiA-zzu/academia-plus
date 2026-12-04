@@ -84,32 +84,58 @@ export default async function StudentPage() {
           </Card>
         )}
 
-        <Card title="Attendance">
+        <Card title="Attendance overview">
           {pct === null ? (
             <p className="text-sm text-slate-500">No sessions recorded yet.</p>
           ) : (
-            <>
-              <p
-                className={`text-3xl font-semibold ${below ? "text-red-600" : "text-slate-900"}`}
-              >
-                {pct.toFixed(2)}%
-              </p>
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                <div
-                  className={`h-full ${below ? "bg-red-500" : "bg-[#0b4a8f]"}`}
-                  style={{ width: `${Math.min(pct, 100)}%` }}
-                />
+            <div className="flex items-center gap-5">
+              <div className="relative h-24 w-24 shrink-0">
+                <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="42"
+                    fill="none"
+                    stroke="#e8edf5"
+                    strokeWidth="10"
+                  />
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="42"
+                    fill="none"
+                    stroke={below ? "#dc2626" : "#0b4a8f"}
+                    strokeWidth="10"
+                    strokeLinecap="round"
+                    strokeDasharray={`${(Math.min(pct, 100) / 100) * 264} 264`}
+                  />
+                </svg>
+                <span
+                  className={`absolute inset-0 flex items-center justify-center text-lg font-semibold ${
+                    below ? "text-red-600" : "text-slate-900"
+                  }`}
+                >
+                  {pct.toFixed(0)}%
+                </span>
               </div>
-              <p className="mt-2 text-xs text-slate-500">
-                {stats?.sessions_attended} of {stats?.sessions_held} sessions ·
-                threshold 75%
-              </p>
-              {below ? (
-                <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                  Below 75%. Attend the next sessions or submit a leave request.
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-slate-800">
+                  {stats?.sessions_attended} of {stats?.sessions_held} sessions
                 </p>
-              ) : null}
-            </>
+                <p className="mt-1 text-xs text-slate-500">
+                  Exact: {pct.toFixed(2)}% · threshold 75%
+                </p>
+                {below ? (
+                  <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
+                    Below 75%. Attend the next sessions or submit leave.
+                  </p>
+                ) : (
+                  <p className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
+                    You are above the attendance threshold.
+                  </p>
+                )}
+              </div>
+            </div>
           )}
           <Link
             href="/student/attendance"
@@ -174,24 +200,85 @@ export default async function StudentPage() {
         </Card>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <h2 className="mt-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+        Your modules
+      </h2>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["/student/routine", "Routine", "Weekly classes and reminders"],
-          ["/student/quiz", "Quiz & exam", "Published quizzes and scores"],
-          ["/student/ema", "EMA support", "Ask about your own record"],
-          ["/student/map", "Campus map", "Buildings and opt-in location"],
-          ["/student/results", "Results", "Published semester results"],
-          ["/student/course-plan", "Course plan", "Semester course outline"],
-          ["/student/leave", "Documents", "Medical and official uploads"],
-          ["/student/notifications", "Alerts", "Everything needing attention"],
-        ].map(([href, label, line]) => (
+          [
+            "/student/routine",
+            "Routine",
+            "Weekly classes and reminders",
+            "R",
+            "bg-indigo-50 text-indigo-600",
+          ],
+          [
+            "/student/quiz",
+            "Quiz & exam",
+            "Published quizzes and scores",
+            "Q",
+            "bg-violet-50 text-violet-600",
+          ],
+          [
+            "/student/ema",
+            "EMA support",
+            "Real AI from your own record",
+            "E",
+            "bg-sky-50 text-sky-600",
+          ],
+          [
+            "/student/map",
+            "Campus map",
+            "Buildings and opt-in location",
+            "M",
+            "bg-emerald-50 text-emerald-600",
+          ],
+          [
+            "/student/results",
+            "Results",
+            "Published semester results",
+            "G",
+            "bg-amber-50 text-amber-600",
+          ],
+          [
+            "/student/course-plan",
+            "Course plan",
+            "Semester course outline",
+            "C",
+            "bg-cyan-50 text-cyan-600",
+          ],
+          [
+            "/student/leave",
+            "Documents",
+            "Official PDF leave and evidence",
+            "D",
+            "bg-rose-50 text-rose-600",
+          ],
+          [
+            "/student/notifications",
+            "Alerts",
+            "Everything needing attention",
+            "A",
+            "bg-slate-100 text-slate-600",
+          ],
+        ].map(([href, label, line, letter, tone]) => (
           <Link
             key={href}
             href={href}
-            className="rounded-xl border border-slate-200 bg-white p-4 transition hover:border-[#0b4a8f]"
+            className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-[#0b4a8f]/40 hover:shadow-[0_12px_24px_-12px_rgba(11,74,143,0.25)]"
           >
-            <p className="text-sm font-semibold">{label}</p>
-            <p className="mt-1 text-xs text-slate-500">{line}</p>
+            <span
+              className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold ${tone}`}
+            >
+              {letter}
+            </span>
+            <p className="mt-3 text-sm font-semibold text-slate-900">{label}</p>
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              {line}
+            </p>
+            <span className="mt-2 inline-block text-xs font-medium text-[#0b4a8f] opacity-0 transition group-hover:opacity-100">
+              Open →
+            </span>
           </Link>
         ))}
       </div>
