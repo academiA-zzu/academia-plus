@@ -10,6 +10,28 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useT } from "@/components/LocaleProvider";
 import type { University } from "@/lib/universities";
 
+/**
+ * A university wordmark, drawn as a plain <img>.
+ *
+ * These files are already small and already compressed, and they are never
+ * shown wider than 142 px, so the image optimiser had nothing to gain and
+ * cost one extra request per row. When a few of those requests were left
+ * hanging the chip stayed empty, which is what made five universities look
+ * like they had no logo. A direct file request is a single hop.
+ */
+function Wordmark({ src, className }: { src: string; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      loading="eager"
+      decoding="async"
+      className={className}
+    />
+  );
+}
+
 type Role = "student" | "faculty" | "admin";
 
 const roleChoices: {
@@ -212,12 +234,9 @@ export function SignInFlow({
                         active ? "ring-[#0e3a6d]/40" : "ring-white/25",
                       ].join(" ")}
                     >
-                      <Image
+                      <Wordmark
                         src={u.logo}
-                        alt=""
-                        fill
-                        sizes="116px"
-                        className="object-contain p-1.5"
+                        className="h-full w-full object-contain p-1.5"
                       />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -281,12 +300,9 @@ export function SignInFlow({
               <div className="relative overflow-hidden rounded-2xl bg-[#0b4a8f] px-5 py-4 text-white shadow-sm">
                 <div className="relative flex items-start gap-3">
                   <span className="relative flex h-14 w-[142px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0e3a6d] ring-1 ring-white/25">
-                    <Image
+                    <Wordmark
                       src={university.logo}
-                      alt=""
-                      fill
-                      sizes="142px"
-                      className="object-contain p-1.5"
+                      className="h-full w-full object-contain p-1.5"
                     />
                   </span>
 
