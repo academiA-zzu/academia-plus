@@ -14,9 +14,12 @@ type Building = {
 
 type DirectoryEntry = {
   name: string;
+  nameZh?: string;
   rooms: string[];
+  kind: string;
   lat: number | null;
   lng: number | null;
+  source: string;
 };
 
 type Status = {
@@ -560,6 +563,7 @@ export function CampusMap({
   const visibleDirectory = directoryRows.filter(
     (entry) =>
       entry.name.toLowerCase().includes(search) ||
+      (entry.nameZh ?? "").includes(search) ||
       entry.rooms.some((room) => room.toLowerCase().includes(search)),
   );
 
@@ -821,7 +825,9 @@ export function CampusMap({
                     {entry.name}
                   </p>
                   <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#8a94a3]">
-                    {entry.rooms.join(" · ")}
+                    {[entry.rooms.join(" · "), entry.nameZh]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                   {noted ? (
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">

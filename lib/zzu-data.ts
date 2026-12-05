@@ -271,39 +271,121 @@ export const zzuCalendar: CalendarEvent[] = [
 export const ZZU_MAP_CENTER: [number, number] = [34.81857, 113.52927];
 
 /**
- * The buildings the official 2026 timetable actually names in its room column:
- * "North 4-302", "Middle Building 2313", "South 2-305" and so on. The English
- * names therefore come from the timetable itself, not from a translation guess.
+ * Campus places for Zhengzhou University's main campus.
  *
- * Coordinates are not part of a timetable, so they stay null until NK confirms
- * each building on the map. The map screen lists the names and says plainly
- * that placement is still waiting; it never drops a marker on a guessed point.
+ * Two kinds of entry, deliberately kept apart:
+ *
+ * - Teaching buildings are named exactly as the official 2026 timetable names
+ *   them in its room column ("North 4-302", "Middle Building 2313", "South
+ *   2-305"), so those English names are not a translation guess.
+ * - Landmarks come from the satellite screenshot NK supplied (AMap), which
+ *   carries both English and Chinese names. Only the Central Gymnasium has a
+ *   published coordinate: Chinese Wikipedia lists it at 34.8202 N, 113.5258 E
+ *   (WGS-84), which is the same datum OpenStreetMap uses.
+ *
+ * Everything else keeps lat/lng null until NK taps the position in the map's
+ * "Confirm position" tool. A name without a verified point is listed in the
+ * directory and never pinned on a guessed location. Note that AMap's own
+ * coordinates are GCJ-02 and cannot be dropped onto OSM tiles unconverted.
  */
 export type CampusDirectoryEntry = {
   name: string;
+  nameZh?: string;
   rooms: string[];
+  kind: "teaching" | "sports" | "facility" | "garden" | "square" | "admin";
   lat: number | null;
   lng: number | null;
+  /** Where the entry came from, so a reader can check it. */
+  source: string;
 };
 
-export const zzuBuildingDirectory: CampusDirectoryEntry[] = [
+export const zzuCampusPlaces: CampusDirectoryEntry[] = [
   {
     name: "North Building",
     rooms: ["North 1-401", "North 4-302", "North 4-402"],
+    kind: "teaching",
     lat: null,
     lng: null,
+    source: "Official 2026 timetable room labels",
   },
   {
     name: "Middle Building",
     rooms: ["Middle Building 2313", "Middle Building 3405"],
+    kind: "teaching",
     lat: null,
     lng: null,
+    source: "Official 2026 timetable room labels",
   },
   {
     name: "South Building",
     rooms: ["South 2-305", "South 3-106", "South 3-107", "South 3-207"],
+    kind: "teaching",
     lat: null,
     lng: null,
+    source: "Official 2026 timetable room labels",
+  },
+  {
+    name: "Central Gymnasium",
+    nameZh: "中心体育馆",
+    rooms: [],
+    kind: "sports",
+    lat: 34.8202,
+    lng: 113.5258,
+    source: "Chinese Wikipedia, 郑州大学中心体育馆 (WGS-84)",
+  },
+  {
+    name: "Songyuan Restaurant",
+    nameZh: "松园餐厅",
+    rooms: [],
+    kind: "facility",
+    lat: null,
+    lng: null,
+    source: "NK's AMap campus screenshot",
+  },
+  {
+    name: "Songyuan Bathroom",
+    nameZh: "松园浴室",
+    rooms: [],
+    kind: "facility",
+    lat: null,
+    lng: null,
+    source: "NK's AMap campus screenshot",
+  },
+  {
+    name: "Houshan",
+    nameZh: "厚山",
+    rooms: [],
+    kind: "garden",
+    lat: null,
+    lng: null,
+    source: "NK's AMap campus screenshot",
+  },
+  {
+    name: "Heyuan Garden",
+    nameZh: "荷园",
+    rooms: [],
+    kind: "garden",
+    lat: null,
+    lng: null,
+    source: "NK's AMap campus screenshot",
+  },
+  {
+    name: "Comprehensive Management Center",
+    nameZh: "郑州大学综合管理中心",
+    rooms: [],
+    kind: "admin",
+    lat: null,
+    lng: null,
+    source: "NK's AMap campus screenshot",
+  },
+  {
+    name: "Wuxing Square",
+    nameZh: "五星广场",
+    rooms: [],
+    kind: "square",
+    lat: null,
+    lng: null,
+    source: "NK's AMap campus screenshot",
   },
 ];
 

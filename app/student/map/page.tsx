@@ -5,7 +5,7 @@ import { CampusMap } from "./CampusMap";
 import {
   ZZU_MAP_CENTER,
   ZZU_UNIVERSITY,
-  zzuBuildingDirectory,
+  zzuCampusPlaces,
 } from "@/lib/zzu-data";
 import { getLocale } from "@/lib/locale";
 import { translate } from "@/lib/i18n";
@@ -22,6 +22,24 @@ export default async function MapPage() {
     .eq("university", profile.university ?? "");
 
   const hasBuildings = !error && (buildings?.length ?? 0) > 0;
+
+  // Bundled campus places are merged with whatever is already in Supabase.
+  // Only entries carrying a published coordinate become markers; the rest stay
+  // in the directory until NK confirms a position on the map.
+  const bundled = profile.university === ZZU_UNIVERSITY ? zzuCampusPlaces : [];
+  const knownNames = new Set((buildings ?? []).map((b) => b.name));
+  const bundledMarkers = bundled
+    .filter((place) => place.lat !== null && !knownNames.has(place.name))
+    .map((place) => ({
+      id: `bundled-${place.name.toLowerCase().replace(/\s+/g, "-")}`,
+      name: place.name,
+      kind: place.kind,
+      lat: place.lat as number,
+      lng: place.lng as number,
+    }));
+  const markers = [...(buildings ?? []), ...bundledMarkers];
+  const directory = bundled.filter((place) => place.lat === null);
+
   const center: [number, number] = hasBuildings
     ? [buildings![0].lat, buildings![0].lng]
     : profile.university === ZZU_UNIVERSITY
@@ -39,12 +57,10 @@ export default async function MapPage() {
       )}
     >
       <CampusMap
-        buildings={buildings ?? []}
+        buildings={markers}
         center={center}
         university={profile.university ?? t("University")}
-        directory={
-          profile.university === ZZU_UNIVERSITY ? zzuBuildingDirectory : []
-        }
+        directory={directory}
       />
 
       <p className="mt-3 text-[11px] leading-relaxed text-[#8a94a3]">
