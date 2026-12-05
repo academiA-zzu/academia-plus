@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/auth";
-import { EmptyState, StudentShell } from "@/components/StudentShell";
+import { Badge, EmptyState, StudentShell } from "@/components/StudentShell";
 import { NoticeCard } from "./NoticeCard";
 
 export default async function NoticesPage() {
@@ -26,6 +26,7 @@ export default async function NoticesPage() {
     .select("notice_id")
     .eq("student_id", user.id);
   const readIds = new Set((reads ?? []).map((r) => r.notice_id));
+  const unread = (notices ?? []).filter((n) => !readIds.has(n.id)).length;
 
   return (
     <StudentShell
@@ -34,13 +35,20 @@ export default async function NoticesPage() {
       title="Notices"
       subtitle="Class announcements, with read receipts so nothing is missed."
     >
+      <div className="mb-3 flex items-center justify-between">
+        <p className="text-[11px] text-[#9a9181]">
+          {notices?.length ?? 0} published
+        </p>
+        {unread > 0 ? <Badge tone="info">{unread} unread</Badge> : null}
+      </div>
+
       {!notices || notices.length === 0 ? (
         <EmptyState title="No notices yet">
           When your teacher publishes an announcement for one of your classes it
           will appear here.
         </EmptyState>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {notices.map((notice) => (
             <NoticeCard
               key={notice.id}
@@ -50,6 +58,10 @@ export default async function NoticesPage() {
               publishedAt={notice.published_at}
               pinned={notice.is_pinned}
               read={readIds.has(notice.id)}
+              course={
+                (notice.classes as unknown as { code: string } | null)?.code ??
+                null
+              }
             />
           ))}
         </div>

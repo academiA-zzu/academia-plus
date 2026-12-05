@@ -1,5 +1,16 @@
 import { requireRole } from "@/lib/auth";
-import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  StudentShell,
+} from "@/components/StudentShell";
+import { CoursePlanTable } from "./CoursePlanTable";
+import {
+  ZZU_UNIVERSITY,
+  zzuCoursePlan,
+  type CoursePlanEntry,
+} from "@/lib/zzu-data";
 
 export default async function CoursePlanPage() {
   const { supabase, profile } = await requireRole("student");
@@ -11,41 +22,117 @@ export default async function CoursePlanPage() {
     .order("semester")
     .order("course_code");
 
+  const hasDbPlan = !error && (plan?.length ?? 0) > 0;
+  const useZzuFallback = !hasDbPlan && profile.university === ZZU_UNIVERSITY;
+
+  const courses: CoursePlanEntry[] = hasDbPlan
+    ? (plan ?? []).map((row) => ({
+        name: row.course_name,
+        credit: Number(row.credit ?? 0),
+        status: "pending",
+      }))
+    : useZzuFallback
+      ? zzuCoursePlan.courses
+      : [];
+
+  const required = useZzuFallback
+    ? zzuCoursePlan.requiredCredits
+    : courses.reduce((sum, c) => sum + c.credit, 0);
+  const taking = courses
+    .filter((c) => c.status === "taking")
+    .reduce((sum, c) => sum + c.credit, 0);
+  const passed = useZzuFallback ? zzuCoursePlan.passedCredits : 0;
+  const progress = required > 0 ? Math.round((passed / required) * 100) : 0;
+
   return (
     <StudentShell
       profile={profile}
       current="/student/course-plan"
       title="Course plan"
-      subtitle={`${profile.university ?? "Your university"} · ${profile.department ?? "department"}`}
+      subtitle={`${profile.university ?? "Your university"} · ${
+        profile.department ??
+        (profile.university === ZZU_UNIVERSITY
+          ? zzuCoursePlan.programme
+          : "department")
+      } · programme requirements`}
     >
-      <Card title="Semester plan">
-        {error || !plan || plan.length === 0 ? (
+      {courses.length === 0 ? (
+        <Card title="Semester plan">
           <EmptyState title="No course plan published">
             The plan needs the official semester course list for your
             department. It is not filled with guessed courses. [need from NK]
           </EmptyState>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {plan.map((course) => (
-              <li
-                key={`${course.semester}-${course.course_code}`}
-                className="py-2 text-sm"
-              >
-                <p className="font-medium">
-                  {course.course_code} · {course.course_name}
+        </Card>
+      ) : (
+        <>
+          <div className="rounded-[18px] border border-[#e6e1d6] bg-[#082642] p-5 text-white shadow-[0_20px_40px_-28px_rgba(8,38,66,0.8)] sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d9bc7d]">
+                  Degree requirement
                 </p>
-                <p className="text-xs text-slate-500">
-                  {course.semester}
-                  {course.credit ? ` · ${course.credit} credits` : ""}
-                  {course.prerequisite
-                    ? ` · Prerequisite: ${course.prerequisite}`
-                    : ""}
+                <p className="display mt-1.5 text-[22px] font-semibold">
+                  {useZzuFallback
+                    ? zzuCoursePlan.programme
+                    : (profile.department ?? "Programme")}
                 </p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+                <p className="mt-1 text-[11.5px] text-white/50">
+                  {useZzuFallback
+                    ? "Department course checklist · Zhengzhou University"
+                    : "Published course plan"}
+                </p>
+              </div>
+              <Badge tone="warn">
+                {passed} of {required} credits passed
+              </Badge>
+            </div>
+
+            <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
+              {[
+                ["Required", required, "credits"],
+                ["Passed", passed, "credits"],
+                ["In progress", taking, "credits"],
+              ].map(([label, value, unit]) => (
+                <div key={String(label)}>
+                  <p className="text-[9.5px] uppercase tracking-[0.16em] text-white/40">
+                    {label}
+                  </p>
+                  <p className="tabular display mt-1 text-[26px] font-semibold leading-none">
+                    {value}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-white/35">{unit}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4">
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-[#d0a44a]"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+              <p className="mt-1.5 text-[10px] text-white/40">
+                {progress}% of required credits completed.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <Card title="Programme courses">
+              <CoursePlanTable courses={courses} />
+            </Card>
+          </div>
+
+          {!hasDbPlan ? (
+            <p className="mt-3 text-[10.5px] leading-relaxed text-[#9a9181]">
+              This plan is bundled from the department checklist until the same
+              rows are added to the database. Semester placement is not shown
+              because the checklist does not contain it.
+            </p>
+          ) : null}
+        </>
+      )}
     </StudentShell>
   );
 }

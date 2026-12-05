@@ -13,6 +13,31 @@ export function AttendanceForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<AttendanceResult | null>(null);
 
+  async function readPosition() {
+    if (!("geolocation" in navigator))
+      return { lat: null, lng: null, state: "unavailable" };
+
+    const ask = (options: PositionOptions) =>
+      new Promise<GeolocationPosition>((resolve, reject) =>
+        navigator.geolocation.getCurrentPosition(resolve, reject, options),
+      );
+
+    try {
+      const position = await ask({
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 30000,
+      });
+      return {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+        state: "provided",
+      };
+    } catch {
+      return { lat: null, lng: null, state: "denied" };
+    }
+  }
+
   async function submit(withLocation: boolean) {
     setBusy(true);
     setResult(null);
@@ -22,25 +47,10 @@ export function AttendanceForm() {
     let locationState = "not_requested";
 
     if (withLocation) {
-      if (!("geolocation" in navigator)) {
-        locationState = "unavailable";
-      } else {
-        try {
-          const position = await new Promise<GeolocationPosition>(
-            (resolve, reject) =>
-              navigator.geolocation.getCurrentPosition(resolve, reject, {
-                enableHighAccuracy: true,
-                timeout: 10000,
-                maximumAge: 30000,
-              }),
-          );
-          lat = position.coords.latitude;
-          lng = position.coords.longitude;
-          locationState = "provided";
-        } catch {
-          locationState = "denied";
-        }
-      }
+      const position = await readPosition();
+      lat = position.lat;
+      lng = position.lng;
+      locationState = position.state;
     }
 
     const response = await submitAttendance({ code, lat, lng, locationState });
@@ -51,9 +61,18 @@ export function AttendanceForm() {
 
   return (
     <div>
-      <label className="block text-sm font-medium" htmlFor="attendance-code">
-        6-digit class code
-      </label>
+      <div className="flex items-baseline justify-between">
+        <label
+          className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8172]"
+          htmlFor="attendance-code"
+        >
+          Class code
+        </label>
+        <span className="text-[10.5px] text-[#9a9181]">
+          Changes every 30 seconds
+        </span>
+      </div>
+
       <input
         id="attendance-code"
         value={code}
@@ -62,40 +81,59 @@ export function AttendanceForm() {
         }
         inputMode="numeric"
         autoComplete="one-time-code"
-        placeholder="123456"
-        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-center text-xl tracking-[0.4em] outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
+        placeholder="••••••"
+        aria-describedby="code-help"
+        className="tabular mt-2 w-full rounded-xl border border-[#ddd7c9] bg-[#faf8f3] px-4 py-4 text-center text-[26px] font-semibold tracking-[0.42em] text-[#14253d] outline-none transition placeholder:text-[#c9c2b2] focus:border-[#0b3f73] focus:bg-white focus:ring-4 focus:ring-[#0b3f73]/10"
       />
 
       <button
         type="button"
         disabled={busy || code.length !== 6}
         onClick={() => submit(true)}
-        className="mt-3 w-full rounded-lg bg-[#0b4a8f] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#093a72] disabled:opacity-50"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b3f73] px-4 py-3 text-[13px] font-medium text-white transition hover:bg-[#082f57] disabled:cursor-not-allowed disabled:opacity-45"
       >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          className="h-4 w-4"
+        >
+          <path
+            d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"
+            strokeLinejoin="round"
+          />
+          <circle cx="12" cy="10" r="2.6" />
+        </svg>
         {busy ? "Checking…" : "Submit with my location"}
       </button>
+
       <button
         type="button"
         disabled={busy || code.length !== 6}
         onClick={() => submit(false)}
-        className="mt-2 w-full rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+        className="mt-2 w-full rounded-xl border border-[#ddd7c9] px-4 py-2.5 text-[11.5px] font-medium text-[#6b7280] transition hover:bg-[#faf8f3] disabled:opacity-45"
       >
-        Submit without location (teacher may review)
+        Submit without location — the teacher may review it
       </button>
 
-      <p className="mt-2 text-xs text-slate-500">
-        Your location is read once, only when you submit. It is used to check
-        whether you are inside the classroom geofence, then stored as a distance
-        — not as a movement history.
+      <p
+        id="code-help"
+        className="mt-3 text-[11px] leading-relaxed text-[#8a8172]"
+      >
+        Location is read once, only when you submit. It checks whether you are
+        inside the classroom geofence, then it is stored as a distance — never
+        as a movement history.
       </p>
 
       {result ? (
         <p
           role="status"
-          className={`mt-3 rounded-lg px-3 py-2 text-sm ${
+          className={`mt-3 rounded-xl border px-3.5 py-2.5 text-[12px] leading-relaxed ${
             result.ok
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border border-red-200 bg-red-50 text-red-700"
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border-red-200 bg-red-50 text-red-700"
           }`}
         >
           {result.message}

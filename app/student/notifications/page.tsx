@@ -1,7 +1,18 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { EmptyState, StudentShell } from "@/components/StudentShell";
+import { Badge, EmptyState, StudentShell } from "@/components/StudentShell";
+import { formatChina } from "@/lib/student";
 import { MarkAllReadButton } from "./MarkAllReadButton";
+
+const kindIcon: Record<string, string> = {
+  quiz: "M9 12l2 2 4-4M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
+  notice:
+    "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9M10.5 20.5a2 2 0 0 0 3 0",
+  attendance:
+    "M9 12.5l2 2 4-4.5M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
+  leave:
+    "M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5",
+};
 
 export default async function NotificationsPage() {
   const { supabase, user, profile } = await requireRole("student");
@@ -12,52 +23,96 @@ export default async function NotificationsPage() {
     .order("created_at", { ascending: false })
     .limit(50);
 
+  const unread = (notifications ?? []).filter((n) => !n.is_read).length;
+
   return (
     <StudentShell
       profile={profile}
       current="/student/notifications"
       title="Alerts"
-      subtitle="Leave decisions, quiz scores and attendance warnings in one place."
+      subtitle="Leave decisions, quiz deadlines and attendance warnings in one place."
     >
-      <div className="mb-3 flex justify-end">
-        <MarkAllReadButton />
+      <div className="mb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <p className="text-[11px] text-[#9a9181]">
+            {notifications?.length ?? 0} alerts
+          </p>
+          {unread > 0 ? <Badge tone="info">{unread} unread</Badge> : null}
+        </div>
+        {unread > 0 ? <MarkAllReadButton /> : null}
       </div>
 
       {!notifications || notifications.length === 0 ? (
         <EmptyState title="No alerts yet">
-          When something needs your attention it will appear here.
+          When something needs your attention — a closing quiz, a new notice, a
+          leave decision — it will appear here.
         </EmptyState>
       ) : (
         <ul className="space-y-2">
           {notifications.map((n) => (
             <li
               key={n.id}
-              className={`rounded-xl border p-3 ${
+              className={`flex gap-3 rounded-[14px] border p-3.5 ${
                 n.is_read
-                  ? "border-slate-200 bg-white"
-                  : "border-blue-200 bg-blue-50/50"
+                  ? "border-[#eee9df] bg-[#fffefb]"
+                  : "border-[#cfdced] bg-white shadow-[0_10px_26px_-24px_rgba(20,37,61,0.6)]"
               }`}
             >
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-sm font-medium">{n.title}</p>
-                <span className="text-[11px] uppercase text-slate-400">
-                  {n.kind}
-                </span>
-              </div>
-              {n.body ? (
-                <p className="mt-1 text-sm text-slate-600">{n.body}</p>
-              ) : null}
-              <p className="mt-1 text-xs text-slate-400">
-                {new Date(n.created_at).toLocaleString()}
-                {n.link ? (
-                  <>
-                    {" · "}
-                    <Link href={n.link} className="text-[#0b4a8f] underline">
-                      Open
-                    </Link>
-                  </>
+              <span
+                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${
+                  n.is_read
+                    ? "bg-[#f4f1e9] text-[#a99f8d]"
+                    : "bg-[#eef4fa] text-[#0b3f73]"
+                }`}
+              >
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d={kindIcon[n.kind] ?? kindIcon.notice} />
+                </svg>
+              </span>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[12.5px] font-medium text-[#26364c]">
+                    {n.title}
+                  </p>
+                  <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#a99f8d]">
+                    {n.kind}
+                  </span>
+                </div>
+                {n.body ? (
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-[#66707d]">
+                    {n.body}
+                  </p>
                 ) : null}
-              </p>
+                <p className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#a99f8d]">
+                  {formatChina(n.created_at, {
+                    day: "numeric",
+                    month: "short",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                  {n.link ? (
+                    <>
+                      <span className="text-[#d8cdb6]">·</span>
+                      <Link
+                        href={n.link}
+                        className="font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
+                      >
+                        Open
+                      </Link>
+                    </>
+                  ) : null}
+                </p>
+              </div>
             </li>
           ))}
         </ul>

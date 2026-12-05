@@ -2,10 +2,110 @@
 
 :root {
   --zzu-blue: #0b4a8f;
+
+  /* Student portal palette: ink, warm paper, hairline, brass. */
+  --ink: #14253d;
+  --ink-soft: #5c6a7a;
+  --paper: #f7f5f0;
+  --card: #fffefb;
+  --line: #e6e1d6;
+  --navy: #0b3f73;
+  --navy-deep: #082642;
+  --brass: #b0842c;
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Editorial headings: a university reads like a printed prospectus, not a
+   dashboard template. System serif only, so no font download is needed. */
+.display {
+  font-family:
+    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    serif;
+  letter-spacing: -0.015em;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* EMA typing indicator */
+@keyframes ema-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.ema-dot {
+  animation: ema-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.bubble-in {
+  animation: bubble-in 260ms ease-out both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+.pulse-ring {
+  animation: pulse-ring 2.4s ease-out infinite;
+}
+
+/* Thin scrollbars inside the chat panel */
+.chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cfd6df transparent;
+}
+
+.chat-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.chat-scroll::-webkit-scrollbar-thumb {
+  background: #d4dae2;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ema-dot,
+  .bubble-in,
+  .pulse-ring {
+    animation: none;
+  }
 }
 
 /* Sign-in background. Deliberately slow: anything faster reads as a video

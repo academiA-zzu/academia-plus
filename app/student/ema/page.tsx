@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/auth";
-import { Card, StudentShell } from "@/components/StudentShell";
+import { StudentShell } from "@/components/StudentShell";
 import { EmaChat } from "./EmaChat";
 
 export default async function EmaPage() {
@@ -9,11 +9,9 @@ export default async function EmaPage() {
       profile={profile}
       current="/student/ema"
       title="EMA support"
-      subtitle="Ask in plain language. Answers are read from your own record."
+      subtitle="Ask in plain language. Answers are read from your own record and the official university calendar."
     >
-      <Card title="Ask EMA">
-        <EmaChat />
-      </Card>
+      <EmaChat name={profile.full_name ?? "student"} />
     </StudentShell>
   );
 }

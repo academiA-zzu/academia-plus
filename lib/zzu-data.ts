@@ -269,3 +269,47 @@ export const zzuCalendar: CalendarEvent[] = [
 
 // Main campus, from OpenStreetMap way 738060348 (Zhengzhou University).
 export const ZZU_MAP_CENTER: [number, number] = [34.81857, 113.52927];
+
+export type CoursePlanEntry = {
+  name: string;
+  credit: number;
+  /** "taking" = enrolled this semester; "pending" = required, not yet taken. */
+  status: "taking" | "pending";
+};
+
+/**
+ * Programme requirements for Software Engineering, transcribed from the
+ * department's own course checklist supplied by NK. The credit figures are
+ * the department's: they add up to the 41 required credits shown on that page
+ * (2 of them currently in progress). Semesters are deliberately absent — the
+ * export does not contain them, so they are not invented.
+ */
+export const zzuCoursePlan = {
+  university: ZZU_UNIVERSITY,
+  programme: "Software Engineering",
+  requiredCredits: 41,
+  passedCredits: 0,
+  takingCredits: 2,
+  courses: [
+    { name: "High-Performance Computing", credit: 3, status: "pending" },
+    { name: "Software Project Management", credit: 2, status: "pending" },
+    { name: "Software Documentation", credit: 2, status: "pending" },
+    { name: "Computer Networks", credit: 5, status: "pending" },
+    { name: "Algorithm Design and Analysis", credit: 2, status: "pending" },
+    {
+      name: "Introduction to Artificial Intelligence",
+      credit: 2,
+      status: "pending",
+    },
+    { name: "Mobile Programming", credit: 2, status: "taking" },
+    { name: "Network Security", credit: 2, status: "pending" },
+    { name: "Software Development", credit: 2, status: "pending" },
+    { name: "Python Programming", credit: 2, status: "pending" },
+    { name: "Graduation Project", credit: 16, status: "pending" },
+    {
+      name: "Experiments for Design and Analysis of Algorithms",
+      credit: 1,
+      status: "pending",
+    },
+  ] satisfies CoursePlanEntry[],
+};

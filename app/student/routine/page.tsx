@@ -1,7 +1,18 @@
 import { requireRole } from "@/lib/auth";
-import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  StudentShell,
+} from "@/components/StudentShell";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
-import { nextClass, upcomingClasses, type ScheduleRow } from "@/lib/student";
+import {
+  chinaNow,
+  nextClass,
+  semesterWeek,
+  weekClasses,
+  type ScheduleRow,
+} from "@/lib/student";
 import { AcademicCalendar } from "@/components/AcademicCalendar";
 import { ZZU_UNIVERSITY, zzuCalendar, zzuSchedule } from "@/lib/zzu-data";
 
@@ -43,6 +54,9 @@ export default async function RoutinePage() {
   }
 
   const next = nextClass(schedule);
+  const week = semesterWeek(new Date());
+  const weekRows = weekClasses(schedule);
+  const todayIndex = chinaNow().getDay();
 
   const { data: calendar } = await supabase
     .from("academic_calendar")
@@ -51,6 +65,11 @@ export default async function RoutinePage() {
     .gte("ends_on", new Date().toISOString().slice(0, 10))
     .order("starts_on")
     .limit(10);
+
+  // Monday of the current teaching week, so each day can carry a real date.
+  const wall = chinaNow();
+  const monday = new Date(wall);
+  monday.setDate(wall.getDate() - ((wall.getDay() + 6) % 7));
 
   return (
     <StudentShell
@@ -66,6 +85,7 @@ export default async function RoutinePage() {
           room={next.room}
           start={next.start.toISOString()}
           end={next.end.toISOString()}
+          serverNow={Date.now()}
         />
       ) : (
         <EmptyState title="No routine published yet">
@@ -74,7 +94,75 @@ export default async function RoutinePage() {
         </EmptyState>
       )}
 
-      <div className="mt-6">
+      <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+        <Card title="This week" action={<Badge tone="info">Week {week}</Badge>}>
+          {weekRows.length === 0 ? (
+            <EmptyState title="No classes this week">
+              The routine is between teaching blocks, or the week has not been
+              published yet.
+            </EmptyState>
+          ) : (
+            <div className="space-y-1">
+              {days.map((day, index) => {
+                const rows = weekRows.filter((row) => row.weekday === index);
+                if (rows.length === 0) return null;
+                const date = new Date(monday);
+                date.setDate(monday.getDate() + (index === 0 ? 6 : index - 1));
+                const isToday = index === todayIndex;
+
+                return (
+                  <div
+                    key={day}
+                    className={`rounded-xl px-2.5 py-2 ${
+                      isToday ? "bg-[#f6f2e8]" : ""
+                    }`}
+                  >
+                    <div className="flex items-baseline justify-between">
+                      <p
+                        className={`text-[10.5px] font-semibold uppercase tracking-[0.14em] ${
+                          isToday ? "text-[#9a7d3d]" : "text-[#a99f8d]"
+                        }`}
+                      >
+                        {day.slice(0, 3)}
+                        <span className="ml-1.5 font-normal normal-case tracking-normal">
+                          {date.getDate()}{" "}
+                          {date.toLocaleString("en-GB", { month: "short" })}
+                        </span>
+                      </p>
+                      {isToday ? <Badge tone="warn">Today</Badge> : null}
+                    </div>
+
+                    <ul className="mt-1.5 space-y-1">
+                      {rows.map((row) => (
+                        <li
+                          key={row.id}
+                          className="flex items-center gap-3 rounded-lg border border-[#efeae0] bg-white px-3 py-2"
+                        >
+                          <div className="w-[82px] shrink-0">
+                            <p className="tabular whitespace-nowrap text-[11.5px] font-semibold text-[#26364c]">
+                              {row.start_time.slice(0, 5)}–
+                              {row.end_time.slice(0, 5)}
+                            </p>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[12.5px] font-medium text-[#26364c]">
+                              {row.classes?.name}
+                            </p>
+                            <p className="truncate text-[10.5px] text-[#9a9181]">
+                              {row.classes?.code}
+                              {row.room ? ` · ${row.room}` : ""}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </Card>
+
         <Card title="University calendar — Autumn 2026">
           <AcademicCalendar
             events={
@@ -89,50 +177,6 @@ export default async function RoutinePage() {
                   }))
             }
           />
-        </Card>
-      </div>
-
-      <div className="mt-6">
-        <Card title="This week">
-          {schedule.length === 0 ? (
-            <p className="text-sm text-slate-500">No scheduled classes.</p>
-          ) : (
-            <div className="space-y-4">
-              {days.map((day, index) => {
-                const rows = upcomingClasses(schedule).filter(
-                  (c) => c.weekday === index,
-                );
-                const unique = rows.filter(
-                  (row, i, arr) => arr.findIndex((x) => x.id === row.id) === i,
-                );
-                if (unique.length === 0) return null;
-                return (
-                  <div key={day}>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      {day}
-                    </p>
-                    <ul className="mt-1 divide-y divide-slate-100">
-                      {unique.map((row) => (
-                        <li
-                          key={row.id}
-                          className="flex items-center justify-between py-2 text-sm"
-                        >
-                          <span className="font-medium">
-                            {row.classes?.code} · {row.classes?.name}
-                          </span>
-                          <span className="text-xs text-slate-500">
-                            {row.start_time.slice(0, 5)}–
-                            {row.end_time.slice(0, 5)}
-                            {row.room ? ` · ${row.room}` : ""}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </Card>
       </div>
     </StudentShell>

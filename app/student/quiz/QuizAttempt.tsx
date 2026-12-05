@@ -22,59 +22,85 @@ export function QuizAttempt({
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [score, setScore] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const answered = Object.keys(answers).length;
 
   return (
     <div>
-      <h2 className="text-sm font-semibold">{title}</h2>
-      <div className="mt-3 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="display text-[16px] font-semibold text-[#14253d]">
+          {title}
+        </h2>
+        <span className="tabular text-[10.5px] text-[#9a9181]">
+          {answered} / {questions.length} answered
+        </span>
+      </div>
+
+      <div className="mt-4 space-y-4">
         {questions.map((q, index) => (
-          <fieldset key={q.id}>
-            <legend className="text-sm font-medium">
+          <fieldset
+            key={q.id}
+            className="rounded-xl border border-[#eee9df] bg-[#fdfcf8] p-3.5"
+          >
+            <legend className="px-1 text-[12.5px] font-medium text-[#26364c]">
               {index + 1}. {q.prompt}
-              <span className="ml-2 text-xs text-slate-400">
-                ({q.marks} marks)
+              <span className="ml-2 text-[10.5px] font-normal text-[#a99f8d]">
+                {q.marks} {q.marks === 1 ? "mark" : "marks"}
               </span>
             </legend>
             <div className="mt-2 space-y-1">
-              {q.options.map((option, optionIndex) => (
-                <label
-                  key={optionIndex}
-                  className="flex items-center gap-2 text-sm"
-                >
-                  <input
-                    type="radio"
-                    name={q.id}
-                    checked={answers[q.id] === optionIndex}
-                    onChange={() =>
-                      setAnswers((prev) => ({ ...prev, [q.id]: optionIndex }))
-                    }
-                  />
-                  {option}
-                </label>
-              ))}
+              {q.options.map((option, optionIndex) => {
+                const selected = answers[q.id] === optionIndex;
+                return (
+                  <label
+                    key={optionIndex}
+                    className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-[12.5px] transition ${
+                      selected
+                        ? "border-[#0b3f73] bg-[#eef4fa] text-[#0b3f73]"
+                        : "border-transparent text-[#5c6a7a] hover:bg-white"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name={q.id}
+                      checked={selected}
+                      onChange={() =>
+                        setAnswers((prev) => ({ ...prev, [q.id]: optionIndex }))
+                      }
+                      className="accent-[#0b3f73]"
+                    />
+                    {option}
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
         ))}
       </div>
 
-      <button
-        type="button"
-        disabled={busy || score !== null}
-        onClick={async () => {
-          setBusy(true);
-          const result = await submitQuiz(quizId, answers);
-          setScore(result);
-          setBusy(false);
-        }}
-        className="mt-4 rounded-lg bg-[#0b4a8f] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-      >
-        {busy ? "Submitting…" : score !== null ? "Submitted" : "Submit quiz"}
-      </button>
-      {score !== null ? (
-        <p className="mt-2 text-sm font-medium text-emerald-700">
-          Score: {score}
-        </p>
-      ) : null}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={busy || score !== null || answered < questions.length}
+          onClick={async () => {
+            setBusy(true);
+            const result = await submitQuiz(quizId, answers);
+            setScore(result);
+            setBusy(false);
+          }}
+          className="rounded-xl bg-[#0b3f73] px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-[#082f57] disabled:opacity-45"
+        >
+          {busy ? "Submitting…" : score !== null ? "Submitted" : "Submit quiz"}
+        </button>
+        {score !== null ? (
+          <p className="text-[12.5px] font-medium text-emerald-700">
+            Score: {score}
+          </p>
+        ) : answered < questions.length ? (
+          <p className="text-[11px] text-[#9a9181]">
+            Answer every question to submit.
+          </p>
+        ) : null}
+      </div>
     </div>
   );
 }

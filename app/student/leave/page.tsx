@@ -1,6 +1,35 @@
 import { requireRole } from "@/lib/auth";
-import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  StudentShell,
+} from "@/components/StudentShell";
 import { LeaveForm } from "./LeaveForm";
+
+function DocIcon({ kind }: { kind: "certificate" | "marksheet" | "form" }) {
+  const paths = {
+    certificate:
+      "M7 3h10a1 1 0 0 1 1 1v16l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1ZM9 8h6M9 12h6M9 16h3",
+    marksheet: "M6 3h9l4 4v14H6zM15 3v5h4M9 12h6M9 16h6M9 8h2",
+    form: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5",
+  } as const;
+
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5"
+    >
+      <path d={paths[kind]} />
+    </svg>
+  );
+}
 
 export default async function LeavePage() {
   const { supabase, user, profile } = await requireRole("student");
@@ -30,6 +59,30 @@ export default async function LeavePage() {
     )
     .filter((c): c is { id: string; code: string; name: string } => Boolean(c));
 
+  const documents = [
+    {
+      kind: "certificate" as const,
+      href: "/student/documents/certificate",
+      title: "Enrolment certificate",
+      line: "Live PDF with your name, roll, university and attendance.",
+      action: "Download",
+    },
+    {
+      kind: "marksheet" as const,
+      href: "/student/documents/marksheet",
+      title: "Marksheet",
+      line: "Published results only; states honestly when none exist.",
+      action: "Download",
+    },
+    {
+      kind: "form" as const,
+      href: "/forms/leave-request.pdf",
+      title: "Leave request form",
+      line: "The official blank form. Print, sign, then upload it below.",
+      action: "Open PDF",
+    },
+  ];
+
   return (
     <StudentShell
       profile={profile}
@@ -37,53 +90,90 @@ export default async function LeavePage() {
       title="Leave & documents"
       subtitle="Submit a request, attach the evidence, and follow the decision."
     >
-      <Card title="New request">
-        <div className="mb-4 flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <div className="grid gap-2.5 sm:grid-cols-3">
+        {documents.map((doc) => (
           <a
-            href="/student/documents/certificate"
-            className="rounded-lg bg-[#0b4a8f] px-3 py-2 text-xs font-medium text-white"
+            key={doc.kind}
+            href={doc.href}
+            className="group flex flex-col rounded-[14px] border border-[#e6e1d6] bg-[#fffefb] p-4 transition hover:-translate-y-px hover:border-[#c8b98f] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.5)]"
           >
-            Download enrolment certificate
+            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f3efe6] text-[#0b3f73] transition group-hover:bg-[#082642] group-hover:text-[#e6c88c]">
+              <DocIcon kind={doc.kind} />
+            </span>
+            <span className="mt-3 text-[13px] font-medium text-[#26364c]">
+              {doc.title}
+            </span>
+            <span className="mt-1 flex-1 text-[11px] leading-relaxed text-[#8a8172]">
+              {doc.line}
+            </span>
+            <span className="mt-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0b3f73]">
+              {doc.action} →
+            </span>
           </a>
-          <a
-            href="/student/documents/marksheet"
-            className="rounded-lg border border-[#0b4a8f] px-3 py-2 text-xs font-medium text-[#0b4a8f]"
-          >
-            Download marksheet
-          </a>
-        </div>
-        <LeaveForm classes={classes} />
-      </Card>
+        ))}
+      </div>
 
-      <div className="mt-6">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+        <Card title="New leave request">
+          <LeaveForm classes={classes} />
+        </Card>
+
+        <Card title="Before you submit">
+          <ol className="space-y-3">
+            {[
+              "Download the official form and fill it in by hand or on screen.",
+              "Attach a PDF only — scans or the signed form. Photos are not accepted.",
+              "Submit the request here before the first day of absence.",
+              "The decision appears under “Your requests”; your teacher may add a note.",
+            ].map((line, index) => (
+              <li key={line} className="flex gap-3">
+                <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d8cdb6] text-[10px] font-semibold text-[#9a7d3d]">
+                  {index + 1}
+                </span>
+                <span className="text-[12px] leading-relaxed text-[#66707d]">
+                  {line}
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 rounded-xl border border-[#efe4c8] bg-[#fdf8ec] px-3 py-2.5 text-[11px] leading-relaxed text-[#8a6a1f]">
+            Medical evidence must be a PDF. The file is stored with the request
+            and shared only with the reviewer.
+          </p>
+        </Card>
+      </div>
+
+      <div className="mt-4">
         <Card title="Your requests">
           {!requests || requests.length === 0 ? (
             <EmptyState title="No requests yet">
               Submitted requests will show their review status here.
             </EmptyState>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-[#f0ece3]">
               {requests.map((r) => (
-                <li key={r.id} className="py-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-sm font-medium capitalize">
+                <li key={r.id} className="py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[12.5px] font-medium capitalize text-[#26364c]">
                       {r.type} leave · {r.from_date} → {r.to_date}
                     </p>
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
+                    <Badge
+                      tone={
                         r.status === "approved"
-                          ? "bg-emerald-50 text-emerald-700"
+                          ? "good"
                           : r.status === "rejected"
-                            ? "bg-red-50 text-red-700"
-                            : "bg-amber-50 text-amber-700"
-                      }`}
+                            ? "bad"
+                            : "warn"
+                      }
                     >
                       {r.status}
-                    </span>
+                    </Badge>
                   </div>
-                  <p className="mt-1 text-sm text-slate-600">{r.reason}</p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#66707d]">
+                    {r.reason}
+                  </p>
                   {r.review_note ? (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1.5 rounded-lg bg-[#faf8f3] px-2.5 py-1.5 text-[11px] text-[#7b8492]">
                       Reviewer: {r.review_note}
                     </p>
                   ) : null}

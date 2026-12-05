@@ -4,6 +4,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { submitLeave } from "./actions";
 
+const field =
+  "mt-1 w-full rounded-lg border border-[#ddd7c9] bg-white px-3 py-2 text-[12.5px] text-[#26364c] outline-none transition focus:border-[#0b3f73] focus:ring-4 focus:ring-[#0b3f73]/10";
+
 export function LeaveForm({
   classes,
 }: {
@@ -12,6 +15,7 @@ export function LeaveForm({
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [fileName, setFileName] = useState<string | null>(null);
 
   return (
     <form
@@ -30,45 +34,29 @@ export function LeaveForm({
       className="space-y-3"
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm font-medium">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
           From
-          <input
-            type="date"
-            name="from"
-            required
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
+          <input type="date" name="from" required className={field} />
         </label>
-        <label className="text-sm font-medium">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
           To
-          <input
-            type="date"
-            name="to"
-            required
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          />
+          <input type="date" name="to" required className={field} />
         </label>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="text-sm font-medium">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
           Type
-          <select
-            name="type"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          >
+          <select name="type" className={field}>
             <option value="medical">Medical</option>
             <option value="personal">Personal</option>
             <option value="official">Official</option>
             <option value="other">Other</option>
           </select>
         </label>
-        <label className="text-sm font-medium">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
           Class (optional)
-          <select
-            name="class_id"
-            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-          >
+          <select name="class_id" className={field}>
             <option value="">All classes</option>
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -79,45 +67,76 @@ export function LeaveForm({
         </label>
       </div>
 
-      <label className="block text-sm font-medium">
+      <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
         Reason
-        <textarea
-          name="reason"
-          required
-          rows={3}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-        />
+        <textarea name="reason" required rows={3} className={field} />
       </label>
 
-      <label className="block text-sm font-medium">
-        Medical or official document (PDF only, max 10 MB)
-        <input
-          type="file"
-          name="document"
-          accept="application/pdf,.pdf"
-          className="mt-1 block w-full text-xs text-slate-600"
-        />
-      </label>
-      <p className="text-xs text-slate-500">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
+          Evidence (PDF only, max 10 MB)
+        </p>
+        <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#d9d3c5] bg-[#faf8f3] px-3 py-3 transition hover:border-[#b0842c] hover:bg-[#f6f2e8]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0b3f73] shadow-sm">
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              className="h-4 w-4"
+            >
+              <path
+                d="M12 16V4m0 0L8 8m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[12px] font-medium text-[#3d4a5c]">
+              {fileName ?? "Choose a PDF"}
+            </span>
+            <span className="block text-[10.5px] text-[#9a9181]">
+              Signed form, medical note or official letter
+            </span>
+          </span>
+          <input
+            type="file"
+            name="document"
+            accept="application/pdf,.pdf"
+            className="sr-only"
+            onChange={(event) =>
+              setFileName(event.target.files?.[0]?.name ?? null)
+            }
+          />
+        </label>
+      </div>
+
+      <p className="text-[11px] leading-relaxed text-[#8a8172]">
         Need the blank form?{" "}
         <a
           href="/forms/leave-request.pdf"
           download
-          className="font-medium text-[#0b4a8f] underline"
+          className="font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
         >
           Download the leave request PDF
         </a>
-        , print or fill it, then upload the signed copy here.
+        , fill it, then upload the signed copy here.
       </p>
 
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-lg bg-[#0b4a8f] px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+        className="w-full rounded-xl bg-[#0b3f73] px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-[#082f57] disabled:opacity-45"
       >
         {busy ? "Submitting…" : "Submit leave request"}
       </button>
-      {error ? <p className="text-sm text-red-600">{error}</p> : null}
+      {error ? (
+        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11.5px] text-red-700">
+          {error}
+        </p>
+      ) : null}
     </form>
   );
 }

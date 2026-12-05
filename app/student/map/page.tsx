@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/auth";
 import Image from "next/image";
-import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
+import { Badge, Card, StudentShell } from "@/components/StudentShell";
 import { CampusMap } from "./CampusMap";
 import { ZZU_MAP_CENTER, ZZU_UNIVERSITY } from "@/lib/zzu-data";
 
@@ -26,38 +26,54 @@ export default async function MapPage() {
       title="Campus map"
       subtitle={`${profile.university ?? "Your university"} only. Live location is opt-in and stays on your device.`}
     >
-      {!hasBuildings ? (
-        <EmptyState title="No verified buildings for your university yet">
-          Building coordinates must come from the campus, not from guesswork.
-          Add verified rows to campus_buildings and the markers will appear.
-          [need from NK]
-        </EmptyState>
-      ) : null}
+      <Card
+        title="Interactive map"
+        action={
+          <Badge tone={hasBuildings ? "good" : "warn"}>
+            {hasBuildings
+              ? `${buildings!.length} buildings`
+              : "No building markers yet"}
+          </Badge>
+        }
+      >
+        <CampusMap buildings={buildings ?? []} center={center} />
+        {!hasBuildings ? (
+          <p className="mt-3 rounded-lg border border-[#efe4c8] bg-[#fdf8ec] px-3 py-2 text-[11px] leading-relaxed text-[#8a6a1f]">
+            Classroom markers appear once verified coordinates are added to{" "}
+            <span className="font-medium">campus_buildings</span>. Until then
+            the map still shows the campus and your own position. [need from NK]
+          </p>
+        ) : null}
+      </Card>
 
       {profile.university === ZZU_UNIVERSITY ? (
-        <div className="mb-4">
-          <Card title="Downloaded campus map (OpenStreetMap)">
-            <Image
-              src="/universities/zzu-map.webp"
-              alt="Zhengzhou University main campus map, OpenStreetMap contributors"
-              width={1200}
-              height={784}
-              className="w-full rounded-xl border border-slate-200"
-              priority
-            />
-            <p className="mt-2 text-xs text-slate-500">
-              Source: OpenStreetMap, Zhengzhou University main campus. Saved
-              locally so the map still opens when tile servers are unreachable.
+        <div className="mt-4">
+          <Card
+            title="Saved map — works offline"
+            action={
+              <span className="text-[10.5px] text-[#9a9181]">
+                OpenStreetMap
+              </span>
+            }
+          >
+            <div className="overflow-hidden rounded-xl border border-[#e6e1d6]">
+              <Image
+                src="/universities/zzu-map.webp"
+                alt="Zhengzhou University main campus map, OpenStreetMap contributors"
+                width={1200}
+                height={784}
+                className="w-full"
+                priority
+              />
+            </div>
+            <p className="mt-2 text-[10.5px] leading-relaxed text-[#9a9181]">
+              Zhengzhou University main campus, saved locally so the map still
+              opens when a tile server is unreachable. Map data © OpenStreetMap
+              contributors.
             </p>
           </Card>
         </div>
       ) : null}
-
-      <div className="mt-4">
-        <Card title="Interactive map">
-          <CampusMap buildings={buildings ?? []} center={center} />
-        </Card>
-      </div>
     </StudentShell>
   );
 }

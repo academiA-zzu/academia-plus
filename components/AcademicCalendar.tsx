@@ -6,7 +6,10 @@ import type { CalendarEvent } from "@/lib/zzu-data";
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function iso(date: Date) {
-  return date.toISOString().slice(0, 10);
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
 }
 
 /**
@@ -33,44 +36,60 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
   }, [month]);
 
   const today = iso(new Date());
+  const monthEvents = events.filter(
+    (e) =>
+      e.kind !== "semester" &&
+      (e.ends_on ?? e.starts_on).slice(0, 7) >= iso(month).slice(0, 7) &&
+      e.starts_on.slice(0, 7) <= iso(month).slice(0, 7),
+  );
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() =>
-            setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
-          }
-          className="rounded-lg border border-slate-300 px-3 py-1 text-xs"
-        >
-          ←
-        </button>
-        <p className="text-sm font-semibold">
-          {month.toLocaleString([], { month: "long", year: "numeric" })}
-        </p>
-        <button
-          type="button"
-          onClick={() =>
-            setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
-          }
-          className="rounded-lg border border-slate-300 px-3 py-1 text-xs"
-        >
-          →
-        </button>
+      <div className="mb-4 flex items-center justify-between">
+        <div>
+          <p className="display text-[16px] font-semibold text-[#14253d]">
+            {month.toLocaleString("en-GB", {
+              month: "long",
+              year: "numeric",
+            })}
+          </p>
+          <p className="mt-0.5 text-[10.5px] text-[#9a9181]">
+            Semester 7 Sep 2026 – 15 Jan 2027 · 19 weeks
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="Previous month"
+            onClick={() =>
+              setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
+            }
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e2ddd1] text-[#6b7280] transition hover:bg-[#f6f3ec]"
+          >
+            ←
+          </button>
+          <button
+            type="button"
+            aria-label="Next month"
+            onClick={() =>
+              setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
+            }
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e2ddd1] text-[#6b7280] transition hover:bg-[#f6f3ec]"
+          >
+            →
+          </button>
+        </div>
       </div>
 
-      <p className="mb-3 text-xs text-slate-500">
-        Semester: 7 September 2026 – 15 January 2027 · 19 weeks
-      </p>
-
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase text-slate-500">
+      <div className="grid grid-cols-7 gap-1 text-center text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#a99f8d]">
         {weekdays.map((d) => (
-          <div key={d}>{d}</div>
+          <div key={d} className="py-1">
+            {d}
+          </div>
         ))}
       </div>
 
-      <div className="mt-1 grid grid-cols-7 gap-1">
+      <div className="mt-0.5 grid grid-cols-7 gap-1">
         {cells.map((date) => {
           const key = iso(date);
           const dayEvents = events.filter(
@@ -82,35 +101,46 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
           const holiday = dayEvents.some((e) => e.kind === "holiday");
           const exam = dayEvents.some((e) => e.kind === "exam");
           const otherMonth = date.getMonth() !== month.getMonth();
+          const isToday = key === today;
 
           return (
             <div
               key={key}
               title={dayEvents.map((e) => e.title).join("\n")}
-              className={`min-h-[62px] rounded-lg border p-1 text-left ${
-                key === today
-                  ? "border-[#0b4a8f] bg-blue-50"
+              className={`min-h-[66px] rounded-lg border p-1.5 text-left transition ${
+                isToday
+                  ? "border-[#0b3f73] bg-[#eef4fa]"
                   : holiday
-                    ? "border-red-100 bg-red-50"
+                    ? "border-[#f0d3d3] bg-[#fdf3f3]"
                     : exam
-                      ? "border-amber-100 bg-amber-50"
-                      : "border-slate-100 bg-white"
-              } ${otherMonth ? "opacity-40" : ""}`}
+                      ? "border-[#efdfbb] bg-[#fdf8ec]"
+                      : "border-transparent hover:border-[#e6e1d6] hover:bg-[#faf8f3]"
+              } ${otherMonth ? "opacity-35" : ""}`}
             >
-              <p className="text-xs font-medium">{date.getDate()}</p>
+              <p
+                className={`tabular text-[11px] leading-none ${
+                  isToday ? "font-semibold text-[#0b3f73]" : "text-[#5c6a7a]"
+                }`}
+              >
+                {date.getDate()}
+              </p>
               {dayEvents.slice(0, 2).map((e) => (
                 <p
                   key={e.title}
-                  className={`mt-0.5 truncate text-[10px] ${
-                    e.kind === "holiday" ? "text-red-600" : "text-slate-600"
+                  className={`mt-1 truncate text-[9.5px] leading-tight ${
+                    e.kind === "holiday"
+                      ? "text-[#a14a4a]"
+                      : e.kind === "exam"
+                        ? "text-[#8a6a1f]"
+                        : "text-[#7b8492]"
                   }`}
                 >
                   {e.title}
                 </p>
               ))}
               {dayEvents.length > 2 ? (
-                <p className="text-[10px] text-slate-400">
-                  +{dayEvents.length - 2}
+                <p className="mt-0.5 text-[9px] text-[#a99f8d]">
+                  +{dayEvents.length - 2} more
                 </p>
               ) : null}
             </div>
@@ -118,10 +148,45 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
         })}
       </div>
 
-      <p className="mt-2 text-xs text-slate-500">
-        Red = holiday · Amber = review/exam · Blue = today. Hover a date for the
-        full event.
-      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0ece3] pt-3 text-[10px] text-[#8a8172]">
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-[#0b3f73]" /> Today
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-[#d98b8b]" /> Holiday
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="h-2 w-2 rounded-full bg-[#d9b56a]" /> Review / exam
+        </span>
+      </div>
+
+      {monthEvents.length > 0 ? (
+        <ul className="mt-3 space-y-2">
+          {monthEvents.map((e) => (
+            <li key={e.title} className="flex gap-2.5 text-[11.5px]">
+              <span
+                aria-hidden
+                className={`mt-1 h-1.5 w-1.5 shrink-0 rounded-full ${
+                  e.kind === "holiday"
+                    ? "bg-[#d98b8b]"
+                    : e.kind === "exam"
+                      ? "bg-[#d9b56a]"
+                      : "bg-[#c9c2b2]"
+                }`}
+              />
+              <span>
+                <span className="font-medium text-[#3d4a5c]">{e.title}</span>
+                <span className="ml-1.5 text-[#9a9181]">
+                  {e.starts_on.slice(5).replace("-", "/")}
+                  {e.ends_on && e.ends_on !== e.starts_on
+                    ? ` – ${e.ends_on.slice(5).replace("-", "/")}`
+                    : ""}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

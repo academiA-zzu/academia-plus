@@ -1,10 +1,73 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  NavIcon,
+  StudentShell,
+  moduleIcon,
+} from "@/components/StudentShell";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
-import { nextClass, type ScheduleRow } from "@/lib/student";
-import { ZZU_UNIVERSITY, zzuSchedule } from "@/lib/zzu-data";
+import { AttendanceRing } from "@/components/AttendanceRing";
+import {
+  chinaNow,
+  formatChina,
+  nextClass,
+  semesterWeek,
+  todayClasses,
+  type ScheduleRow,
+} from "@/lib/student";
+import { ZZU_UNIVERSITY, zzuCoursePlan, zzuSchedule } from "@/lib/zzu-data";
 import { syncStudentReminders } from "@/lib/reminders";
+
+const modules = [
+  {
+    href: "/student/routine",
+    title: "Routine",
+    line: "The week, room by room",
+  },
+  {
+    href: "/student/attendance",
+    title: "Attendance",
+    line: "Code, geofence, history",
+  },
+  {
+    href: "/student/notices",
+    title: "Notices",
+    line: "Class announcements",
+  },
+  {
+    href: "/student/quiz",
+    title: "Quiz & exam",
+    line: "Open work and scores",
+  },
+  {
+    href: "/student/ema",
+    title: "EMA support",
+    line: "Ask about your record",
+  },
+  {
+    href: "/student/results",
+    title: "Results",
+    line: "Published grades",
+  },
+  {
+    href: "/student/course-plan",
+    title: "Course plan",
+    line: "Degree requirements",
+  },
+  {
+    href: "/student/leave",
+    title: "Leave & documents",
+    line: "PDF forms and certificates",
+  },
+  {
+    href: "/student/map",
+    title: "Campus map",
+    line: "Find the classroom",
+  },
+];
 
 export default async function StudentPage() {
   const { supabase, user, profile } = await requireRole("student");
@@ -56,19 +119,32 @@ export default async function StudentPage() {
   if (schedule.length === 0 && profile.university === ZZU_UNIVERSITY) {
     schedule = zzuSchedule;
   }
+
   const next = nextClass(schedule);
+  const today = todayClasses(schedule);
+  const week = semesterWeek(new Date());
+  const wall = chinaNow();
+  const hour = wall.getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const firstName = (profile.full_name ?? "student").split(/\s+/)[0];
 
   const pct = stats?.percentage ?? null;
   const below = stats?.below_threshold ?? false;
+  const todayLabel = formatChina(new Date(), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
   return (
     <StudentShell
       profile={profile}
       current="/student"
-      title={`Welcome, ${profile.full_name ?? "student"}`}
-      subtitle="Today at a glance: your next class, attendance, notices and requests."
+      title={`${greeting}, ${firstName}`}
+      subtitle={`${todayLabel} · Teaching week ${week} · Zhengzhou time`}
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         {next ? (
           <NextClassCountdown
             name={next.classes?.name ?? "Class"}
@@ -76,6 +152,7 @@ export default async function StudentPage() {
             room={next.room}
             start={next.start.toISOString()}
             end={next.end.toISOString()}
+            serverNow={Date.now()}
           />
         ) : (
           <Card title="Next class">
@@ -86,200 +163,222 @@ export default async function StudentPage() {
           </Card>
         )}
 
-        <Card title="Attendance overview">
+        <Card
+          title="Attendance"
+          action={
+            <Link
+              href="/student/attendance"
+              className="text-[11px] font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
+            >
+              Mark now
+            </Link>
+          }
+        >
           {pct === null ? (
-            <p className="text-sm text-slate-500">No sessions recorded yet.</p>
+            <EmptyState title="No sessions recorded">
+              Mark your first class and the record starts here.
+            </EmptyState>
           ) : (
-            <div className="flex items-center gap-5">
-              <div className="relative h-24 w-24 shrink-0">
-                <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="42"
-                    fill="none"
-                    stroke="#e8edf5"
-                    strokeWidth="10"
-                  />
-                  <circle
-                    cx="50"
-                    cy="50"
-                    r="42"
-                    fill="none"
-                    stroke={below ? "#dc2626" : "#0b4a8f"}
-                    strokeWidth="10"
-                    strokeLinecap="round"
-                    strokeDasharray={`${(Math.min(pct, 100) / 100) * 264} 264`}
-                  />
-                </svg>
-                <span
-                  className={`absolute inset-0 flex items-center justify-center text-lg font-semibold ${
-                    below ? "text-red-600" : "text-slate-900"
-                  }`}
-                >
-                  {pct.toFixed(0)}%
-                </span>
-              </div>
+            <div className="flex items-center gap-4">
+              <AttendanceRing percentage={pct} below={below} size={104} />
               <div className="min-w-0">
-                <p className="text-sm font-medium text-slate-800">
+                <p className="text-[13px] font-medium text-[#3d4a5c]">
                   {stats?.sessions_attended} of {stats?.sessions_held} sessions
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
-                  Exact: {pct.toFixed(2)}% · threshold 75%
+                <p className="mt-0.5 text-[11.5px] text-[#8a8172]">
+                  Exact {pct.toFixed(2)}% · threshold 75%
                 </p>
-                {below ? (
-                  <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-                    Below 75%. Attend the next sessions or submit leave.
-                  </p>
-                ) : (
-                  <p className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
-                    You are above the attendance threshold.
-                  </p>
-                )}
+                <div className="mt-2">
+                  {below ? (
+                    <Badge tone="bad">Below 75%</Badge>
+                  ) : (
+                    <Badge tone="good">On track</Badge>
+                  )}
+                </div>
+                <p className="mt-2 text-[11px] leading-relaxed text-[#7b8492]">
+                  {below
+                    ? "Attend the next sessions or submit a leave request."
+                    : "Keep above 75% to stay eligible for the exam."}
+                </p>
               </div>
             </div>
           )}
-          <Link
-            href="/student/attendance"
-            className="mt-3 inline-block text-xs font-medium text-[#0b4a8f] underline"
-          >
-            Mark attendance →
-          </Link>
         </Card>
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-3">
-        <Card title="Latest notices">
+      {/* Four facts, not four decorations. */}
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          {
+            label: "Classes today",
+            value: String(today.length),
+            note: today.length === 1 ? "session" : "sessions",
+            href: "/student/routine",
+          },
+          {
+            label: "Credits in progress",
+            value: String(zzuCoursePlan.takingCredits),
+            note: `of ${zzuCoursePlan.requiredCredits} required`,
+            href: "/student/course-plan",
+          },
+          {
+            label: "Unread alerts",
+            value: String(unread?.length ?? 0),
+            note: "needing attention",
+            href: "/student/notifications",
+          },
+          {
+            label: "Leave request",
+            value: leave ? leave.status : "—",
+            note: leave ? `${leave.from_date} → ${leave.to_date}` : "none sent",
+            href: "/student/leave",
+          },
+        ].map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className="group rounded-[14px] border border-[#e6e1d6] bg-[#fffefb] px-4 py-3.5 transition hover:border-[#c8b98f] hover:shadow-[0_10px_24px_-20px_rgba(20,37,61,0.5)]"
+          >
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9a9181]">
+              {item.label}
+            </p>
+            <p className="display mt-1.5 truncate text-[22px] font-semibold capitalize leading-none text-[#14253d]">
+              {item.value}
+            </p>
+            <p className="mt-1 truncate text-[10.5px] text-[#8a8172]">
+              {item.note}
+            </p>
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <Card
+          title="Today at Zhengzhou"
+          action={<Badge tone="info">Week {week}</Badge>}
+        >
+          {today.length === 0 ? (
+            <EmptyState title="No classes scheduled today">
+              Enjoy the quiet day, or check the full week for what is coming.
+            </EmptyState>
+          ) : (
+            <ul className="space-y-1">
+              {today.map((row) => {
+                const nowMs = Date.now();
+                const live =
+                  row.start.getTime() <= nowMs && row.end.getTime() >= nowMs;
+                return (
+                  <li
+                    key={row.id}
+                    className={`flex items-center gap-3 rounded-xl px-2.5 py-2.5 ${
+                      live ? "bg-[#eef4fa]" : ""
+                    }`}
+                  >
+                    <div className="w-[54px] shrink-0">
+                      <p className="tabular text-[12.5px] font-semibold text-[#14253d]">
+                        {row.start_time.slice(0, 5)}
+                      </p>
+                      <p className="tabular text-[10.5px] text-[#9a9181]">
+                        {row.end_time.slice(0, 5)}
+                      </p>
+                    </div>
+                    <span
+                      aria-hidden
+                      className={`h-8 w-[2px] rounded-full ${
+                        live ? "bg-[#0b3f73]" : "bg-[#e6e1d6]"
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-medium text-[#26364c]">
+                        {row.classes?.name}
+                      </p>
+                      <p className="truncate text-[11px] text-[#8a8172]">
+                        {row.classes?.code}
+                        {row.room ? ` · ${row.room}` : ""}
+                      </p>
+                    </div>
+                    {live ? <Badge tone="good">Now</Badge> : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <Link
+            href="/student/routine"
+            className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0b3f73]"
+          >
+            Full week
+            <span aria-hidden>→</span>
+          </Link>
+        </Card>
+
+        <Card
+          title="Latest notices"
+          action={
+            <Link
+              href="/student/notices"
+              className="text-[11px] text-[#0b3f73]"
+            >
+              All
+            </Link>
+          }
+        >
           {notices && notices.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className="space-y-3">
               {notices.map((n) => (
-                <li key={n.id} className="text-sm">
-                  {n.title}
-                  <span className="block text-xs text-slate-500">
-                    {new Date(n.published_at).toLocaleDateString()}
-                  </span>
+                <li key={n.id} className="border-l-2 border-[#e6e1d6] pl-3">
+                  <p className="text-[12.5px] font-medium leading-snug text-[#26364c]">
+                    {n.title}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] text-[#9a9181]">
+                    {formatChina(n.published_at, {
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-500">Nothing published yet.</p>
-          )}
-          <Link
-            href="/student/notices"
-            className="mt-3 inline-block text-xs font-medium text-[#0b4a8f] underline"
-          >
-            All notices →
-          </Link>
-        </Card>
-
-        <Card title="Leave status">
-          {leave ? (
-            <p className="text-sm">
-              {leave.from_date} → {leave.to_date}
-              <span className="mt-1 block text-xs font-medium capitalize text-slate-600">
-                {leave.status}
-              </span>
+            <p className="text-[12.5px] text-[#8a8172]">
+              Nothing has been published yet. Notices from your teachers will
+              appear here.
             </p>
-          ) : (
-            <p className="text-sm text-slate-500">No leave requests.</p>
           )}
-          <Link
-            href="/student/leave"
-            className="mt-3 inline-block text-xs font-medium text-[#0b4a8f] underline"
-          >
-            Submit leave →
-          </Link>
-        </Card>
-
-        <Card title="Unread alerts">
-          <p className="text-3xl font-semibold">{unread?.length ?? 0}</p>
-          <Link
-            href="/student/notifications"
-            className="mt-3 inline-block text-xs font-medium text-[#0b4a8f] underline"
-          >
-            Open alerts →
-          </Link>
         </Card>
       </div>
 
-      <h2 className="mt-8 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-        Your modules
-      </h2>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          [
-            "/student/routine",
-            "Routine",
-            "Weekly classes and reminders",
-            "R",
-            "bg-indigo-50 text-indigo-600",
-          ],
-          [
-            "/student/quiz",
-            "Quiz & exam",
-            "Published quizzes and scores",
-            "Q",
-            "bg-violet-50 text-violet-600",
-          ],
-          [
-            "/student/ema",
-            "EMA support",
-            "Real AI from your own record",
-            "E",
-            "bg-sky-50 text-sky-600",
-          ],
-          [
-            "/student/map",
-            "Campus map",
-            "Buildings and opt-in location",
-            "M",
-            "bg-emerald-50 text-emerald-600",
-          ],
-          [
-            "/student/results",
-            "Results",
-            "Published semester results",
-            "G",
-            "bg-amber-50 text-amber-600",
-          ],
-          [
-            "/student/course-plan",
-            "Course plan",
-            "Semester course outline",
-            "C",
-            "bg-cyan-50 text-cyan-600",
-          ],
-          [
-            "/student/leave",
-            "Documents",
-            "Official PDF leave and evidence",
-            "D",
-            "bg-rose-50 text-rose-600",
-          ],
-          [
-            "/student/notifications",
-            "Alerts",
-            "Everything needing attention",
-            "A",
-            "bg-slate-100 text-slate-600",
-          ],
-        ].map(([href, label, line, letter, tone]) => (
+      <div className="mt-7 flex items-end justify-between">
+        <h2 className="display text-[17px] font-semibold text-[#14253d]">
+          Your modules
+        </h2>
+        <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#9a9181]">
+          Eleven tools, one login
+        </span>
+      </div>
+      <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+        {modules.map((item) => (
           <Link
-            key={href}
-            href={href}
-            className="group rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-[#0b4a8f]/40 hover:shadow-[0_12px_24px_-12px_rgba(11,74,143,0.25)]"
+            key={item.href}
+            href={item.href}
+            className="group flex items-start gap-3 rounded-[14px] border border-[#e6e1d6] bg-[#fffefb] p-3.5 transition hover:-translate-y-px hover:border-[#c8b98f] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.55)]"
           >
-            <span
-              className={`flex h-9 w-9 items-center justify-center rounded-xl text-sm font-bold ${tone}`}
-            >
-              {letter}
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f3efe6] text-[#0b3f73] transition group-hover:bg-[#082642] group-hover:text-[#e6c88c]">
+              <NavIcon path={moduleIcon(item.href)} />
             </span>
-            <p className="mt-3 text-sm font-semibold text-slate-900">{label}</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              {line}
-            </p>
-            <span className="mt-2 inline-block text-xs font-medium text-[#0b4a8f] opacity-0 transition group-hover:opacity-100">
-              Open →
+            <span className="min-w-0">
+              <span className="block text-[13px] font-medium text-[#26364c]">
+                {item.title}
+              </span>
+              <span className="mt-0.5 block text-[11px] leading-snug text-[#8a8172]">
+                {item.line}
+              </span>
+            </span>
+            <span
+              aria-hidden
+              className="ml-auto text-[#c8b98f] opacity-0 transition group-hover:opacity-100"
+            >
+              →
             </span>
           </Link>
         ))}
