@@ -1,0 +1,18 @@
+{
+  "name": "academia-plus",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://nnlkzsbygmdiovgmfmxx.supabase.co",
+    "NEXT_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_jhaoqMMVZp2BYJwD7TDaUg_jQJmqPZ0",
+    "NEXT_PUBLIC_APP_URL": "https://academia-plus.pages.dev"
+  }
+}
