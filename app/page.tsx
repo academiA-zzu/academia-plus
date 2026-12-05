@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { SplashWordmark } from "@/components/SplashWordmark";
+import { SplashHero } from "@/components/SplashHero";
 import { getSessionProfile } from "@/lib/auth";
 
 const benefits = [
@@ -31,28 +31,7 @@ export default async function WelcomePage() {
 
   return (
     <main className="bg-[#0b4a8f] text-white">
-      <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-1/2 h-[130vmin] w-[130vmin] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-60"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 42%, transparent 68%)",
-          }}
-        />
-        <div className="relative">
-          <SplashWordmark />
-        </div>
-      </section>
+      <SplashHero />
 
       <section id="about" className="border-t border-white/10 px-6 py-16 sm:px-10">
         <div className="mx-auto max-w-5xl">
