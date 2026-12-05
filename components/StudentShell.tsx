@@ -1,7 +1,9 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/auth";
+import { ZZU_UNIVERSITY } from "@/lib/zzu-data";
 
 const icons: Record<string, string> = {
   "/student": "M3 12l9-9 9 9M5 10v10h14V10",
@@ -82,6 +84,25 @@ export function StudentShell({
         <p className="mt-6 rounded-xl bg-white/5 px-3 py-2 text-[11px] leading-snug text-white/60">
           {profile.university ?? "University"}
         </p>
+
+        {profile.university === ZZU_UNIVERSITY ? (
+          <Link
+            href="/student/map"
+            className="group mt-3 block overflow-hidden rounded-xl border border-white/10 bg-white/5 transition hover:border-white/30"
+          >
+            <Image
+              src="/universities/zzu-map-thumb.webp"
+              alt="Zhengzhou University campus map from OpenStreetMap"
+              width={440}
+              height={288}
+              className="h-24 w-full object-cover opacity-90 transition group-hover:opacity-100"
+            />
+            <span className="flex items-center justify-between px-3 py-2 text-[11px] text-white/75">
+              University map
+              <span aria-hidden>→</span>
+            </span>
+          </Link>
+        ) : null}
 
         <nav
           className="mt-5 flex-1 space-y-1 overflow-y-auto"

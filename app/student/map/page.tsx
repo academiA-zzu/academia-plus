@@ -1,4 +1,5 @@
 import { requireRole } from "@/lib/auth";
+import Image from "next/image";
 import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
 import { CampusMap } from "./CampusMap";
 import { ZZU_MAP_CENTER, ZZU_UNIVERSITY } from "@/lib/zzu-data";
@@ -33,8 +34,27 @@ export default async function MapPage() {
         </EmptyState>
       ) : null}
 
+      {profile.university === ZZU_UNIVERSITY ? (
+        <div className="mb-4">
+          <Card title="Downloaded campus map (OpenStreetMap)">
+            <Image
+              src="/universities/zzu-map.webp"
+              alt="Zhengzhou University main campus map, OpenStreetMap contributors"
+              width={1200}
+              height={784}
+              className="w-full rounded-xl border border-slate-200"
+              priority
+            />
+            <p className="mt-2 text-xs text-slate-500">
+              Source: OpenStreetMap, Zhengzhou University main campus. Saved
+              locally so the map still opens when tile servers are unreachable.
+            </p>
+          </Card>
+        </div>
+      ) : null}
+
       <div className="mt-4">
-        <Card title="Map">
+        <Card title="Interactive map">
           <CampusMap buildings={buildings ?? []} center={center} />
         </Card>
       </div>
