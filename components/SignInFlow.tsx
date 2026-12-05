@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { signIn } from "@/app/login/actions";
 import { AuthSteps } from "@/components/AuthSteps";
 import { CampusSlideshow } from "@/components/CampusSlideshow";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useT } from "@/components/LocaleProvider";
 import type { University } from "@/lib/universities";
 
 type Role = "student" | "faculty" | "admin";
@@ -59,6 +61,7 @@ export function SignInFlow({
   initialError: string | null;
   next: string | null;
 }) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<string | null>(() =>
     universities.some((u) => u.slug === initialUniversity)
@@ -137,13 +140,13 @@ export function SignInFlow({
             <div>
               <p className="text-base font-semibold leading-tight">AcademiA+</p>
               <p className="text-[11px] text-white/70">
-                Smart Campus Student Support System
+                {t("Smart Campus Student Support System")}
               </p>
             </div>
           </div>
 
           <label className="mt-6 block">
-            <span className="sr-only">Search university</span>
+            <span className="sr-only">{t("Search university")}</span>
             <span className="relative block">
               <svg
                 aria-hidden
@@ -159,24 +162,24 @@ export function SignInFlow({
               <input
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search university, city or domain"
+                placeholder={t("Search university, city or domain")}
                 className="w-full rounded-xl border border-white/25 bg-white/10 py-2.5 pl-9 pr-3 text-sm text-white placeholder:text-white/55 outline-none backdrop-blur transition focus:border-white/60 focus:bg-white/15 focus:ring-2 focus:ring-white/20"
               />
               {query ? (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
-                  aria-label="Clear search"
+                  aria-label={t("Clear")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md px-2 py-1 text-xs text-white/70 hover:bg-white/10 hover:text-white"
                 >
-                  Clear
+                  {t("Clear")}
                 </button>
               ) : null}
             </span>
           </label>
 
           <p className="mt-4 text-[11px] uppercase tracking-wider text-white/55">
-            {filtered.length} universities
+            {t("{n} universities", { n: filtered.length })}
           </p>
 
           <ul className="-mr-2 mt-2 min-h-0 max-h-[52vh] flex-1 space-y-2 overflow-y-auto pr-2 md:max-h-none">
@@ -237,11 +240,10 @@ export function SignInFlow({
 
             {filtered.length === 0 ? (
               <li className="rounded-xl border border-dashed border-white/25 px-3 py-6 text-center text-xs text-white/60">
-                No university matches “{query}”. A new one is one entry in{" "}
-                <code className="rounded bg-white/10 px-1">
-                  lib/universities.ts
-                </code>
-                .
+                {t(
+                  "No university matches “{q}”. A new one is one entry in lib/universities.ts.",
+                  { q: query },
+                )}
               </li>
             ) : null}
           </ul>
@@ -253,13 +255,18 @@ export function SignInFlow({
         id="signin-panel"
         className="relative flex items-start justify-center overflow-hidden bg-white px-4 py-9 sm:px-6 md:h-screen md:items-center md:overflow-y-auto"
       >
+        <div className="absolute right-4 top-4 z-20">
+          <LanguageSwitcher />
+        </div>
         <div className="relative w-full max-w-md">
           {!university ? (
             <div className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <AuthSteps current={1} />
-              <h1 className="mt-4 text-lg font-medium">Choose university</h1>
+              <h1 className="mt-4 text-lg font-medium">
+                {t("Choose university")}
+              </h1>
               <p className="mt-1 text-sm text-slate-600">
-                Pick one on the left to continue.
+                {t("Pick one on the left to continue.")}
               </p>
             </div>
           ) : (
@@ -285,7 +292,7 @@ export function SignInFlow({
 
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] uppercase tracking-wider text-white/60">
-                      Welcome to
+                      {t("Welcome to")}
                     </span>
                     <span className="block text-base font-semibold leading-snug">
                       {university.name}
@@ -304,7 +311,7 @@ export function SignInFlow({
                     }}
                     className="shrink-0 text-xs text-white/80 underline hover:text-white"
                   >
-                    Change
+                    {t("Change")}
                   </button>
                 </div>
               </div>
@@ -314,8 +321,10 @@ export function SignInFlow({
 
                 {university.status !== "live" ? (
                   <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
-                    Sign-in is not open for {university.name} on this deployment
-                    yet — its accounts do not exist in the database.
+                    {t(
+                      "Sign-in is not open for {name} on this deployment yet — its accounts do not exist in the database.",
+                      { name: university.name },
+                    )}
                   </p>
                 ) : null}
 
@@ -394,6 +403,7 @@ export function SignInFlow({
 }
 
 function RoleStep({ onChoose }: { onChoose: (role: Role) => void }) {
+  const t = useT();
   return (
     <>
       <ul className="mt-5 space-y-2.5">
@@ -406,10 +416,10 @@ function RoleStep({ onChoose }: { onChoose: (role: Role) => void }) {
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-slate-900">
-                  {choice.label}
+                  {t(choice.label)}
                 </span>
                 <span className="block text-xs text-slate-500">
-                  {choice.line}
+                  {t(choice.line)}
                 </span>
               </span>
               <span
@@ -442,6 +452,7 @@ function CredentialStep({
   // The password can be looked at, but only for three seconds: long enough to
   // check a typed character, short enough that it is not left on screen in a
   // lecture hall or a shared lab machine. A second press restarts the clock.
+  const t = useT();
   const [showPassword, setShowPassword] = useState(false);
   const hideTimer = useRef<number | null>(null);
 
@@ -462,18 +473,20 @@ function CredentialStep({
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
         <h2 className="text-lg font-medium">
-          Sign in as {roleLabel.toLowerCase()}
+          {t("Sign in as {role}", { role: t(roleLabel).toLowerCase() })}
         </h2>
         <button
           type="button"
           onClick={onBack}
           className="text-xs text-slate-500 underline hover:text-slate-900"
         >
-          Change role
+          {t("Change role")}
         </button>
       </div>
       <p className="mt-1 text-sm text-slate-600">
-        Use the {university.name} email address registered for you.
+        {t("Use the {name} email address registered for you.", {
+          name: university.name,
+        })}
       </p>
 
       <form action={signIn}>
@@ -482,7 +495,7 @@ function CredentialStep({
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         <label className="mt-4 block text-sm font-medium" htmlFor="email">
-          Email Address
+          {t("Email Address")}
         </label>
         <input
           id="email"
@@ -494,12 +507,13 @@ function CredentialStep({
           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
         />
         <p className="mt-1 text-xs text-slate-500">
-          Only @{university.domains.join(" or @")} addresses belong to this
-          university.
+          {t("Only @{domains} addresses belong to this university.", {
+            domains: university.domains.join(" or @"),
+          })}
         </p>
 
         <label className="mt-4 block text-sm font-medium" htmlFor="password">
-          Password
+          {t("Password")}
         </label>
         <div className="relative mt-1">
           <input
@@ -516,25 +530,25 @@ function CredentialStep({
             aria-pressed={showPassword}
             aria-label={
               showPassword
-                ? "Password is visible for 3 seconds"
-                : "Show password for 3 seconds"
+                ? t("Password is visible for 3 seconds")
+                : t("Show password for 3 seconds")
             }
             className="absolute inset-y-0 right-1 my-auto h-7 rounded-md px-2 text-xs font-medium text-[#0b4a8f] transition hover:bg-[#0b4a8f]/10"
           >
-            {showPassword ? "Hide" : "Show"}
+            {showPassword ? t("Hide") : t("Show")}
           </button>
         </div>
         <p className="mt-1 text-xs text-slate-500">
           {showPassword
-            ? "Visible for 3 seconds, then hidden again."
-            : "Press Show to check what you typed."}
+            ? t("Visible for 3 seconds, then hidden again.")
+            : t("Press Show to check what you typed.")}
         </p>
 
         <button
           type="submit"
           className="mt-5 w-full rounded-lg bg-[#0b4a8f] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#093a72]"
         >
-          Sign in
+          {t("Sign in")}
         </button>
 
         <div className="mt-3">
@@ -542,16 +556,14 @@ function CredentialStep({
             href={`/login/phone?u=${university.slug}`}
             className="text-xs text-slate-600 underline hover:text-slate-900"
           >
-            Sign in with a phone number (SMS code)
+            {t("Sign in with a phone number (SMS code)")}
           </Link>
         </div>
 
         <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">
-          First time here? Sign in with the password your administrator gave
-          you, then change it from{" "}
-          <span className="whitespace-nowrap">Change password</span> in the
-          header. There is no public sign-up — accounts are created by the
-          university.
+          {t(
+            "First time here? Sign in with the password your administrator gave you, then change it from Change password in the header. There is no public sign-up — accounts are created by the university.",
+          )}
         </p>
       </form>
     </>

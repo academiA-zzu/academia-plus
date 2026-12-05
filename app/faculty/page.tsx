@@ -47,9 +47,7 @@ export default async function FacultyPage() {
             >
               <p className="text-sm font-semibold">{c.code}</p>
               <p className="mt-1 text-sm text-slate-600">{c.name}</p>
-              <p className="mt-1 text-xs text-slate-400">
-                {c.semester ?? "—"}
-              </p>
+              <p className="mt-1 text-xs text-slate-400">{c.semester ?? "—"}</p>
             </li>
           ))}
         </ul>

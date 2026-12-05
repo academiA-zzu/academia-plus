@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -5,28 +7,9 @@ import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/auth";
 import { ZZU_UNIVERSITY } from "@/lib/zzu-data";
 import { ChinaClock } from "@/components/ChinaClock";
-
-const icons: Record<string, string> = {
-  "/student": "M4 10.5 12 4l8 6.5M6 9.5V20h12V9.5M10 20v-5h4v5",
-  "/student/attendance":
-    "M9 12.5l2 2 4-4.5M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
-  "/student/routine":
-    "M7 3v3M17 3v3M4 9h16M5 5h14v15H5zM8 13h2M14 13h2M8 17h2M14 17h2",
-  "/student/notices":
-    "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9M10.5 20.5a2 2 0 0 0 3 0",
-  "/student/leave":
-    "M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 13h6M9 17h4",
-  "/student/quiz":
-    "M9 12l2 2 4-4M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
-  "/student/ema":
-    "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-5 4zM8 9h8M8 12.5h5",
-  "/student/results": "M4 20V11M10 20V4M16 20v-6M22 20H2",
-  "/student/course-plan":
-    "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
-  "/student/map": "M9 21l-6-3V4l6 3 6-3 6 3v14l-6-3-6 3M9 7v14M15 4v14",
-  "/student/notifications":
-    "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9M10.5 20.5a2 2 0 0 0 3 0",
-};
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useT } from "@/components/LocaleProvider";
+import { moduleIcon, NavIcon } from "@/components/module-icons";
 
 export const studentLinks = [
   { href: "/student", label: "Today" },
@@ -63,33 +46,6 @@ const groups = [
   },
 ] as const;
 
-export function NavIcon({
-  path,
-  className = "h-[18px] w-[18px]",
-}: {
-  path: string;
-  className?: string;
-}) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={`${className} shrink-0`}
-    >
-      <path d={path} />
-    </svg>
-  );
-}
-
-export function moduleIcon(href: string) {
-  return icons[href] ?? icons["/student"];
-}
-
 function initials(name: string | null | undefined) {
   if (!name) return "ST";
   return name
@@ -119,6 +75,8 @@ export function StudentShell({
   current: string;
   children: ReactNode;
 }) {
+  const t = useT();
+
   return (
     <div className="min-h-screen bg-[#f7f5f0] text-[#14253d] lg:grid lg:grid-cols-[264px_1fr]">
       {/* Desktop spine */}
@@ -139,14 +97,14 @@ export function StudentShell({
               AcademiA+
             </span>
             <span className="block text-[10px] uppercase tracking-[0.2em] text-white/45">
-              Student portal
+              {t("Student portal")}
             </span>
           </span>
         </Link>
 
         <div className="relative mt-6 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
           <p className="text-[10px] uppercase tracking-[0.16em] text-white/40">
-            Enrolled at
+            {t("Enrolled at")}
           </p>
           <p className="mt-0.5 truncate text-[12.5px] leading-snug text-white/85">
             {profile.university ?? "University"}
@@ -166,7 +124,7 @@ export function StudentShell({
               className="h-[86px] w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
             />
             <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#082642] to-transparent px-3 pb-1.5 pt-6 text-[11px] text-white/80">
-              Campus map
+              {t("Campus map")}
               <span
                 aria-hidden
                 className="transition group-hover:translate-x-0.5"
@@ -184,7 +142,7 @@ export function StudentShell({
           {groups.map((group) => (
             <div key={group.label}>
               <p className="px-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">
-                {group.label}
+                {t(group.label)}
               </p>
               <ul className="mt-1.5 space-y-0.5">
                 {group.links.map((href) => {
@@ -214,9 +172,9 @@ export function StudentShell({
                             active ? "text-[#e0bd74]" : "text-white/45"
                           }
                         >
-                          <NavIcon path={icons[href]} />
+                          <NavIcon path={moduleIcon(href)} />
                         </span>
-                        {label}
+                        {t(label)}
                       </Link>
                     </li>
                   );
@@ -245,14 +203,14 @@ export function StudentShell({
               href="/account/password"
               className="text-white/45 transition hover:text-white/80"
             >
-              Password
+              {t("Password")}
             </Link>
             <form action={signOut}>
               <button
                 type="submit"
                 className="text-white/45 transition hover:text-white/80"
               >
-                Sign out
+                {t("Sign out")}
               </button>
             </form>
           </div>
@@ -276,14 +234,17 @@ export function StudentShell({
                 </span>
               </span>
             </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="rounded-lg border border-white/20 px-2.5 py-1 text-[11px] text-white/80"
-              >
-                Sign out
-              </button>
-            </form>
+            <div className="flex items-center gap-2">
+              <LanguageSwitcher tone="dark" />
+              <form action={signOut}>
+                <button
+                  type="submit"
+                  className="rounded-lg border border-white/20 px-2.5 py-1 text-[11px] text-white/80"
+                >
+                  {t("Sign out")}
+                </button>
+              </form>
+            </div>
           </div>
           <p className="mt-2.5 text-[10.5px] text-white/40">
             <ChinaClock />
@@ -304,7 +265,7 @@ export function StudentShell({
                   : "bg-white/[0.07] text-white/65"
               }`}
             >
-              {link.label}
+              {t(link.label)}
             </Link>
           ))}
         </nav>
@@ -314,7 +275,7 @@ export function StudentShell({
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#e6e1d6] pb-5 lg:mb-8">
           <div>
             <p className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#b0842c]">
-              Student portal
+              {t("Student portal")}
               <span className="h-px w-6 bg-[#d8c9a4]" />
               <span className="font-medium normal-case tracking-normal text-[#8a8172] lg:hidden">
                 {profile.full_name}
@@ -328,6 +289,9 @@ export function StudentShell({
             </p>
           </div>
           <div className="hidden text-right lg:block">
+            <div className="mb-2 flex justify-end">
+              <LanguageSwitcher />
+            </div>
             <p className="text-[11.5px] text-[#8a8172]">
               <ChinaClock />
             </p>
@@ -338,11 +302,27 @@ export function StudentShell({
               href="/account/password"
               className="text-[11px] text-[#8a8172] underline decoration-[#d8cdb6] underline-offset-2 hover:text-[#0b3f73]"
             >
-              Change password
+              {t("Change password")}
             </Link>
           </div>
         </div>
         {children}
+
+        <footer className="mt-10 border-t border-[#e6e1d6] pt-5">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="max-w-3xl">
+              <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#a99f8d]">
+                {t("About AcademiA+")}
+              </p>
+              <p className="mt-2 text-[11px] leading-relaxed text-[#8a8172]">
+                {t(
+                  "AcademiA+ is one login for the whole student day: attendance, routine, notices, leave documents, quizzes, results, a campus map and EMA — built by five Software Engineering students at Zhengzhou University. Results and coordinates are never invented; they appear when the university supplies them.",
+                )}
+              </p>
+            </div>
+            <LanguageSwitcher />
+          </div>
+        </footer>
       </main>
     </div>
   );

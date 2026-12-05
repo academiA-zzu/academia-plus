@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import type { CalendarEvent } from "@/lib/zzu-data";
+import { useLocale, useT } from "@/components/LocaleProvider";
+import { dateLocale } from "@/lib/i18n";
 
 const weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
@@ -18,6 +20,8 @@ function iso(date: Date) {
  * later without changing the grid.
  */
 export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
+  const t = useT();
+  const { locale } = useLocale();
   const [month, setMonth] = useState(() => {
     const d = new Date();
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -48,19 +52,19 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
       <div className="mb-4 flex items-center justify-between">
         <div>
           <p className="display text-[16px] font-semibold text-[#14253d]">
-            {month.toLocaleString("en-GB", {
+            {month.toLocaleString(dateLocale(locale), {
               month: "long",
               year: "numeric",
             })}
           </p>
           <p className="mt-0.5 text-[10.5px] text-[#9a9181]">
-            Semester 7 Sep 2026 – 15 Jan 2027 · 19 weeks
+            {t("Semester 7 Sep 2026 – 15 Jan 2027 · 19 weeks")}
           </p>
         </div>
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="Previous month"
+            aria-label={t("Previous month")}
             onClick={() =>
               setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
             }
@@ -70,7 +74,7 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
           </button>
           <button
             type="button"
-            aria-label="Next month"
+            aria-label={t("Next month")}
             onClick={() =>
               setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
             }
@@ -84,7 +88,7 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
       <div className="grid grid-cols-7 gap-1 text-center text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#a99f8d]">
         {weekdays.map((d) => (
           <div key={d} className="py-1">
-            {d}
+            {t(d)}
           </div>
         ))}
       </div>
@@ -150,13 +154,14 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0ece3] pt-3 text-[10px] text-[#8a8172]">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#0b3f73]" /> Today
+          <span className="h-2 w-2 rounded-full bg-[#0b3f73]" /> {t("Today")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#d98b8b]" /> Holiday
+          <span className="h-2 w-2 rounded-full bg-[#d98b8b]" /> {t("Holiday")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#d9b56a]" /> Review / exam
+          <span className="h-2 w-2 rounded-full bg-[#d9b56a]" />{" "}
+          {t("Review / exam")}
         </span>
       </div>
 

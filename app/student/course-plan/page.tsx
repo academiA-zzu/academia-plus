@@ -11,9 +11,15 @@ import {
   zzuCoursePlan,
   type CoursePlanEntry,
 } from "@/lib/zzu-data";
+import { getLocale } from "@/lib/locale";
+import { translate } from "@/lib/i18n";
 
 export default async function CoursePlanPage() {
   const { supabase, profile } = await requireRole("student");
+  const locale = await getLocale();
+  const t = (source: string, vars?: Record<string, string | number>) =>
+    translate(locale, source, vars);
+
   const { data: plan, error } = await supabase
     .from("course_plan")
     .select("semester, course_code, course_name, credit, prerequisite")
@@ -48,19 +54,20 @@ export default async function CoursePlanPage() {
     <StudentShell
       profile={profile}
       current="/student/course-plan"
-      title="Course plan"
-      subtitle={`${profile.university ?? "Your university"} · ${
+      title={t("Course plan")}
+      subtitle={`${profile.university ?? t("University")} · ${
         profile.department ??
         (profile.university === ZZU_UNIVERSITY
           ? zzuCoursePlan.programme
-          : "department")
-      } · programme requirements`}
+          : t("department"))
+      } · ${t("programme requirements")}`}
     >
       {courses.length === 0 ? (
-        <Card title="Semester plan">
-          <EmptyState title="No course plan published">
-            The plan needs the official semester course list for your
-            department. It is not filled with guessed courses. [need from NK]
+        <Card title={t("Course plan")}>
+          <EmptyState title={t("No course plan published")}>
+            {t(
+              "The plan needs the official semester course list for your department. It is not filled with guessed courses. [need from NK]",
+            )}
           </EmptyState>
         </Card>
       ) : (
@@ -69,29 +76,29 @@ export default async function CoursePlanPage() {
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d9bc7d]">
-                  Degree requirement
+                  {t("Degree requirement")}
                 </p>
                 <p className="display mt-1.5 text-[22px] font-semibold">
                   {useZzuFallback
                     ? zzuCoursePlan.programme
-                    : (profile.department ?? "Programme")}
+                    : (profile.department ?? t("Programme"))}
                 </p>
                 <p className="mt-1 text-[11.5px] text-white/50">
                   {useZzuFallback
-                    ? "Department course checklist · Zhengzhou University"
-                    : "Published course plan"}
+                    ? t("Department course checklist · Zhengzhou University")
+                    : t("Published course plan")}
                 </p>
               </div>
               <Badge tone="warn">
-                {passed} of {required} credits passed
+                {t("{n} of {m} credits passed", { n: passed, m: required })}
               </Badge>
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
               {[
-                ["Required", required, "credits"],
-                ["Passed", passed, "credits"],
-                ["In progress", taking, "credits"],
+                [t("Required"), required, t("credits")],
+                [t("Passed"), passed, t("credits")],
+                [t("In progress"), taking, t("credits")],
               ].map(([label, value, unit]) => (
                 <div key={String(label)}>
                   <p className="text-[9.5px] uppercase tracking-[0.16em] text-white/40">
@@ -113,22 +120,22 @@ export default async function CoursePlanPage() {
                 />
               </div>
               <p className="mt-1.5 text-[10px] text-white/40">
-                {progress}% of required credits completed.
+                {t("{n}% of required credits completed.", { n: progress })}
               </p>
             </div>
           </div>
 
           <div className="mt-4">
-            <Card title="Programme courses">
+            <Card title={t("Programme courses")}>
               <CoursePlanTable courses={courses} />
             </Card>
           </div>
 
           {!hasDbPlan ? (
             <p className="mt-3 text-[10.5px] leading-relaxed text-[#9a9181]">
-              This plan is bundled from the department checklist until the same
-              rows are added to the database. Semester placement is not shown
-              because the checklist does not contain it.
+              {t(
+                "This plan is bundled from the department checklist until the same rows are added to the database. Semester placement is not shown because the checklist does not contain it.",
+              )}
             </p>
           ) : null}
         </>

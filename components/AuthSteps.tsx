@@ -2,9 +2,14 @@
  * The three-layer sign-in, shown as a rail so the person always knows which
  * layer they are on: university, then role, then credentials.
  */
+"use client";
+
+import { useT } from "@/components/LocaleProvider";
+
 const steps = ["University", "Role", "Sign in"] as const;
 
 export function AuthSteps({ current }: { current: 1 | 2 | 3 }) {
+  const t = useT();
   return (
     <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       {steps.map((label, index) => {
@@ -35,7 +40,7 @@ export function AuthSteps({ current }: { current: 1 | 2 | 3 }) {
                     : "text-slate-400"
               }
             >
-              {label}
+              {t(label)}
             </span>
             {number < steps.length ? (
               <span aria-hidden className="px-1 text-slate-300">

@@ -31,7 +31,10 @@ export function CampusSlideshow({ images }: { images: string[] }) {
   }, [images.length]);
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
       {images.length === 0 ? (
         <div className={`absolute -inset-10 ${still ? "" : "campus-drift"}`}>
           <div

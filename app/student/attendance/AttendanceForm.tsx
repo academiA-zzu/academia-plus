@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { submitAttendance, type AttendanceResult } from "./actions";
+import { useT } from "@/components/LocaleProvider";
 
 /**
  * One code, one location reading. The location is requested only when the
@@ -9,6 +10,7 @@ import { submitAttendance, type AttendanceResult } from "./actions";
  * permission is reported honestly instead of being treated as a fake fix.
  */
 export function AttendanceForm() {
+  const t = useT();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<AttendanceResult | null>(null);
@@ -66,10 +68,10 @@ export function AttendanceForm() {
           className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8172]"
           htmlFor="attendance-code"
         >
-          Class code
+          {t("Class code")}
         </label>
         <span className="text-[10.5px] text-[#9a9181]">
-          Changes every 30 seconds
+          {t("Changes every 30 seconds")}
         </span>
       </div>
 
@@ -106,7 +108,7 @@ export function AttendanceForm() {
           />
           <circle cx="12" cy="10" r="2.6" />
         </svg>
-        {busy ? "Checking…" : "Submit with my location"}
+        {busy ? t("Checking…") : t("Submit with my location")}
       </button>
 
       <button
@@ -115,16 +117,16 @@ export function AttendanceForm() {
         onClick={() => submit(false)}
         className="mt-2 w-full rounded-xl border border-[#ddd7c9] px-4 py-2.5 text-[11.5px] font-medium text-[#6b7280] transition hover:bg-[#faf8f3] disabled:opacity-45"
       >
-        Submit without location — the teacher may review it
+        {t("Submit without location — the teacher may review it")}
       </button>
 
       <p
         id="code-help"
         className="mt-3 text-[11px] leading-relaxed text-[#8a8172]"
       >
-        Location is read once, only when you submit. It checks whether you are
-        inside the classroom geofence, then it is stored as a distance — never
-        as a movement history.
+        {t(
+          "Location is read once, only when you submit. It checks whether you are inside the classroom geofence, then it is stored as a distance — never as a movement history.",
+        )}
       </p>
 
       {result ? (

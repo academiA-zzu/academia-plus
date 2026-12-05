@@ -150,6 +150,9 @@ export function domainList(university: University): string {
 export function emailBelongsTo(university: University, email: string): boolean {
   const at = email.lastIndexOf("@");
   if (at < 0) return false;
-  const domain = email.slice(at + 1).trim().toLowerCase();
+  const domain = email
+    .slice(at + 1)
+    .trim()
+    .toLowerCase();
   return university.domains.includes(domain);
 }

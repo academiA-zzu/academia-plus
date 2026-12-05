@@ -5,7 +5,10 @@
  * breathes slowly. The click target lives in SplashHero, so the whole screen
  * is the door — there is no "click here" caption.
  */
+import { useT } from "@/components/LocaleProvider";
+
 export function SplashWordmark() {
+  const t = useT();
   const letters = "AcademiA+".split("");
 
   return (
@@ -27,7 +30,7 @@ export function SplashWordmark() {
       </span>
 
       <p className="mt-7 text-[11px] uppercase tracking-[0.34em] text-white/55">
-        Smart Campus Student Support System
+        {t("Smart Campus Student Support System")}
       </p>
     </div>
   );

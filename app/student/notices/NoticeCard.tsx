@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { markNoticeRead } from "./actions";
+import { useT } from "@/components/LocaleProvider";
+import { useLocale } from "@/components/LocaleProvider";
+import { dateLocale } from "@/lib/i18n";
 
 export function NoticeCard({
   id,
@@ -20,6 +23,8 @@ export function NoticeCard({
   read: boolean;
   course?: string | null;
 }) {
+  const t = useT();
+  const { locale } = useLocale();
   const [isRead, setIsRead] = useState(read);
 
   return (
@@ -35,7 +40,7 @@ export function NoticeCard({
           <div className="flex flex-wrap items-center gap-1.5">
             {pinned ? (
               <span className="rounded bg-[#f6efdd] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-[#9a7d3d]">
-                Pinned
+                {t("Pinned")}
               </span>
             ) : null}
             {course ? (
@@ -46,7 +51,7 @@ export function NoticeCard({
             {!isRead ? (
               <span className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#0b3f73]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#0b3f73]" />
-                New
+                {t("New")}
               </span>
             ) : null}
           </div>
@@ -54,7 +59,7 @@ export function NoticeCard({
             {title}
           </h2>
           <p className="mt-0.5 text-[10.5px] text-[#a99f8d]">
-            {new Date(publishedAt).toLocaleString("en-GB", {
+            {new Date(publishedAt).toLocaleString(dateLocale(locale), {
               timeZone: "Asia/Shanghai",
               day: "numeric",
               month: "short",
@@ -70,7 +75,7 @@ export function NoticeCard({
               : "bg-[#eef4fa] text-[#0b3f73]"
           }`}
         >
-          {isRead ? "Read" : "Unread"}
+          {isRead ? t("Read") : t("Unread")}
         </span>
       </div>
 
@@ -87,7 +92,7 @@ export function NoticeCard({
           }}
           className="mt-3 text-[11px] font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
         >
-          Mark as read
+          {t("Mark as read")}
         </button>
       ) : null}
     </article>

@@ -270,6 +270,43 @@ export const zzuCalendar: CalendarEvent[] = [
 // Main campus, from OpenStreetMap way 738060348 (Zhengzhou University).
 export const ZZU_MAP_CENTER: [number, number] = [34.81857, 113.52927];
 
+/**
+ * The buildings the official 2026 timetable actually names in its room column:
+ * "North 4-302", "Middle Building 2313", "South 2-305" and so on. The English
+ * names therefore come from the timetable itself, not from a translation guess.
+ *
+ * Coordinates are not part of a timetable, so they stay null until NK confirms
+ * each building on the map. The map screen lists the names and says plainly
+ * that placement is still waiting; it never drops a marker on a guessed point.
+ */
+export type CampusDirectoryEntry = {
+  name: string;
+  rooms: string[];
+  lat: number | null;
+  lng: number | null;
+};
+
+export const zzuBuildingDirectory: CampusDirectoryEntry[] = [
+  {
+    name: "North Building",
+    rooms: ["North 1-401", "North 4-302", "North 4-402"],
+    lat: null,
+    lng: null,
+  },
+  {
+    name: "Middle Building",
+    rooms: ["Middle Building 2313", "Middle Building 3405"],
+    lat: null,
+    lng: null,
+  },
+  {
+    name: "South Building",
+    rooms: ["South 2-305", "South 3-106", "South 3-107", "South 3-207"],
+    lat: null,
+    lng: null,
+  },
+];
+
 export type CoursePlanEntry = {
   name: string;
   credit: number;

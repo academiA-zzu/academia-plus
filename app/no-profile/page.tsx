@@ -9,13 +9,15 @@ export default function NoProfilePage() {
           Signed in, but no profile found
         </h1>
         <p className="mt-2 text-sm text-amber-800">
-          Your account exists but has no row in <code>public.profiles</code>. This
-          usually means the seed has not been run, or the trigger that creates a
-          profile on sign-up failed.
+          Your account exists but has no row in <code>public.profiles</code>.
+          This usually means the seed has not been run, or the trigger that
+          creates a profile on sign-up failed.
         </p>
         <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-amber-800">
           <li>Open Supabase → SQL Editor</li>
-          <li>Run <code>db/seed.sql</code></li>
+          <li>
+            Run <code>db/seed.sql</code>
+          </li>
           <li>Sign out and sign in again</li>
         </ol>
         <div className="mt-5 flex items-center gap-3">

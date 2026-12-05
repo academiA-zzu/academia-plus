@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { askEma } from "./actions";
+import { useT } from "@/components/LocaleProvider";
 
 type Message = {
   id: string;
@@ -99,6 +100,7 @@ function Avatar({ size = 32 }: { size?: number }) {
 }
 
 export function EmaChat({ name }: { name: string }) {
+  const t = useT();
   const [messages, setMessages] = useState<Message[]>([]);
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
@@ -148,7 +150,9 @@ export function EmaChat({ name }: { name: string }) {
         {
           id: uid(),
           role: "ema",
-          text: "I could not reach the campus record just now. Please try again in a moment, or check the Attendance and Routine pages directly.",
+          text: t(
+            "I could not reach the campus record just now. Please try again in a moment, or check the Attendance and Routine pages directly.",
+          ),
         },
       ]);
     } finally {
@@ -167,17 +171,17 @@ export function EmaChat({ name }: { name: string }) {
           <Avatar size={38} />
           <div>
             <p className="display text-[15px] font-semibold leading-tight text-[#14253d]">
-              EMA
+              {t("EMA")}
             </p>
             <p className="text-[10.5px] text-[#8a8172]">
-              Campus assistant · answers from your own record
+              {t("Campus assistant · answers from your own record")}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="hidden items-center gap-1.5 rounded-full border border-[#d8e4d8] bg-[#f2f8f2] px-2 py-1 text-[9.5px] font-medium uppercase tracking-[0.1em] text-emerald-700 sm:flex">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            Grounded
+            {t("Grounded")}
           </span>
           {messages.length > 0 ? (
             <button
@@ -185,7 +189,7 @@ export function EmaChat({ name }: { name: string }) {
               onClick={() => setMessages([])}
               className="rounded-lg border border-[#e2ddd1] px-2.5 py-1.5 text-[10.5px] text-[#8a8172] transition hover:bg-[#faf8f3]"
             >
-              New chat
+              {t("New chat")}
             </button>
           ) : null}
         </div>
@@ -209,11 +213,12 @@ export function EmaChat({ name }: { name: string }) {
               </span>
             </div>
             <p className="display mt-4 text-[19px] font-semibold text-[#14253d]">
-              Good to see you, {firstName}.
+              {t("Good to see you, {name}.", { name: firstName })}
             </p>
             <p className="mt-1.5 max-w-sm text-[12.5px] leading-relaxed text-[#7b8492]">
-              Ask about your attendance, today's classes, the university
-              calendar, quizzes, leave or your course plan.
+              {t(
+                "Ask about your attendance, today's classes, the university calendar, quizzes, leave or your course plan.",
+              )}
             </p>
 
             <div className="mt-5 grid w-full gap-2 sm:grid-cols-2">
@@ -225,10 +230,10 @@ export function EmaChat({ name }: { name: string }) {
                   className="group rounded-xl border border-[#e6e1d6] bg-[#fdfcf8] px-3.5 py-2.5 text-left transition hover:border-[#c8b98f] hover:bg-white hover:shadow-[0_10px_24px_-22px_rgba(20,37,61,0.5)]"
                 >
                   <span className="block text-[12px] font-medium text-[#26364c]">
-                    {item.text}
+                    {t(item.text)}
                   </span>
                   <span className="mt-0.5 block text-[10px] text-[#a99f8d]">
-                    {item.hint}
+                    {t(item.hint)}
                   </span>
                 </button>
               ))}
@@ -267,7 +272,7 @@ export function EmaChat({ name }: { name: string }) {
                     style={{ animationDelay: "0.3s" }}
                   />
                   <span className="ml-1.5 text-[10.5px] text-[#a99f8d]">
-                    reading your record
+                    {t("reading your record")}
                   </span>
                 </div>
               </div>
@@ -297,7 +302,7 @@ export function EmaChat({ name }: { name: string }) {
                 }
               }}
               rows={1}
-              placeholder="Ask EMA about your record…"
+              placeholder={t("Ask EMA about your record…")}
               aria-label="Ask EMA"
               className="max-h-32 w-full resize-none rounded-xl border border-[#ddd7c9] bg-white px-3.5 py-2.5 pr-12 text-[13px] text-[#26364c] outline-none transition placeholder:text-[#b3ab9a] focus:border-[#0b3f73] focus:ring-4 focus:ring-[#0b3f73]/10"
             />
@@ -309,7 +314,7 @@ export function EmaChat({ name }: { name: string }) {
             type="submit"
             disabled={busy || !question.trim()}
             className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[#0b3f73] text-white transition hover:bg-[#082f57] disabled:opacity-35"
-            aria-label="Send question"
+            aria-label={t("Send question")}
           >
             <svg
               aria-hidden
@@ -326,9 +331,9 @@ export function EmaChat({ name }: { name: string }) {
           </button>
         </form>
         <p className="mx-auto mt-2 max-w-2xl text-[9.5px] leading-relaxed text-[#a99f8d]">
-          EMA reads your record and the official university calendar. It can be
-          wrong about wording, so confirm deadlines in Notices. Enter sends,
-          Shift+Enter adds a line.
+          {t(
+            "EMA reads your record and the official university calendar. It can be wrong about wording, so confirm deadlines in Notices. Enter sends, Shift+Enter adds a line.",
+          )}
         </p>
       </div>
     </div>

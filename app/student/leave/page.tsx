@@ -6,6 +6,8 @@ import {
   StudentShell,
 } from "@/components/StudentShell";
 import { LeaveForm } from "./LeaveForm";
+import { getLocale } from "@/lib/locale";
+import { translate } from "@/lib/i18n";
 
 function DocIcon({ kind }: { kind: "certificate" | "marksheet" | "form" }) {
   const paths = {
@@ -33,6 +35,9 @@ function DocIcon({ kind }: { kind: "certificate" | "marksheet" | "form" }) {
 
 export default async function LeavePage() {
   const { supabase, user, profile } = await requireRole("student");
+  const locale = await getLocale();
+  const t = (source: string, vars?: Record<string, string | number>) =>
+    translate(locale, source, vars);
 
   const [{ data: memberships }, { data: requests }] = await Promise.all([
     supabase
@@ -63,23 +68,23 @@ export default async function LeavePage() {
     {
       kind: "certificate" as const,
       href: "/student/documents/certificate",
-      title: "Enrolment certificate",
-      line: "Live PDF with your name, roll, university and attendance.",
-      action: "Download",
+      title: t("Enrolment certificate"),
+      line: t("Live PDF with your name, roll, university and attendance."),
+      action: t("Download"),
     },
     {
       kind: "marksheet" as const,
       href: "/student/documents/marksheet",
-      title: "Marksheet",
-      line: "Published results only; states honestly when none exist.",
-      action: "Download",
+      title: t("Marksheet"),
+      line: t("Published results only; states honestly when none exist."),
+      action: t("Download"),
     },
     {
       kind: "form" as const,
       href: "/forms/leave-request.pdf",
-      title: "Leave request form",
-      line: "The official blank form. Print, sign, then upload it below.",
-      action: "Open PDF",
+      title: t("Leave request form"),
+      line: t("The official blank form. Print, sign, then upload it below."),
+      action: t("Open PDF"),
     },
   ];
 
@@ -87,8 +92,10 @@ export default async function LeavePage() {
     <StudentShell
       profile={profile}
       current="/student/leave"
-      title="Leave & documents"
-      subtitle="Submit a request, attach the evidence, and follow the decision."
+      title={t("Leave & documents")}
+      subtitle={t(
+        "Submit a request, attach the evidence, and follow the decision.",
+      )}
     >
       <div className="grid gap-2.5 sm:grid-cols-3">
         {documents.map((doc) => (
@@ -114,17 +121,23 @@ export default async function LeavePage() {
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <Card title="New leave request">
+        <Card title={t("New leave request")}>
           <LeaveForm classes={classes} />
         </Card>
 
-        <Card title="Before you submit">
+        <Card title={t("Before you submit")}>
           <ol className="space-y-3">
             {[
-              "Download the official form and fill it in by hand or on screen.",
-              "Attach a PDF only — scans or the signed form. Photos are not accepted.",
-              "Submit the request here before the first day of absence.",
-              "The decision appears under “Your requests”; your teacher may add a note.",
+              t(
+                "Download the official form and fill it in by hand or on screen.",
+              ),
+              t(
+                "Attach a PDF only — scans or the signed form. Photos are not accepted.",
+              ),
+              t("Submit the request here before the first day of absence."),
+              t(
+                "The decision appears under “Your requests”; your teacher may add a note.",
+              ),
             ].map((line, index) => (
               <li key={line} className="flex gap-3">
                 <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d8cdb6] text-[10px] font-semibold text-[#9a7d3d]">
@@ -137,17 +150,18 @@ export default async function LeavePage() {
             ))}
           </ol>
           <p className="mt-4 rounded-xl border border-[#efe4c8] bg-[#fdf8ec] px-3 py-2.5 text-[11px] leading-relaxed text-[#8a6a1f]">
-            Medical evidence must be a PDF. The file is stored with the request
-            and shared only with the reviewer.
+            {t(
+              "Medical evidence must be a PDF. The file is stored with the request and shared only with the reviewer.",
+            )}
           </p>
         </Card>
       </div>
 
       <div className="mt-4">
-        <Card title="Your requests">
+        <Card title={t("Your requests")}>
           {!requests || requests.length === 0 ? (
-            <EmptyState title="No requests yet">
-              Submitted requests will show their review status here.
+            <EmptyState title={t("No requests yet")}>
+              {t("Submitted requests will show their review status here.")}
             </EmptyState>
           ) : (
             <ul className="divide-y divide-[#f0ece3]">
@@ -155,7 +169,8 @@ export default async function LeavePage() {
                 <li key={r.id} className="py-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-[12.5px] font-medium capitalize text-[#26364c]">
-                      {r.type} leave · {r.from_date} → {r.to_date}
+                      {t(r.type.charAt(0).toUpperCase() + r.type.slice(1))}{" "}
+                      {t("leave")} · {r.from_date} → {r.to_date}
                     </p>
                     <Badge
                       tone={
@@ -166,7 +181,7 @@ export default async function LeavePage() {
                             : "warn"
                       }
                     >
-                      {r.status}
+                      {t(r.status.charAt(0).toUpperCase() + r.status.slice(1))}
                     </Badge>
                   </div>
                   <p className="mt-1 text-[12px] leading-relaxed text-[#66707d]">
@@ -174,7 +189,7 @@ export default async function LeavePage() {
                   </p>
                   {r.review_note ? (
                     <p className="mt-1.5 rounded-lg bg-[#faf8f3] px-2.5 py-1.5 text-[11px] text-[#7b8492]">
-                      Reviewer: {r.review_note}
+                      {t("Reviewer:")} {r.review_note}
                     </p>
                   ) : null}
                 </li>

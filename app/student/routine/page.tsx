@@ -15,6 +15,8 @@ import {
 } from "@/lib/student";
 import { AcademicCalendar } from "@/components/AcademicCalendar";
 import { ZZU_UNIVERSITY, zzuCalendar, zzuSchedule } from "@/lib/zzu-data";
+import { getLocale } from "@/lib/locale";
+import { dateLocale, translate } from "@/lib/i18n";
 
 const days = [
   "Sunday",
@@ -28,6 +30,9 @@ const days = [
 
 export default async function RoutinePage() {
   const { supabase, user, profile } = await requireRole("student");
+  const locale = await getLocale();
+  const t = (source: string, vars?: Record<string, string | number>) =>
+    translate(locale, source, vars);
 
   const { data: memberships } = await supabase
     .from("class_members")
@@ -75,12 +80,14 @@ export default async function RoutinePage() {
     <StudentShell
       profile={profile}
       current="/student/routine"
-      title="Class routine"
-      subtitle="Your week, the next class, and a reminder 30 minutes before it starts."
+      title={t("Class routine")}
+      subtitle={t(
+        "Your week, the next class, and a reminder 30 minutes before it starts.",
+      )}
     >
       {next ? (
         <NextClassCountdown
-          name={next.classes?.name ?? "Class"}
+          name={next.classes?.name ?? t("Class")}
           code={next.classes?.code ?? ""}
           room={next.room}
           start={next.start.toISOString()}
@@ -88,18 +95,23 @@ export default async function RoutinePage() {
           serverNow={Date.now()}
         />
       ) : (
-        <EmptyState title="No routine published yet">
-          Once your classes are scheduled, the next class and its countdown will
-          appear here. Ask your administrator to add the weekly routine.
+        <EmptyState title={t("No routine published yet")}>
+          {t(
+            "Once your classes are scheduled, the next class and its countdown will appear here. Ask your administrator to add the weekly routine.",
+          )}
         </EmptyState>
       )}
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
-        <Card title="This week" action={<Badge tone="info">Week {week}</Badge>}>
+        <Card
+          title={t("This week")}
+          action={<Badge tone="info">{t("Week {n}", { n: week })}</Badge>}
+        >
           {weekRows.length === 0 ? (
-            <EmptyState title="No classes this week">
-              The routine is between teaching blocks, or the week has not been
-              published yet.
+            <EmptyState title={t("No classes this week")}>
+              {t(
+                "The routine is between teaching blocks, or the week has not been published yet.",
+              )}
             </EmptyState>
           ) : (
             <div className="space-y-1">
@@ -123,13 +135,15 @@ export default async function RoutinePage() {
                           isToday ? "text-[#9a7d3d]" : "text-[#a99f8d]"
                         }`}
                       >
-                        {day.slice(0, 3)}
+                        {t(day).slice(0, 3)}
                         <span className="ml-1.5 font-normal normal-case tracking-normal">
                           {date.getDate()}{" "}
-                          {date.toLocaleString("en-GB", { month: "short" })}
+                          {date.toLocaleString(dateLocale(locale), {
+                            month: "short",
+                          })}
                         </span>
                       </p>
-                      {isToday ? <Badge tone="warn">Today</Badge> : null}
+                      {isToday ? <Badge tone="warn">{t("Today")}</Badge> : null}
                     </div>
 
                     <ul className="mt-1.5 space-y-1">
@@ -163,7 +177,7 @@ export default async function RoutinePage() {
           )}
         </Card>
 
-        <Card title="University calendar — Autumn 2026">
+        <Card title={t("University calendar — Autumn 2026")}>
           <AcademicCalendar
             events={
               profile.university === ZZU_UNIVERSITY

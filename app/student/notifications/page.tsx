@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { Badge, EmptyState, StudentShell } from "@/components/StudentShell";
-import { formatChina } from "@/lib/student";
 import { MarkAllReadButton } from "./MarkAllReadButton";
+import { getLocale } from "@/lib/locale";
+import { dateLocale, translate } from "@/lib/i18n";
 
 const kindIcon: Record<string, string> = {
   quiz: "M9 12l2 2 4-4M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
@@ -16,6 +17,10 @@ const kindIcon: Record<string, string> = {
 
 export default async function NotificationsPage() {
   const { supabase, user, profile } = await requireRole("student");
+  const locale = await getLocale();
+  const t = (source: string, vars?: Record<string, string | number>) =>
+    translate(locale, source, vars);
+
   const { data: notifications } = await supabase
     .from("notifications")
     .select("id, kind, title, body, link, is_read, created_at")
@@ -29,23 +34,28 @@ export default async function NotificationsPage() {
     <StudentShell
       profile={profile}
       current="/student/notifications"
-      title="Alerts"
-      subtitle="Leave decisions, quiz deadlines and attendance warnings in one place."
+      title={t("Alerts")}
+      subtitle={t(
+        "Leave decisions, quiz deadlines and attendance warnings in one place.",
+      )}
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <p className="text-[11px] text-[#9a9181]">
-            {notifications?.length ?? 0} alerts
+            {t("{n} alerts", { n: notifications?.length ?? 0 })}
           </p>
-          {unread > 0 ? <Badge tone="info">{unread} unread</Badge> : null}
+          {unread > 0 ? (
+            <Badge tone="info">{t("{n} unread", { n: unread })}</Badge>
+          ) : null}
         </div>
         {unread > 0 ? <MarkAllReadButton /> : null}
       </div>
 
       {!notifications || notifications.length === 0 ? (
-        <EmptyState title="No alerts yet">
-          When something needs your attention — a closing quiz, a new notice, a
-          leave decision — it will appear here.
+        <EmptyState title={t("No alerts yet")}>
+          {t(
+            "When something needs your attention — a closing quiz, a new notice, a leave decision — it will appear here.",
+          )}
         </EmptyState>
       ) : (
         <ul className="space-y-2">
@@ -94,7 +104,8 @@ export default async function NotificationsPage() {
                   </p>
                 ) : null}
                 <p className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#a99f8d]">
-                  {formatChina(n.created_at, {
+                  {new Date(n.created_at).toLocaleString(dateLocale(locale), {
+                    timeZone: "Asia/Shanghai",
                     day: "numeric",
                     month: "short",
                     hour: "2-digit",
@@ -107,7 +118,7 @@ export default async function NotificationsPage() {
                         href={n.link}
                         className="font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
                       >
-                        Open
+                        {t("Open")}
                       </Link>
                     </>
                   ) : null}

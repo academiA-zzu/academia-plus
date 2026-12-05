@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLocale } from "@/components/LocaleProvider";
+import { dateLocale } from "@/lib/i18n";
 
 /**
  * Zhengzhou time, ticking. The whole system runs on China Standard Time, so
  * the clock is stated plainly rather than left to the device's own zone.
  */
 export function ChinaClock({ className = "" }: { className?: string }) {
+  const { locale } = useLocale();
   const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
@@ -17,7 +20,7 @@ export function ChinaClock({ className = "" }: { className?: string }) {
   }, []);
 
   const time = now
-    ? now.toLocaleTimeString("en-GB", {
+    ? now.toLocaleTimeString(dateLocale(locale), {
         timeZone: "Asia/Shanghai",
         hour: "2-digit",
         minute: "2-digit",
@@ -25,7 +28,7 @@ export function ChinaClock({ className = "" }: { className?: string }) {
     : "--:--";
 
   const day = now
-    ? now.toLocaleDateString("en-GB", {
+    ? now.toLocaleDateString(dateLocale(locale), {
         timeZone: "Asia/Shanghai",
         weekday: "short",
         day: "numeric",

@@ -6,12 +6,17 @@ import {
   EmptyState,
   StudentShell,
 } from "@/components/StudentShell";
-import { formatChina } from "@/lib/student";
 import { QuizAttempt } from "./QuizAttempt";
+import { getLocale } from "@/lib/locale";
+import { dateLocale, translate } from "@/lib/i18n";
 
 export default async function QuizPage() {
   const { supabase, user, profile } = await requireRole("student");
   await syncStudentReminders(supabase, user.id);
+
+  const locale = await getLocale();
+  const t = (source: string, vars?: Record<string, string | number>) =>
+    translate(locale, source, vars);
 
   const { data: memberships } = await supabase
     .from("class_members")
@@ -61,20 +66,26 @@ export default async function QuizPage() {
     <StudentShell
       profile={profile}
       current="/student/quiz"
-      title="Quiz & online exam"
-      subtitle="Published quizzes for your classes. Full timed exams are planned for the next version."
+      title={t("Quiz & online exam")}
+      subtitle={t(
+        "Published quizzes for your classes. Full timed exams are planned for the next version.",
+      )}
     >
       {!quizzes || quizzes.length === 0 ? (
-        <Card title="Open work">
-          <EmptyState title="No quiz is open right now">
-            When a teacher publishes a quiz it will appear here with its closing
-            time and your score after submission.
+        <Card title={t("Open work")}>
+          <EmptyState title={t("No quiz is open right now")}>
+            {t(
+              "When a teacher publishes a quiz it will appear here with its closing time and your score after submission.",
+            )}
           </EmptyState>
           <div className="mt-5 grid gap-2.5 sm:grid-cols-3">
             {[
-              ["Published", "Only quizzes released to your class appear."],
-              ["Timed", "The closing time is shown in Zhengzhou time."],
-              ["Scored", "Your score is recorded on submission."],
+              [
+                t("Published"),
+                t("Only quizzes released to your class appear."),
+              ],
+              [t("Timed"), t("The closing time is shown in Zhengzhou time.")],
+              [t("Scored"), t("Your score is recorded on submission.")],
             ].map(([title, line]) => (
               <div
                 key={title}
@@ -95,8 +106,8 @@ export default async function QuizPage() {
           <div className="space-y-4">
             {openQuiz && (questions?.length ?? 0) > 0 ? (
               <Card
-                title="Open now"
-                action={<Badge tone="good">Accepting answers</Badge>}
+                title={t("Open now")}
+                action={<Badge tone="good">{t("Accepting answers")}</Badge>}
               >
                 <QuizAttempt
                   quizId={openQuiz.id}
@@ -112,18 +123,21 @@ export default async function QuizPage() {
                 />
               </Card>
             ) : (
-              <Card title="Open work">
-                <EmptyState title="Nothing to answer right now">
-                  You have attempted every open quiz. New work will appear here
-                  as soon as a teacher publishes it.
+              <Card title={t("Open work")}>
+                <EmptyState title={t("Nothing to answer right now")}>
+                  {t(
+                    "You have attempted every open quiz. New work will appear here as soon as a teacher publishes it.",
+                  )}
                 </EmptyState>
               </Card>
             )}
           </div>
 
           <Card
-            title="All quizzes"
-            action={<Badge tone="info">{openCount} open</Badge>}
+            title={t("All quizzes")}
+            action={
+              <Badge tone="info">{t("{n} open", { n: openCount })}</Badge>
+            }
           >
             <ul className="divide-y divide-[#f0ece3]">
               {quizzes.map((quiz) => {
@@ -146,11 +160,17 @@ export default async function QuizPage() {
                             )?.code
                           }
                           {quiz.closes_at
-                            ? ` · closes ${formatChina(quiz.closes_at, {
-                                day: "numeric",
-                                month: "short",
-                                hour: "2-digit",
-                                minute: "2-digit",
+                            ? ` · ${t("closes {date}", {
+                                date: new Date(quiz.closes_at).toLocaleString(
+                                  dateLocale(locale),
+                                  {
+                                    timeZone: "Asia/Shanghai",
+                                    day: "numeric",
+                                    month: "short",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  },
+                                ),
                               })}`
                             : ""}
                         </p>
@@ -165,10 +185,13 @@ export default async function QuizPage() {
                         }
                       >
                         {attempt?.submitted_at
-                          ? `Score ${attempt.score}/${quiz.total_marks}`
+                          ? t("Score {a}/{b}", {
+                              a: attempt.score,
+                              b: quiz.total_marks,
+                            })
                           : closed
-                            ? "Closed"
-                            : "Open"}
+                            ? t("Closed")
+                            : t("Open")}
                       </Badge>
                     </div>
                   </li>

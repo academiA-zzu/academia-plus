@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { formatChina } from "@/lib/student";
+import { useLocale, useT } from "@/components/LocaleProvider";
+import { dateLocale } from "@/lib/i18n";
 
 function parts(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -46,6 +47,8 @@ export function NextClassCountdown({
 }) {
   const startMs = new Date(start).getTime();
   const endMs = new Date(end).getTime();
+  const t = useT();
+  const { locale } = useLocale();
   const [now, setNow] = useState(serverNow);
   const [reminderState, setReminderState] = useState<
     "off" | "on" | "denied" | "unsupported"
@@ -115,10 +118,10 @@ export function NextClassCountdown({
                   <span className="pulse-ring absolute inset-0 rounded-full bg-emerald-400" />
                   <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-400" />
                 </span>
-                Class in progress
+                {t("Class in progress")}
               </>
             ) : (
-              "Next class"
+              t("Next class")
             )}
           </p>
           <p className="display mt-2 truncate text-[21px] font-semibold leading-snug sm:text-[24px]">
@@ -129,7 +132,8 @@ export function NextClassCountdown({
               {code}
             </span>
             <span>
-              {formatChina(start, {
+              {new Date(start).toLocaleString(dateLocale(locale), {
+                timeZone: "Asia/Shanghai",
                 weekday: "short",
                 day: "numeric",
                 month: "short",
@@ -148,20 +152,20 @@ export function NextClassCountdown({
         </div>
 
         <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[9.5px] uppercase tracking-[0.14em] text-white/55">
-          {live ? "Ends in" : "Starts in"}
+          {live ? t("Ends in") : t("Starts in")}
         </span>
       </div>
 
       <div className="relative mt-5 flex items-end gap-4">
         {remaining.h > 0 ? (
           <>
-            <Unit value={remaining.h} label="hours" />
+            <Unit value={remaining.h} label={t("hours")} />
             <span className="pb-4 text-white/20">:</span>
           </>
         ) : null}
-        <Unit value={remaining.m} label="minutes" />
+        <Unit value={remaining.m} label={t("minutes")} />
         <span className="pb-4 text-white/20">:</span>
-        <Unit value={remaining.s} label="seconds" />
+        <Unit value={remaining.s} label={t("seconds")} />
       </div>
 
       {live ? (
@@ -173,15 +177,18 @@ export function NextClassCountdown({
             />
           </div>
           <p className="mt-1.5 text-[10.5px] text-white/40">
-            {Math.round(progress)}% of this session has passed.
+            {t("{n}% of this session has passed.", {
+              n: Math.round(progress),
+            })}
           </p>
         </div>
       ) : null}
 
       {soon ? (
         <p className="relative mt-4 rounded-lg border border-[#d0a44a]/35 bg-[#d0a44a]/10 px-3 py-2 text-[11.5px] font-medium text-[#f0d9a4]">
-          Starts within 30 minutes — check the room and the class code before
-          you leave.
+          {t(
+            "Starts within 30 minutes — check the room and the class code before you leave.",
+          )}
         </p>
       ) : null}
 
@@ -193,17 +200,17 @@ export function NextClassCountdown({
           className="rounded-lg border border-white/20 bg-white/[0.07] px-3 py-1.5 text-[11px] font-medium text-white/85 transition hover:bg-white/[0.14] disabled:cursor-default disabled:opacity-70"
         >
           {reminderState === "on"
-            ? "Reminder on for this device"
-            : "Remind me 30 minutes before class"}
+            ? t("Reminder on for this device")
+            : t("Remind me 30 minutes before class")}
         </button>
         {reminderState === "denied" ? (
           <span className="text-[10.5px] text-red-300">
-            Notifications are blocked; the in-app banner still works.
+            {t("Notifications are blocked; the in-app banner still works.")}
           </span>
         ) : null}
         {reminderState === "unsupported" ? (
           <span className="text-[10.5px] text-white/45">
-            No push support here; the in-app banner still works.
+            {t("No push support here; the in-app banner still works.")}
           </span>
         ) : null}
       </div>

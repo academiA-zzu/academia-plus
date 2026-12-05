@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { submitQuiz } from "./actions";
+import { useT } from "@/components/LocaleProvider";
 
 type Question = {
   id: string;
@@ -19,6 +20,7 @@ export function QuizAttempt({
   title: string;
   questions: Question[];
 }) {
+  const t = useT();
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [score, setScore] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,7 +33,10 @@ export function QuizAttempt({
           {title}
         </h2>
         <span className="tabular text-[10.5px] text-[#9a9181]">
-          {answered} / {questions.length} answered
+          {t("{a} / {b} answered", {
+            a: answered,
+            b: questions.length,
+          })}
         </span>
       </div>
 
@@ -44,7 +49,7 @@ export function QuizAttempt({
             <legend className="px-1 text-[12.5px] font-medium text-[#26364c]">
               {index + 1}. {q.prompt}
               <span className="ml-2 text-[10.5px] font-normal text-[#a99f8d]">
-                {q.marks} {q.marks === 1 ? "mark" : "marks"}
+                {q.marks} {q.marks === 1 ? t("mark") : t("marks")}
               </span>
             </legend>
             <div className="mt-2 space-y-1">
@@ -89,15 +94,19 @@ export function QuizAttempt({
           }}
           className="rounded-xl bg-[#0b3f73] px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-[#082f57] disabled:opacity-45"
         >
-          {busy ? "Submitting…" : score !== null ? "Submitted" : "Submit quiz"}
+          {busy
+            ? t("Submitting…")
+            : score !== null
+              ? t("Submitted")
+              : t("Submit quiz")}
         </button>
         {score !== null ? (
           <p className="text-[12.5px] font-medium text-emerald-700">
-            Score: {score}
+            {t("Score: {n}", { n: score })}
           </p>
         ) : answered < questions.length ? (
           <p className="text-[11px] text-[#9a9181]">
-            Answer every question to submit.
+            {t("Answer every question to submit.")}
           </p>
         ) : null}
       </div>

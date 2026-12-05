@@ -2,12 +2,14 @@
 
 import { useMemo, useState } from "react";
 import type { CoursePlanEntry } from "@/lib/zzu-data";
+import { useT } from "@/components/LocaleProvider";
 
 /**
  * The programme checklist. Filtering happens in the browser because the whole
  * plan is small; the credits come straight from the department's export.
  */
 export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
+  const t = useT();
   const [filter, setFilter] = useState<"all" | "taking" | "pending">("all");
 
   const visible = useMemo(
@@ -17,15 +19,15 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
   );
 
   const tabs = [
-    { key: "all", label: "All courses", count: courses.length },
+    { key: "all", label: t("All courses"), count: courses.length },
     {
       key: "taking",
-      label: "In progress",
+      label: t("In progress"),
       count: courses.filter((c) => c.status === "taking").length,
     },
     {
       key: "pending",
-      label: "Not yet taken",
+      label: t("Not yet taken"),
       count: courses.filter((c) => c.status === "pending").length,
     },
   ] as const;
@@ -59,9 +61,9 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
 
       <div className="mt-3 overflow-hidden rounded-xl border border-[#eee9df]">
         <div className="hidden grid-cols-[1fr_84px_130px] border-b border-[#eee9df] bg-[#faf8f3] px-4 py-2 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#a99f8d] sm:grid">
-          <span>Course</span>
-          <span className="text-center">Credit</span>
-          <span className="text-right">Status</span>
+          <span>{t("Course")}</span>
+          <span className="text-center">{t("Credit")}</span>
+          <span className="text-right">{t("Status")}</span>
         </div>
         <ul className="divide-y divide-[#f0ece3]">
           {visible.map((course) => (
@@ -77,7 +79,7 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
               </p>
               <div className="flex items-center justify-end gap-2">
                 <span className="tabular text-[11px] text-[#9a9181] sm:hidden">
-                  {course.credit} cr
+                  {course.credit} {t("credits")}
                 </span>
                 <span
                   className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium ${
@@ -94,7 +96,9 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
                         : "bg-[#c0b69f]"
                     }`}
                   />
-                  {course.status === "taking" ? "Taking" : "Not yet taken"}
+                  {course.status === "taking"
+                    ? t("Taking")
+                    : t("Not yet taken")}
                 </span>
               </div>
             </li>
@@ -103,8 +107,9 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
       </div>
 
       <p className="mt-2.5 text-[10.5px] leading-relaxed text-[#9a9181]">
-        Status and credits are copied from the department checklist. A course
-        shows “Taking” only while it is enrolled this semester.
+        {t(
+          "Status and credits are copied from the department checklist. A course shows “Taking” only while it is enrolled this semester.",
+        )}
       </p>
     </div>
   );

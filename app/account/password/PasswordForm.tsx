@@ -9,7 +9,10 @@ export function PasswordForm({ email }: { email: string }) {
   const { results, ok } = evaluatePassword(value);
 
   return (
-    <form action={changePassword} className="max-w-md rounded-xl border border-slate-200 bg-white p-5">
+    <form
+      action={changePassword}
+      className="max-w-md rounded-xl border border-slate-200 bg-white p-5"
+    >
       <label className="block text-sm font-medium" htmlFor="password">
         New password
       </label>
@@ -31,7 +34,9 @@ export function PasswordForm({ email }: { email: string }) {
             <span
               aria-hidden
               className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                rule.ok ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-400"
+                rule.ok
+                  ? "bg-emerald-100 text-emerald-700"
+                  : "bg-slate-100 text-slate-400"
               }`}
             >
               {rule.ok ? "✓" : "•"}
@@ -64,8 +69,8 @@ export function PasswordForm({ email }: { email: string }) {
       </button>
 
       <p className="mt-3 text-xs text-slate-500">
-        The policy is checked on the server as well. A button that is disabled in
-        the browser proves nothing on its own.
+        The policy is checked on the server as well. A button that is disabled
+        in the browser proves nothing on its own.
       </p>
     </form>
   );

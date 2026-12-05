@@ -1,9 +1,14 @@
 import { requireRole } from "@/lib/auth";
 import { Badge, EmptyState, StudentShell } from "@/components/StudentShell";
 import { NoticeCard } from "./NoticeCard";
+import { getLocale } from "@/lib/locale";
+import { translate } from "@/lib/i18n";
 
 export default async function NoticesPage() {
   const { supabase, user, profile } = await requireRole("student");
+  const locale = await getLocale();
+  const t = (source: string, vars?: Record<string, string | number>) =>
+    translate(locale, source, vars);
 
   const { data: memberships } = await supabase
     .from("class_members")
@@ -32,20 +37,25 @@ export default async function NoticesPage() {
     <StudentShell
       profile={profile}
       current="/student/notices"
-      title="Notices"
-      subtitle="Class announcements, with read receipts so nothing is missed."
+      title={t("Notices")}
+      subtitle={t(
+        "Class announcements, with read receipts so nothing is missed.",
+      )}
     >
       <div className="mb-3 flex items-center justify-between">
         <p className="text-[11px] text-[#9a9181]">
-          {notices?.length ?? 0} published
+          {t("{n} published", { n: notices?.length ?? 0 })}
         </p>
-        {unread > 0 ? <Badge tone="info">{unread} unread</Badge> : null}
+        {unread > 0 ? (
+          <Badge tone="info">{t("{n} unread", { n: unread })}</Badge>
+        ) : null}
       </div>
 
       {!notices || notices.length === 0 ? (
-        <EmptyState title="No notices yet">
-          When your teacher publishes an announcement for one of your classes it
-          will appear here.
+        <EmptyState title={t("No notices yet")}>
+          {t(
+            "When your teacher publishes an announcement for one of your classes it will appear here.",
+          )}
         </EmptyState>
       ) : (
         <div className="space-y-2.5">

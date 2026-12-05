@@ -4,15 +4,13 @@ import {
   Badge,
   Card,
   EmptyState,
-  NavIcon,
   StudentShell,
-  moduleIcon,
 } from "@/components/StudentShell";
+import { NavIcon, moduleIcon } from "@/components/module-icons";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
 import { AttendanceRing } from "@/components/AttendanceRing";
 import {
   chinaNow,
-  formatChina,
   nextClass,
   semesterWeek,
   todayClasses,
@@ -20,6 +18,8 @@ import {
 } from "@/lib/student";
 import { ZZU_UNIVERSITY, zzuCoursePlan, zzuSchedule } from "@/lib/zzu-data";
 import { syncStudentReminders } from "@/lib/reminders";
+import { getLocale } from "@/lib/locale";
+import { dateLocale, translate } from "@/lib/i18n";
 
 const modules = [
   {
@@ -72,6 +72,10 @@ const modules = [
 export default async function StudentPage() {
   const { supabase, user, profile } = await requireRole("student");
   await syncStudentReminders(supabase, user.id);
+
+  const locale = await getLocale();
+  const t = (source: string, vars?: Record<string, string | number>) =>
+    translate(locale, source, vars);
 
   const [
     { data: stats },
@@ -131,7 +135,8 @@ export default async function StudentPage() {
 
   const pct = stats?.percentage ?? null;
   const below = stats?.below_threshold ?? false;
-  const todayLabel = formatChina(new Date(), {
+  const todayLabel = new Date().toLocaleDateString(dateLocale(locale), {
+    timeZone: "Asia/Shanghai",
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -141,8 +146,8 @@ export default async function StudentPage() {
     <StudentShell
       profile={profile}
       current="/student"
-      title={`${greeting}, ${firstName}`}
-      subtitle={`${todayLabel} · Teaching week ${week} · Zhengzhou time`}
+      title={`${t(greeting)}, ${firstName}`}
+      subtitle={`${todayLabel} · ${t("Teaching week {n}", { n: week })} · ${t("Zhengzhou time")}`}
     >
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         {next ? (
@@ -155,50 +160,54 @@ export default async function StudentPage() {
             serverNow={Date.now()}
           />
         ) : (
-          <Card title="Next class">
-            <EmptyState title="No routine yet">
-              Once your weekly routine is added, the next class and its
-              countdown will show here.
+          <Card title={t("Next class")}>
+            <EmptyState title={t("No routine yet")}>
+              {t(
+                "Once your weekly routine is added, the next class and its countdown will show here.",
+              )}
             </EmptyState>
           </Card>
         )}
 
         <Card
-          title="Attendance"
+          title={t("Attendance")}
           action={
             <Link
               href="/student/attendance"
               className="text-[11px] font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
             >
-              Mark now
+              {t("Mark now")}
             </Link>
           }
         >
           {pct === null ? (
-            <EmptyState title="No sessions recorded">
-              Mark your first class and the record starts here.
+            <EmptyState title={t("No sessions recorded")}>
+              {t("Mark your first class and the record starts here.")}
             </EmptyState>
           ) : (
             <div className="flex items-center gap-4">
               <AttendanceRing percentage={pct} below={below} size={104} />
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-[#3d4a5c]">
-                  {stats?.sessions_attended} of {stats?.sessions_held} sessions
+                  {t("{n} of {total} sessions", {
+                    n: stats?.sessions_attended ?? 0,
+                    total: stats?.sessions_held ?? 0,
+                  })}
                 </p>
                 <p className="mt-0.5 text-[11.5px] text-[#8a8172]">
-                  Exact {pct.toFixed(2)}% · threshold 75%
+                  {t("Exact {pct}% · threshold 75%", { pct: pct.toFixed(2) })}
                 </p>
                 <div className="mt-2">
                   {below ? (
-                    <Badge tone="bad">Below 75%</Badge>
+                    <Badge tone="bad">{t("Below 75%")}</Badge>
                   ) : (
-                    <Badge tone="good">On track</Badge>
+                    <Badge tone="good">{t("On track")}</Badge>
                   )}
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-[#7b8492]">
                   {below
-                    ? "Attend the next sessions or submit a leave request."
-                    : "Keep above 75% to stay eligible for the exam."}
+                    ? t("Attend the next sessions or submit a leave request.")
+                    : t("Keep above 75% to stay eligible for the exam.")}
                 </p>
               </div>
             </div>
@@ -210,27 +219,31 @@ export default async function StudentPage() {
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           {
-            label: "Classes today",
+            label: t("Classes today"),
             value: String(today.length),
-            note: today.length === 1 ? "session" : "sessions",
+            note: today.length === 1 ? t("session") : t("sessions"),
             href: "/student/routine",
           },
           {
-            label: "Credits in progress",
+            label: t("Credits in progress"),
             value: String(zzuCoursePlan.takingCredits),
-            note: `of ${zzuCoursePlan.requiredCredits} required`,
+            note: t("of {n} required", { n: zzuCoursePlan.requiredCredits }),
             href: "/student/course-plan",
           },
           {
-            label: "Unread alerts",
+            label: t("Unread alerts"),
             value: String(unread?.length ?? 0),
-            note: "needing attention",
+            note: t("needing attention"),
             href: "/student/notifications",
           },
           {
-            label: "Leave request",
-            value: leave ? leave.status : "—",
-            note: leave ? `${leave.from_date} → ${leave.to_date}` : "none sent",
+            label: t("Leave request"),
+            value: leave
+              ? t(leave.status.charAt(0).toUpperCase() + leave.status.slice(1))
+              : "—",
+            note: leave
+              ? `${leave.from_date} → ${leave.to_date}`
+              : t("none sent"),
             href: "/student/leave",
           },
         ].map((item) => (
@@ -254,12 +267,14 @@ export default async function StudentPage() {
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Card
-          title="Today at Zhengzhou"
-          action={<Badge tone="info">Week {week}</Badge>}
+          title={t("Today at Zhengzhou")}
+          action={<Badge tone="info">{t("Week {n}", { n: week })}</Badge>}
         >
           {today.length === 0 ? (
-            <EmptyState title="No classes scheduled today">
-              Enjoy the quiet day, or check the full week for what is coming.
+            <EmptyState title={t("No classes scheduled today")}>
+              {t(
+                "Enjoy the quiet day, or check the full week for what is coming.",
+              )}
             </EmptyState>
           ) : (
             <ul className="space-y-1">
@@ -297,7 +312,7 @@ export default async function StudentPage() {
                         {row.room ? ` · ${row.room}` : ""}
                       </p>
                     </div>
-                    {live ? <Badge tone="good">Now</Badge> : null}
+                    {live ? <Badge tone="good">{t("Now")}</Badge> : null}
                   </li>
                 );
               })}
@@ -307,19 +322,19 @@ export default async function StudentPage() {
             href="/student/routine"
             className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0b3f73]"
           >
-            Full week
+            {t("Full week")}
             <span aria-hidden>→</span>
           </Link>
         </Card>
 
         <Card
-          title="Latest notices"
+          title={t("Latest notices")}
           action={
             <Link
               href="/student/notices"
               className="text-[11px] text-[#0b3f73]"
             >
-              All
+              {t("All")}
             </Link>
           }
         >
@@ -331,18 +346,23 @@ export default async function StudentPage() {
                     {n.title}
                   </p>
                   <p className="mt-0.5 text-[10.5px] text-[#9a9181]">
-                    {formatChina(n.published_at, {
-                      day: "numeric",
-                      month: "short",
-                    })}
+                    {new Date(n.published_at).toLocaleDateString(
+                      dateLocale(locale),
+                      {
+                        timeZone: "Asia/Shanghai",
+                        day: "numeric",
+                        month: "short",
+                      },
+                    )}
                   </p>
                 </li>
               ))}
             </ul>
           ) : (
             <p className="text-[12.5px] text-[#8a8172]">
-              Nothing has been published yet. Notices from your teachers will
-              appear here.
+              {t(
+                "Nothing has been published yet. Notices from your teachers will appear here.",
+              )}
             </p>
           )}
         </Card>
@@ -350,10 +370,10 @@ export default async function StudentPage() {
 
       <div className="mt-7 flex items-end justify-between">
         <h2 className="display text-[17px] font-semibold text-[#14253d]">
-          Your modules
+          {t("Your modules")}
         </h2>
         <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#9a9181]">
-          Eleven tools, one login
+          {t("Eleven tools, one login")}
         </span>
       </div>
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -368,10 +388,10 @@ export default async function StudentPage() {
             </span>
             <span className="min-w-0">
               <span className="block text-[13px] font-medium text-[#26364c]">
-                {item.title}
+                {t(item.title)}
               </span>
               <span className="mt-0.5 block text-[11px] leading-snug text-[#8a8172]">
-                {item.line}
+                {t(item.line)}
               </span>
             </span>
             <span

@@ -2,6 +2,10 @@
  * Attendance ring. The number in the middle is the exact percentage; the arc
  * only ever shows the first 100% so a data error cannot draw outside the dial.
  */
+"use client";
+
+import { useT } from "@/components/LocaleProvider";
+
 export function AttendanceRing({
   percentage,
   below,
@@ -13,6 +17,7 @@ export function AttendanceRing({
   size?: number;
   label?: boolean;
 }) {
+  const t = useT();
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const filled = (Math.min(Math.max(percentage, 0), 100) / 100) * circumference;
@@ -23,7 +28,7 @@ export function AttendanceRing({
       className="relative shrink-0"
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`Attendance ${percentage.toFixed(2)} percent`}
+      aria-label={`${t("Attendance")} ${percentage.toFixed(2)} %`}
     >
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <circle
@@ -57,7 +62,7 @@ export function AttendanceRing({
         </span>
         {label ? (
           <span className="mt-0.5 text-[8.5px] uppercase tracking-[0.14em] text-[#98917f]">
-            attendance
+            {t("attendance")}
           </span>
         ) : null}
       </span>

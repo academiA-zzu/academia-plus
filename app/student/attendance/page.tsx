@@ -7,10 +7,14 @@ import {
 } from "@/components/StudentShell";
 import { AttendanceRing } from "@/components/AttendanceRing";
 import { AttendanceForm } from "./AttendanceForm";
-import { formatChina } from "@/lib/student";
+import { getLocale } from "@/lib/locale";
+import { dateLocale, translate } from "@/lib/i18n";
 
 export default async function AttendancePage() {
   const { supabase, user, profile } = await requireRole("student");
+  const locale = await getLocale();
+  const t = (source: string, vars?: Record<string, string | number>) =>
+    translate(locale, source, vars);
 
   const [{ data: stats }, { data: history }] = await Promise.all([
     supabase
@@ -36,19 +40,21 @@ export default async function AttendancePage() {
     <StudentShell
       profile={profile}
       current="/student/attendance"
-      title="Attendance"
-      subtitle="Mark today's class with the rotating code, and keep your own record above 75%."
+      title={t("Attendance")}
+      subtitle={t(
+        "Mark today's class with the rotating code, and keep your own record above 75%.",
+      )}
     >
       <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
-        <Card title="Mark today's class">
+        <Card title={t("Mark today's class")}>
           <AttendanceForm />
         </Card>
 
         <div className="space-y-4">
-          <Card title="Your record">
+          <Card title={t("Your record")}>
             {pct === null ? (
-              <EmptyState title="No sessions yet">
-                Your percentage appears after the first recorded class.
+              <EmptyState title={t("No sessions yet")}>
+                {t("Your percentage appears after the first recorded class.")}
               </EmptyState>
             ) : (
               <>
@@ -56,17 +62,22 @@ export default async function AttendancePage() {
                   <AttendanceRing percentage={pct} below={below} size={120} />
                   <div>
                     <p className="display text-[15px] font-semibold text-[#14253d]">
-                      {below ? "Below the threshold" : "Above the threshold"}
+                      {below
+                        ? t("Below the threshold")
+                        : t("Above the threshold")}
                     </p>
                     <p className="mt-1 text-[12px] leading-relaxed text-[#7b8492]">
-                      {stats?.sessions_attended} attended · {missed} missed ·{" "}
-                      {stats?.sessions_held} held
+                      {t("{a} attended · {m} missed · {h} held", {
+                        a: stats?.sessions_attended ?? 0,
+                        m: missed,
+                        h: stats?.sessions_held ?? 0,
+                      })}
                     </p>
                     <div className="mt-2">
                       {below ? (
-                        <Badge tone="bad">Action needed</Badge>
+                        <Badge tone="bad">{t("Action needed")}</Badge>
                       ) : (
-                        <Badge tone="good">Exam eligible</Badge>
+                        <Badge tone="good">{t("Exam eligible")}</Badge>
                       )}
                     </div>
                   </div>
@@ -74,7 +85,7 @@ export default async function AttendancePage() {
                 <div className="mt-4 rounded-xl border border-[#e6e1d6] bg-[#faf8f3] px-3.5 py-3">
                   <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.12em] text-[#9a9181]">
                     <span>0%</span>
-                    <span className="text-[#b0842c]">75% required</span>
+                    <span className="text-[#b0842c]">{t("75% required")}</span>
                     <span>100%</span>
                   </div>
                   <div className="relative mt-1.5 h-2 rounded-full bg-[#eeeae1]">
@@ -93,21 +104,28 @@ export default async function AttendancePage() {
                 </div>
                 {below ? (
                   <p className="mt-3 text-[11.5px] leading-relaxed text-[#8a5a1f]">
-                    Attend the next sessions or submit a leave request with a
-                    PDF medical note.
+                    {t(
+                      "Attend the next sessions or submit a leave request with a PDF medical note.",
+                    )}
                   </p>
                 ) : null}
               </>
             )}
           </Card>
 
-          <Card title="How marking works">
+          <Card title={t("How marking works")}>
             <ol className="space-y-3">
               {[
-                "Your teacher shows a 6-digit code that changes every 30 seconds.",
-                "The code confirms you are in the right session.",
-                "Your location is read once, to check the 150 m classroom geofence.",
-                "Outside the fence is flagged for the teacher, never rejected silently.",
+                t(
+                  "Your teacher shows a 6-digit code that changes every 30 seconds.",
+                ),
+                t("The code confirms you are in the right session."),
+                t(
+                  "Your location is read once, to check the 150 m classroom geofence.",
+                ),
+                t(
+                  "Outside the fence is flagged for the teacher, never rejected silently.",
+                ),
               ].map((line, index) => (
                 <li key={line} className="flex gap-3">
                   <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d8cdb6] text-[10px] font-semibold text-[#9a7d3d]">
@@ -125,16 +143,18 @@ export default async function AttendancePage() {
 
       <div className="mt-4">
         <Card
-          title="History"
+          title={t("History")}
           action={
             <span className="text-[10.5px] text-[#9a9181]">
-              Last 30 records
+              {t("Last 30 records")}
             </span>
           }
         >
           {!history || history.length === 0 ? (
-            <EmptyState title="Nothing recorded yet">
-              Each class you mark will appear here with its verification state.
+            <EmptyState title={t("Nothing recorded yet")}>
+              {t(
+                "Each class you mark will appear here with its verification state.",
+              )}
             </EmptyState>
           ) : (
             <ul className="divide-y divide-[#f0ece3]">
@@ -152,10 +172,17 @@ export default async function AttendancePage() {
                       : "neutral";
                 const label =
                   row.location_state === "verified"
-                    ? "Verified"
+                    ? t("Verified")
                     : row.location_state === "outside"
-                      ? `Outside${row.distance_metres ? ` · ${row.distance_metres} m` : ""}`
-                      : row.status;
+                      ? `${t("Outside")}${
+                          row.distance_metres
+                            ? ` · ${row.distance_metres} m`
+                            : ""
+                        }`
+                      : t(
+                          row.status.charAt(0).toUpperCase() +
+                            row.status.slice(1),
+                        );
                 return (
                   <li
                     key={row.id}
@@ -163,15 +190,19 @@ export default async function AttendancePage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-[12.5px] font-medium text-[#26364c]">
-                        {session?.classes?.code ?? "Class"} ·{" "}
-                        {session?.topic ?? "Session"}
+                        {session?.classes?.code ?? t("Class")} ·{" "}
+                        {session?.topic ?? t("Session")}
                       </p>
                       <p className="mt-0.5 text-[11px] text-[#9a9181]">
                         {session?.session_date} ·{" "}
-                        {formatChina(row.marked_at, {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
+                        {new Date(row.marked_at).toLocaleTimeString(
+                          dateLocale(locale),
+                          {
+                            timeZone: "Asia/Shanghai",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          },
+                        )}
                       </p>
                     </div>
                     <Badge tone={tone}>{label}</Badge>

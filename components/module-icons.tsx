@@ -1,0 +1,55 @@
+/**
+ * Module icons, kept free of "use client" on purpose.
+ *
+ * The student dashboard renders these paths inside a server component, so the
+ * map and the lookup have to stay callable from the server. The shell (a client
+ * component) imports them from here too.
+ */
+const icons: Record<string, string> = {
+  "/student": "M4 10.5 12 4l8 6.5M6 9.5V20h12V9.5M10 20v-5h4v5",
+  "/student/attendance":
+    "M9 12.5l2 2 4-4.5M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
+  "/student/routine":
+    "M7 3v3M17 3v3M4 9h16M5 5h14v15H5zM8 13h2M14 13h2M8 17h2M14 17h2",
+  "/student/notices":
+    "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9M10.5 20.5a2 2 0 0 0 3 0",
+  "/student/leave":
+    "M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 13h6M9 17h4",
+  "/student/quiz":
+    "M9 12l2 2 4-4M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
+  "/student/ema":
+    "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H9l-5 4zM8 9h8M8 12.5h5",
+  "/student/results": "M4 20V11M10 20V4M16 20v-6M22 20H2",
+  "/student/course-plan":
+    "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5",
+  "/student/map": "M9 21l-6-3V4l6 3 6-3 6 3v14l-6-3-6 3M9 7v14M15 4v14",
+  "/student/notifications":
+    "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9M10.5 20.5a2 2 0 0 0 3 0",
+};
+
+export function moduleIcon(href: string) {
+  return icons[href] ?? icons["/student"];
+}
+
+export function NavIcon({
+  path,
+  className = "h-[18px] w-[18px]",
+}: {
+  path: string;
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={`${className} shrink-0`}
+    >
+      <path d={path} />
+    </svg>
+  );
+}
