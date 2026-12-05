@@ -996,13 +996,6 @@ const phrases: Record<string, Translation> = {
     ar: "لم تُنشر خطة دراسية",
     fr: "Aucun plan de cours publié",
   },
-  "The plan needs the official semester course list for your department. It is not filled with guessed courses. [need from NK]":
-    {
-      zh: "该计划需要你所在院系的官方学期课程列表，不会用猜测的课程填充。[need from NK]",
-      bn: "এই প্ল্যানের জন্য আপনার বিভাগের সরকারি সেমিস্টার কোর্স তালিকা দরকার। অনুমানের কোর্স দিয়ে এটি পূরণ করা হয় না। [need from NK]",
-      ar: "تحتاج الخطة إلى قائمة المقررات الرسمية للفصل في قسمك. ولا تُملأ بمقررات مُخمّنة. [need from NK]",
-      fr: "Le plan nécessite la liste officielle des cours du semestre pour votre département. Il n'est pas rempli de cours devinés. [need from NK]",
-    },
   "This plan is bundled from the department checklist until the same rows are added to the database. Semester placement is not shown because the checklist does not contain it.":
     {
       zh: "在相同数据加入数据库之前，此计划来自院系清单。清单中没有学期安排，因此不显示学期。",
@@ -1252,13 +1245,6 @@ const phrases: Record<string, Translation> = {
     ar: "لم تُنشر نتائج بعد",
     fr: "Aucun résultat publié",
   },
-  "Results are not invented here. They will appear after your university provides the official records. [need from NK]":
-    {
-      zh: "这里不会编造成绩。大学提供官方记录后才会显示。[need from NK]",
-      bn: "এখানে ফলাফল বানানো হয় না। বিশ্ববিদ্যালয় সরকারি রেকর্ড দিলে দেখা যাবে। [need from NK]",
-      ar: "لا تُختلق النتائج هنا. ستظهر بعد أن توفّر جامعتك السجلات الرسمية. [need from NK]",
-      fr: "Les résultats ne sont pas inventés ici. Ils apparaîtront lorsque votre université fournira les relevés officiels. [need from NK]",
-    },
   Score: { zh: "分数", bn: "স্কোর", ar: "الدرجة", fr: "Note" },
   Grade: { zh: "等级", bn: "গ্রেড", ar: "التقدير", fr: "Mention" },
   Pending: { zh: "待定", bn: "বাকি", ar: "قيد الانتظار", fr: "En attente" },
@@ -1985,6 +1971,72 @@ const phrases: Record<string, Translation> = {
     ar: "نسخ {n} موقعًا مؤكدًا",
     fr: "Copier {n} positions confirmées",
   },
+  "Campus places": {
+    zh: "校园地点",
+    bn: "ক্যাম্পাসের জায়গা",
+    ar: "أماكن الحرم",
+    fr: "Lieux du campus",
+  },
+  Teaching: {
+    zh: "教学",
+    bn: "শিক্ষণ",
+    ar: "التدريس",
+    fr: "Enseignement",
+  },
+  Dining: { zh: "餐饮", bn: "খাবার", ar: "المطاعم", fr: "Restauration" },
+  Sports: { zh: "体育", bn: "ক্রীড়া", ar: "الرياضة", fr: "Sport" },
+  Landmarks: { zh: "地标", bn: "ল্যান্ডমার্ক", ar: "المعالم", fr: "Lieux" },
+  Services: { zh: "服务", bn: "সেবা", ar: "الخدمات", fr: "Services" },
+  Go: { zh: "出发", bn: "যাও", ar: "اذهب", fr: "Aller" },
+  "{n} on the map": {
+    zh: "地图上 {n} 个",
+    bn: "ম্যাপে {n}টি",
+    ar: "{n} على الخريطة",
+    fr: "{n} sur la carte",
+  },
+  "Search a building, place or room": {
+    zh: "搜索建筑、地点或教室",
+    bn: "ভবন, জায়গা বা রুম খুঁজুন",
+    ar: "ابحث عن مبنى أو مكان أو قاعة",
+    fr: "Rechercher un bâtiment, un lieu ou une salle",
+  },
+  "Show {n} more": {
+    zh: "再显示 {n} 个",
+    bn: "আরও {n}টি দেখান",
+    ar: "عرض {n} أخرى",
+    fr: "Afficher {n} de plus",
+  },
+  "Not placed yet": {
+    zh: "尚未定位",
+    bn: "এখনও বসানো হয়নি",
+    ar: "لم يُحدَّد موقعه بعد",
+    fr: "Pas encore placé",
+  },
+  "Set its position": {
+    zh: "设定它的位置",
+    bn: "এর অবস্থান ঠিক করুন",
+    ar: "حدّد موقعه",
+    fr: "Définir sa position",
+  },
+  "Nothing selected yet": {
+    zh: "尚未选择",
+    bn: "এখনও কিছু বাছা হয়নি",
+    ar: "لم يُختر شيء بعد",
+    fr: "Rien de sélectionné",
+  },
+  "Use my location first, then choose a place from the list below.": {
+    zh: "先使用我的位置，然后从下面的列表中选择一个地点。",
+    bn: "আগে আমার অবস্থান ব্যবহার করুন, তারপর নিচের তালিকা থেকে একটি জায়গা বাছুন।",
+    ar: "استخدم موقعي أولًا ثم اختر مكانًا من القائمة أدناه.",
+    fr: "Utilisez d'abord ma position, puis choisissez un lieu dans la liste ci-dessous.",
+  },
+  "Building positions come from OpenStreetMap, so each pin sits on the real footprint. The tiles underneath keep their original place labels; the English names are drawn by AcademiA+.":
+    {
+      zh: "建筑位置来自 OpenStreetMap，因此每个标记都落在真实轮廓上。底层的瓦片保留原始地名标签；英文名称由 AcademiA+ 绘制。",
+      bn: "ভবনের অবস্থান OpenStreetMap থেকে, তাই প্রতিটি মার্কার আসল ফুটপ্রিন্টে বসে। নিচের টাইলগুলো নিজের স্থানের নামই রাখে; ইংরেজি নাম AcademiA+ আঁকে।",
+      ar: "مواضع المباني مأخوذة من OpenStreetMap، لذا تقع كل علامة على البصمة الحقيقية. تحتفظ البلاطات بتسمياتها الأصلية؛ والأسماء الإنجليزية ترسمها AcademiA+.",
+      fr: "Les positions des bâtiments viennent d'OpenStreetMap : chaque repère se place sur l'empreinte réelle. Les tuiles conservent leurs libellés d'origine ; les noms anglais sont dessinés par AcademiA+.",
+    },
   "Results are not invented here. They appear once your university publishes the official records.":
     {
       zh: "这里不会编造成绩。大学发布官方记录后，成绩才会显示。",

@@ -2,13 +2,18 @@ import { requireRole } from "@/lib/auth";
 import Image from "next/image";
 import { StudentShell } from "@/components/StudentShell";
 import { CampusMap } from "./CampusMap";
-import {
-  ZZU_MAP_CENTER,
-  ZZU_UNIVERSITY,
-  zzuCampusPlaces,
-} from "@/lib/zzu-data";
+import { ZZU_MAP_CENTER, ZZU_UNIVERSITY } from "@/lib/zzu-data";
+import { zzuCampusPlaces, type CampusPlace } from "@/lib/zzu-campus";
 import { getLocale } from "@/lib/locale";
 import { translate } from "@/lib/i18n";
+
+const KINDS = ["teaching", "dining", "sport", "landmark", "service"] as const;
+
+function asKind(value: string): CampusPlace["kind"] {
+  return (KINDS as readonly string[]).includes(value)
+    ? (value as CampusPlace["kind"])
+    : "teaching";
+}
 
 export default async function MapPage() {
   const { supabase, profile } = await requireRole("student");
@@ -16,33 +21,33 @@ export default async function MapPage() {
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
 
-  const { data: buildings, error } = await supabase
+  const { data: buildings } = await supabase
     .from("campus_buildings")
     .select("id, name, kind, lat, lng")
     .eq("university", profile.university ?? "");
 
-  const hasBuildings = !error && (buildings?.length ?? 0) > 0;
+  const isZzu = profile.university === ZZU_UNIVERSITY;
 
-  // Bundled campus places are merged with whatever is already in Supabase.
-  // Only entries carrying a published coordinate become markers; the rest stay
-  // in the directory until NK confirms a position on the map.
-  const bundled = profile.university === ZZU_UNIVERSITY ? zzuCampusPlaces : [];
-  const knownNames = new Set((buildings ?? []).map((b) => b.name));
-  const bundledMarkers = bundled
-    .filter((place) => place.lat !== null && !knownNames.has(place.name))
-    .map((place) => ({
-      id: `bundled-${place.name.toLowerCase().replace(/\s+/g, "-")}`,
-      name: place.name,
-      kind: place.kind,
-      lat: place.lat as number,
-      lng: place.lng as number,
-    }));
-  const markers = [...(buildings ?? []), ...bundledMarkers];
-  const directory = bundled.filter((place) => place.lat === null);
+  // The bundled OpenStreetMap directory is the base. Rows someone later adds
+  // to campus_buildings win on a name clash, so the database stays the place
+  // where new campus data is corrected.
+  const bundled: CampusPlace[] = isZzu ? zzuCampusPlaces : [];
+  const fromDb: CampusPlace[] = (buildings ?? []).map((row) => ({
+    id: `db-${row.id}`,
+    name: row.name,
+    nameZh: "",
+    kind: asKind(row.kind ?? ""),
+    lat: row.lat,
+    lng: row.lng,
+    source: "campus_buildings",
+  }));
+  const dbNames = new Set(fromDb.map((place) => place.name));
+  const places = [...fromDb, ...bundled.filter((p) => !dbNames.has(p.name))];
+  const placed = places.filter((p) => p.lat !== null && p.lng !== null);
 
-  const center: [number, number] = hasBuildings
-    ? [buildings![0].lat, buildings![0].lng]
-    : profile.university === ZZU_UNIVERSITY
+  const center: [number, number] = placed.length
+    ? [placed[0].lat as number, placed[0].lng as number]
+    : isZzu
       ? ZZU_MAP_CENTER
       : [34.7466, 113.6254]; // Zhengzhou city centre for other universities
 
@@ -57,19 +62,18 @@ export default async function MapPage() {
       )}
     >
       <CampusMap
-        buildings={markers}
+        places={places}
         center={center}
         university={profile.university ?? t("University")}
-        directory={directory}
       />
 
       <p className="mt-3 text-[11px] leading-relaxed text-[#8a94a3]">
         {t(
-          "English building names are drawn by AcademiA+. The OpenStreetMap tiles underneath keep their original place labels; only named buildings with a confirmed position get an English label.",
+          "Building positions come from OpenStreetMap, so each pin sits on the real footprint. The tiles underneath keep their original place labels; the English names are drawn by AcademiA+.",
         )}
       </p>
 
-      {profile.university === ZZU_UNIVERSITY ? (
+      {isZzu ? (
         <details className="mt-4 rounded-xl border border-[#e5e7eb] bg-white px-4 py-3">
           <summary className="cursor-pointer text-[12.5px] font-medium text-[#334155]">
             {t("Saved map — works offline")}
