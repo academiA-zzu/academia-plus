@@ -4,9 +4,11 @@ import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
 import { nextClass, type ScheduleRow } from "@/lib/student";
 import { ZZU_UNIVERSITY, zzuSchedule } from "@/lib/zzu-data";
+import { syncStudentReminders } from "@/lib/reminders";
 
 export default async function StudentPage() {
   const { supabase, user, profile } = await requireRole("student");
+  await syncStudentReminders(supabase, user.id);
 
   const [
     { data: stats },

@@ -14,20 +14,39 @@ export async function askEma(question: string) {
   const { supabase, user } = await requireRole("student");
   const started = Date.now();
 
-  const [{ data: stats }, { data: leave }] = await Promise.all([
-    supabase
-      .from("attendance_stats")
-      .select("sessions_held, sessions_attended, percentage, below_threshold")
-      .eq("student_id", user.id)
-      .maybeSingle(),
-    supabase
-      .from("leave_requests")
-      .select("status, from_date, to_date")
-      .eq("student_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ]);
+  const [{ data: stats }, { data: leave }, { data: memberships }] =
+    await Promise.all([
+      supabase
+        .from("attendance_stats")
+        .select("sessions_held, sessions_attended, percentage, below_threshold")
+        .eq("student_id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("leave_requests")
+        .select("status, from_date, to_date")
+        .eq("student_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase
+        .from("class_members")
+        .select("class_id")
+        .eq("student_id", user.id),
+    ]);
+
+  const classIds = (memberships ?? []).map((m) => m.class_id);
+  const { data: quizzes } = classIds.length
+    ? await supabase
+        .from("quizzes")
+        .select("id, title, closes_at, total_marks")
+        .in("class_id", classIds)
+        .eq("status", "published")
+    : { data: [] };
+  const { data: attempts } = await supabase
+    .from("quiz_attempts")
+    .select("quiz_id, score, submitted_at")
+    .eq("student_id", user.id);
+  const attempted = new Map((attempts ?? []).map((a) => [a.quiz_id, a]));
 
   const attendance =
     stats?.percentage == null
@@ -48,10 +67,23 @@ export async function askEma(question: string) {
     )
     .join("\n- ");
   const events = zzuCalendar
-    .map((e) => `${e.title}: ${e.starts_on}${e.ends_on ? ` to ${e.ends_on}` : ""}`)
+    .map(
+      (e) => `${e.title}: ${e.starts_on}${e.ends_on ? ` to ${e.ends_on}` : ""}`,
+    )
     .join("\n- ");
 
-  const universityContext = `University: Zhengzhou University (main campus, 100 Science Avenue).\nUpcoming classes:\n- ${classes || "none in the next week"}\nUpcoming calendar events:\n- ${events}`;
+  const universityContext = `University: Zhengzhou University (main campus, 100 Science Avenue).\nUpcoming classes:\n- ${classes || "none in the next week"}\nOfficial academic calendar:\n- ${events}`;
+
+  const quizText = (quizzes ?? []).length
+    ? (quizzes ?? [])
+        .map((quiz) => {
+          const attempt = attempted.get(quiz.id);
+          return `${quiz.title}: ${attempt?.submitted_at ? `submitted, score ${attempt.score}` : "not attempted"}${quiz.closes_at ? `, closes ${quiz.closes_at}` : ""}`;
+        })
+        .join("\n- ")
+    : "No published quizzes right now.";
+
+  const downloadGuide = `Student documents available now:\n- Enrolment certificate: /student/documents/certificate (PDF download)\n- Marksheet: /student/documents/marksheet (PDF download)\n- Official leave form: /forms/leave-request.pdf (download, fill, then upload the signed PDF on the Leave page)\nGuide the student step by step to these links when they ask how to download a certificate, marksheet or leave form.`;
 
   const key = process.env.AI_API_KEY;
   if (key) {
@@ -83,7 +115,7 @@ export async function askEma(question: string) {
             },
             {
               role: "user",
-              content: `Verified student record:\n- ${attendance}\n- ${leaveText}\n\nOfficial university information:\n${universityContext}\n\nStudent question: ${question}`,
+              content: `Verified student record:\n- ${attendance}\n- ${leaveText}\n- Quizzes and exams:\n- ${quizText}\n\nOfficial university information:\n${universityContext}\n\n${downloadGuide}\n\nStudent question: ${question}`,
             },
           ],
         }),
@@ -122,6 +154,12 @@ export async function askEma(question: string) {
     return leave
       ? `Your latest leave request (${leave.from_date} to ${leave.to_date}) is ${leave.status}. You can attach or review documents on the Leave page.`
       : "You have not submitted a leave request yet. Use the Leave page to submit one with a PDF document.";
+  }
+  if (/certificate|marksheet|download|document/.test(q)) {
+    return "Open Leave & documents: use Download enrolment certificate or Download marksheet for a live PDF. For leave, download /forms/leave-request.pdf, fill it, then upload the signed PDF on the same page.";
+  }
+  if (/holiday|vacation|calendar/.test(q)) {
+    return "The official ZZU calendar is on the Routine page: semester 7 Sep 2026 to 15 Jan 2027, National Day 1–7 Oct 2026, New Year holiday 1–3 Jan 2027, winter vacation 18 Jan–21 Feb 2027.";
   }
   return "I can answer from your record: ask about your attendance percentage or your latest leave request. For anything else, please check Notices or ask your teacher.";
 }

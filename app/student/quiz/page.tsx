@@ -1,9 +1,11 @@
 import { requireRole } from "@/lib/auth";
+import { syncStudentReminders } from "@/lib/reminders";
 import { Card, EmptyState, StudentShell } from "@/components/StudentShell";
 import { QuizAttempt } from "./QuizAttempt";
 
 export default async function QuizPage() {
   const { supabase, user, profile } = await requireRole("student");
+  await syncStudentReminders(supabase, user.id);
 
   const { data: memberships } = await supabase
     .from("class_members")

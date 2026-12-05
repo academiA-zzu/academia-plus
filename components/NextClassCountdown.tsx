@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { formatChina } from "@/lib/student";
 
 function parts(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -37,6 +38,14 @@ export function NextClassCountdown({
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000);
+    // Already-permitted browsers get the automatic 30-minute reminder without
+    // another click. The in-app banner is always automatic.
+    if (
+      typeof Notification !== "undefined" &&
+      Notification.permission === "granted"
+    ) {
+      setReminderState("on");
+    }
     return () => window.clearInterval(id);
   }, []);
 
@@ -83,10 +92,11 @@ export function NextClassCountdown({
         {code} · {name}
       </p>
       <p className="mt-1 text-sm text-white/70">
-        {new Date(start).toLocaleString([], {
+        {formatChina(start, {
           weekday: "short",
           hour: "2-digit",
           minute: "2-digit",
+          hour12: true,
         })}
         {room ? ` · ${room}` : ""}
       </p>

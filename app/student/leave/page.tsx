@@ -38,6 +38,20 @@ export default async function LeavePage() {
       subtitle="Submit a request, attach the evidence, and follow the decision."
     >
       <Card title="New request">
+        <div className="mb-4 flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
+          <a
+            href="/student/documents/certificate"
+            className="rounded-lg bg-[#0b4a8f] px-3 py-2 text-xs font-medium text-white"
+          >
+            Download enrolment certificate
+          </a>
+          <a
+            href="/student/documents/marksheet"
+            className="rounded-lg border border-[#0b4a8f] px-3 py-2 text-xs font-medium text-[#0b4a8f]"
+          >
+            Download marksheet
+          </a>
+        </div>
         <LeaveForm classes={classes} />
       </Card>
 

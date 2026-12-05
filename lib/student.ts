@@ -17,11 +17,27 @@ export type TimedClass = ScheduleRow & {
   end: Date;
 };
 
+export const CHINA_TZ = "Asia/Shanghai";
+
+/** The wall clock in Zhengzhou, regardless of where the server runs. */
+export function chinaNow(from = new Date()) {
+  return new Date(from.toLocaleString("en-US", { timeZone: CHINA_TZ }));
+}
+
+export function formatChina(
+  date: Date | string,
+  options: Intl.DateTimeFormatOptions = {},
+) {
+  return new Date(date).toLocaleString("en-GB", {
+    timeZone: CHINA_TZ,
+    ...options,
+  });
+}
+
 function atTime(day: Date, time: string) {
-  const [h, m, s] = time.split(":").map(Number);
-  const d = new Date(day);
-  d.setHours(h ?? 0, m ?? 0, s ?? 0, 0);
-  return d;
+  // Timetable times are China Standard Time (UTC+8), never the server's zone.
+  const iso = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+  return new Date(`${iso}T${time}+08:00`);
 }
 
 export function semesterWeek(date: Date) {
@@ -42,10 +58,11 @@ export function upcomingClasses(
   now = new Date(),
 ): TimedClass[] {
   const out: TimedClass[] = [];
+  const wallNow = chinaNow(now);
 
   for (let offset = 0; offset < 8; offset += 1) {
-    const day = new Date(now);
-    day.setDate(now.getDate() + offset);
+    const day = new Date(wallNow);
+    day.setDate(wallNow.getDate() + offset);
 
     for (const row of rows) {
       if (row.weekday !== day.getDay()) continue;
