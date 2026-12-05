@@ -4,14 +4,14 @@
   --zzu-blue: #0b4a8f;
 
   /* Student portal palette: ink, warm paper, hairline, brass. */
-  --ink: #14253d;
-  --ink-soft: #5c6a7a;
-  --paper: #f7f5f0;
-  --card: #fffefb;
-  --line: #e6e1d6;
-  --navy: #0b3f73;
-  --navy-deep: #082642;
-  --brass: #b0842c;
+  --ink: #0f172a;
+  --ink-soft: #475569;
+  --paper: #f5f7fa;
+  --card: #ffffff;
+  --line: #e5e7eb;
+  --navy: #1d4ed8;
+  --navy-deep: #0b1526;
+  --brass: #b45309;
 }
 
 body {
@@ -24,16 +24,21 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Editorial headings: a university reads like a printed prospectus, not a
-   dashboard template. System serif only, so no font download is needed. */
+/* Headings use the same grotesque as the interface, just tighter and heavier.
+   A serif prospectus look read as decorative; the product is a tool, so the
+   type stays neutral and lets the map, the numbers and the tables lead. */
 .display {
   font-family:
-    "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
-    serif;
-  letter-spacing: -0.015em;
+    "Inter",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+  letter-spacing: -0.022em;
 }
 
-/* Each script gets a stack it was designed for. A Latin serif has no Bengali
+/* Each script gets a stack it was designed for. A Latin font has no Bengali
    or Arabic glyphs, so the browser would silently pick a fallback with the
    wrong weight; naming the right families keeps headings even. */
 html[lang="zh"] body {
@@ -44,7 +49,8 @@ html[lang="zh"] body {
 
 html[lang="zh"] .display {
   font-family:
-    "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", Georgia, serif;
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    ui-sans-serif, system-ui, sans-serif;
 }
 
 html[lang="bn"] body {
@@ -55,7 +61,8 @@ html[lang="bn"] body {
 
 html[lang="bn"] .display {
   font-family:
-    "Noto Serif Bengali", "Bangla Sangam MN", "Hind Siliguri", Georgia, serif;
+    "Noto Sans Bengali", "Bangla Sangam MN", "Hind Siliguri", ui-sans-serif,
+    system-ui, sans-serif;
 }
 
 html[lang="ar"] body {
@@ -66,7 +73,8 @@ html[lang="ar"] body {
 
 html[lang="ar"] .display {
   font-family:
-    "Noto Naskh Arabic", "Geeza Pro", "Traditional Arabic", Georgia, serif;
+    "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, ui-sans-serif,
+    system-ui, sans-serif;
   letter-spacing: 0;
 }
 
@@ -282,22 +290,35 @@ html[lang="bn"] .display {
 /* Building labels on the Leaflet map, written in English by us rather than
    inherited from the tile graphics. Kept small and quiet so they read as
    annotations, not as a second map. */
-.campus-label {
+/* Leaflet ships its own white tooltip chrome, so these selectors are scoped
+   through .leaflet-tooltip to win over the library stylesheet. */
+.leaflet-tooltip.campus-label {
   background: transparent;
   border: 0;
   box-shadow: none;
   padding: 0;
   font-size: 10.5px;
   font-weight: 600;
-  color: #14253d;
+  color: #0f172a;
   text-shadow:
     0 0 3px #fff,
     0 0 3px #fff,
     0 0 6px #fff;
 }
 
-.campus-label::before {
+.leaflet-tooltip.campus-label::before {
   display: none;
+}
+
+.leaflet-tooltip.campus-label-university {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: #1d4ed8;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 4px #fff,
+    0 0 10px #fff;
 }
 
 /* Arabic reads right to left; the arrow glyphs and the sidebar border are the

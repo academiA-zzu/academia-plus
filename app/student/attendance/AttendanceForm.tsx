@@ -65,12 +65,12 @@ export function AttendanceForm() {
     <div>
       <div className="flex items-baseline justify-between">
         <label
-          className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8a8172]"
+          className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#64748b]"
           htmlFor="attendance-code"
         >
           {t("Class code")}
         </label>
-        <span className="text-[10.5px] text-[#9a9181]">
+        <span className="text-[10.5px] text-[#8a94a3]">
           {t("Changes every 30 seconds")}
         </span>
       </div>
@@ -85,14 +85,14 @@ export function AttendanceForm() {
         autoComplete="one-time-code"
         placeholder="••••••"
         aria-describedby="code-help"
-        className="tabular mt-2 w-full rounded-xl border border-[#ddd7c9] bg-[#faf8f3] px-4 py-4 text-center text-[26px] font-semibold tracking-[0.42em] text-[#14253d] outline-none transition placeholder:text-[#c9c2b2] focus:border-[#0b3f73] focus:bg-white focus:ring-4 focus:ring-[#0b3f73]/10"
+        className="tabular mt-2 w-full rounded-xl border border-[#e2e8f0] bg-[#f8fafc] px-4 py-4 text-center text-[26px] font-semibold tracking-[0.42em] text-[#0f172a] outline-none transition placeholder:text-[#c9c2b2] focus:border-[#1d4ed8] focus:bg-white focus:ring-4 focus:ring-[#1d4ed8]/10"
       />
 
       <button
         type="button"
         disabled={busy || code.length !== 6}
         onClick={() => submit(true)}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b3f73] px-4 py-3 text-[13px] font-medium text-white transition hover:bg-[#082f57] disabled:cursor-not-allowed disabled:opacity-45"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1d4ed8] px-4 py-3 text-[13px] font-medium text-white transition hover:bg-[#1e40af] disabled:cursor-not-allowed disabled:opacity-45"
       >
         <svg
           aria-hidden
@@ -115,14 +115,14 @@ export function AttendanceForm() {
         type="button"
         disabled={busy || code.length !== 6}
         onClick={() => submit(false)}
-        className="mt-2 w-full rounded-xl border border-[#ddd7c9] px-4 py-2.5 text-[11.5px] font-medium text-[#6b7280] transition hover:bg-[#faf8f3] disabled:opacity-45"
+        className="mt-2 w-full rounded-xl border border-[#e2e8f0] px-4 py-2.5 text-[11.5px] font-medium text-[#64748b] transition hover:bg-[#f8fafc] disabled:opacity-45"
       >
         {t("Submit without location — the teacher may review it")}
       </button>
 
       <p
         id="code-help"
-        className="mt-3 text-[11px] leading-relaxed text-[#8a8172]"
+        className="mt-3 text-[11px] leading-relaxed text-[#64748b]"
       >
         {t(
           "Location is read once, only when you submit. It checks whether you are inside the classroom geofence, then it is stored as a distance — never as a movement history.",

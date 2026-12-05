@@ -41,7 +41,7 @@ export default async function NotificationsPage() {
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <p className="text-[11px] text-[#9a9181]">
+          <p className="text-[11px] text-[#8a94a3]">
             {t("{n} alerts", { n: notifications?.length ?? 0 })}
           </p>
           {unread > 0 ? (
@@ -64,15 +64,15 @@ export default async function NotificationsPage() {
               key={n.id}
               className={`flex gap-3 rounded-[14px] border p-3.5 ${
                 n.is_read
-                  ? "border-[#eee9df] bg-[#fffefb]"
-                  : "border-[#cfdced] bg-white shadow-[0_10px_26px_-24px_rgba(20,37,61,0.6)]"
+                  ? "border-[#e8ebef] bg-[#ffffff]"
+                  : "border-[#bfdbfe] bg-white shadow-[0_10px_26px_-24px_rgba(20,37,61,0.6)]"
               }`}
             >
               <span
                 className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${
                   n.is_read
-                    ? "bg-[#f4f1e9] text-[#a99f8d]"
-                    : "bg-[#eef4fa] text-[#0b3f73]"
+                    ? "bg-[#f1f5f9] text-[#94a3b8]"
+                    : "bg-[#eff6ff] text-[#1d4ed8]"
                 }`}
               >
                 <svg
@@ -91,19 +91,19 @@ export default async function NotificationsPage() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[12.5px] font-medium text-[#26364c]">
+                  <p className="text-[12.5px] font-medium text-[#1e293b]">
                     {n.title}
                   </p>
-                  <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#a99f8d]">
+                  <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#94a3b8]">
                     {n.kind}
                   </span>
                 </div>
                 {n.body ? (
-                  <p className="mt-1 text-[11.5px] leading-relaxed text-[#66707d]">
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-[#475569]">
                     {n.body}
                   </p>
                 ) : null}
-                <p className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#a99f8d]">
+                <p className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#94a3b8]">
                   {new Date(n.created_at).toLocaleString(dateLocale(locale), {
                     timeZone: "Asia/Shanghai",
                     day: "numeric",
@@ -113,10 +113,10 @@ export default async function NotificationsPage() {
                   })}
                   {n.link ? (
                     <>
-                      <span className="text-[#d8cdb6]">·</span>
+                      <span className="text-[#d5dae1]">·</span>
                       <Link
                         href={n.link}
-                        className="font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
+                        className="font-medium text-[#1d4ed8] underline decoration-[#bfdbfe] underline-offset-2"
                       >
                         {t("Open")}
                       </Link>

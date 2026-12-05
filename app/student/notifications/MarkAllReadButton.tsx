@@ -14,7 +14,7 @@ export function MarkAllReadButton() {
         await markAllRead();
         router.refresh();
       }}
-      className="rounded-lg border border-[#ddd7c9] px-3 py-1.5 text-[11px] font-medium text-[#6b7280] transition hover:bg-[#faf8f3]"
+      className="rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11px] font-medium text-[#64748b] transition hover:bg-[#f8fafc]"
     >
       {t("Mark all as read")}
     </button>

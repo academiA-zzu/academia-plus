@@ -174,7 +174,7 @@ export default async function StudentPage() {
           action={
             <Link
               href="/student/attendance"
-              className="text-[11px] font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
+              className="text-[11px] font-medium text-[#1d4ed8] underline decoration-[#bfdbfe] underline-offset-2"
             >
               {t("Mark now")}
             </Link>
@@ -188,13 +188,13 @@ export default async function StudentPage() {
             <div className="flex items-center gap-4">
               <AttendanceRing percentage={pct} below={below} size={104} />
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-[#3d4a5c]">
+                <p className="text-[13px] font-medium text-[#334155]">
                   {t("{n} of {total} sessions", {
                     n: stats?.sessions_attended ?? 0,
                     total: stats?.sessions_held ?? 0,
                   })}
                 </p>
-                <p className="mt-0.5 text-[11.5px] text-[#8a8172]">
+                <p className="mt-0.5 text-[11.5px] text-[#64748b]">
                   {t("Exact {pct}% · threshold 75%", { pct: pct.toFixed(2) })}
                 </p>
                 <div className="mt-2">
@@ -204,7 +204,7 @@ export default async function StudentPage() {
                     <Badge tone="good">{t("On track")}</Badge>
                   )}
                 </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-[#7b8492]">
+                <p className="mt-2 text-[11px] leading-relaxed text-[#64748b]">
                   {below
                     ? t("Attend the next sessions or submit a leave request.")
                     : t("Keep above 75% to stay eligible for the exam.")}
@@ -250,15 +250,15 @@ export default async function StudentPage() {
           <Link
             key={item.label}
             href={item.href}
-            className="group rounded-[14px] border border-[#e6e1d6] bg-[#fffefb] px-4 py-3.5 transition hover:border-[#c8b98f] hover:shadow-[0_10px_24px_-20px_rgba(20,37,61,0.5)]"
+            className="group rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] px-4 py-3.5 transition hover:border-[#cbd5e1] hover:shadow-[0_10px_24px_-20px_rgba(20,37,61,0.5)]"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9a9181]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a94a3]">
               {item.label}
             </p>
-            <p className="display mt-1.5 truncate text-[22px] font-semibold capitalize leading-none text-[#14253d]">
+            <p className="display mt-1.5 truncate text-[22px] font-semibold capitalize leading-none text-[#0f172a]">
               {item.value}
             </p>
-            <p className="mt-1 truncate text-[10.5px] text-[#8a8172]">
+            <p className="mt-1 truncate text-[10.5px] text-[#64748b]">
               {item.note}
             </p>
           </Link>
@@ -286,28 +286,28 @@ export default async function StudentPage() {
                   <li
                     key={row.id}
                     className={`flex items-center gap-3 rounded-xl px-2.5 py-2.5 ${
-                      live ? "bg-[#eef4fa]" : ""
+                      live ? "bg-[#eff6ff]" : ""
                     }`}
                   >
                     <div className="w-[54px] shrink-0">
-                      <p className="tabular text-[12.5px] font-semibold text-[#14253d]">
+                      <p className="tabular text-[12.5px] font-semibold text-[#0f172a]">
                         {row.start_time.slice(0, 5)}
                       </p>
-                      <p className="tabular text-[10.5px] text-[#9a9181]">
+                      <p className="tabular text-[10.5px] text-[#8a94a3]">
                         {row.end_time.slice(0, 5)}
                       </p>
                     </div>
                     <span
                       aria-hidden
                       className={`h-8 w-[2px] rounded-full ${
-                        live ? "bg-[#0b3f73]" : "bg-[#e6e1d6]"
+                        live ? "bg-[#1d4ed8]" : "bg-[#e5e7eb]"
                       }`}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-[#26364c]">
+                      <p className="truncate text-[13px] font-medium text-[#1e293b]">
                         {row.classes?.name}
                       </p>
-                      <p className="truncate text-[11px] text-[#8a8172]">
+                      <p className="truncate text-[11px] text-[#64748b]">
                         {row.classes?.code}
                         {row.room ? ` · ${row.room}` : ""}
                       </p>
@@ -320,7 +320,7 @@ export default async function StudentPage() {
           )}
           <Link
             href="/student/routine"
-            className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0b3f73]"
+            className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#1d4ed8]"
           >
             {t("Full week")}
             <span aria-hidden>→</span>
@@ -332,7 +332,7 @@ export default async function StudentPage() {
           action={
             <Link
               href="/student/notices"
-              className="text-[11px] text-[#0b3f73]"
+              className="text-[11px] text-[#1d4ed8]"
             >
               {t("All")}
             </Link>
@@ -341,11 +341,11 @@ export default async function StudentPage() {
           {notices && notices.length > 0 ? (
             <ul className="space-y-3">
               {notices.map((n) => (
-                <li key={n.id} className="border-l-2 border-[#e6e1d6] pl-3">
-                  <p className="text-[12.5px] font-medium leading-snug text-[#26364c]">
+                <li key={n.id} className="border-l-2 border-[#e5e7eb] pl-3">
+                  <p className="text-[12.5px] font-medium leading-snug text-[#1e293b]">
                     {n.title}
                   </p>
-                  <p className="mt-0.5 text-[10.5px] text-[#9a9181]">
+                  <p className="mt-0.5 text-[10.5px] text-[#8a94a3]">
                     {new Date(n.published_at).toLocaleDateString(
                       dateLocale(locale),
                       {
@@ -359,7 +359,7 @@ export default async function StudentPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-[12.5px] text-[#8a8172]">
+            <p className="text-[12.5px] text-[#64748b]">
               {t(
                 "Nothing has been published yet. Notices from your teachers will appear here.",
               )}
@@ -369,10 +369,10 @@ export default async function StudentPage() {
       </div>
 
       <div className="mt-7 flex items-end justify-between">
-        <h2 className="display text-[17px] font-semibold text-[#14253d]">
+        <h2 className="display text-[17px] font-semibold text-[#0f172a]">
           {t("Your modules")}
         </h2>
-        <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#9a9181]">
+        <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#8a94a3]">
           {t("Eleven tools, one login")}
         </span>
       </div>
@@ -381,22 +381,22 @@ export default async function StudentPage() {
           <Link
             key={item.href}
             href={item.href}
-            className="group flex items-start gap-3 rounded-[14px] border border-[#e6e1d6] bg-[#fffefb] p-3.5 transition hover:-translate-y-px hover:border-[#c8b98f] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.55)]"
+            className="group flex items-start gap-3 rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] p-3.5 transition hover:-translate-y-px hover:border-[#cbd5e1] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.55)]"
           >
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f3efe6] text-[#0b3f73] transition group-hover:bg-[#082642] group-hover:text-[#e6c88c]">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f1f5f9] text-[#1d4ed8] transition group-hover:bg-[#0b1526] group-hover:text-[#bfdbfe]">
               <NavIcon path={moduleIcon(item.href)} />
             </span>
             <span className="min-w-0">
-              <span className="block text-[13px] font-medium text-[#26364c]">
+              <span className="block text-[13px] font-medium text-[#1e293b]">
                 {t(item.title)}
               </span>
-              <span className="mt-0.5 block text-[11px] leading-snug text-[#8a8172]">
+              <span className="mt-0.5 block text-[11px] leading-snug text-[#64748b]">
                 {t(item.line)}
               </span>
             </span>
             <span
               aria-hidden
-              className="ml-auto text-[#c8b98f] opacity-0 transition group-hover:opacity-100"
+              className="ml-auto text-[#cbd5e1] opacity-0 transition group-hover:opacity-100"
             >
               →
             </span>

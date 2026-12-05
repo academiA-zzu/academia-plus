@@ -49,7 +49,7 @@ export function LanguageSwitcher({
         className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] transition ${
           onDark
             ? "border-white/20 text-white/75 hover:bg-white/10 hover:text-white"
-            : "border-[#ddd7c9] text-[#6b7280] hover:bg-[#faf8f3] hover:text-[#14253d]"
+            : "border-[#e2e8f0] text-[#64748b] hover:bg-[#f8fafc] hover:text-[#0f172a]"
         }`}
       >
         <svg
@@ -81,7 +81,7 @@ export function LanguageSwitcher({
       {open ? (
         <ul
           role="listbox"
-          className={`absolute z-[1200] mt-2 w-40 overflow-hidden rounded-xl border border-[#e2ddd1] bg-white py-1 shadow-[0_24px_50px_-24px_rgba(20,37,61,0.5)] ${
+          className={`absolute z-[1200] mt-2 w-40 overflow-hidden rounded-xl border border-[#e5e7eb] bg-white py-1 shadow-[0_24px_50px_-24px_rgba(20,37,61,0.5)] ${
             align === "right" ? "right-0" : "left-0"
           }`}
         >
@@ -101,13 +101,13 @@ export function LanguageSwitcher({
                   }}
                   className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-[12px] transition ${
                     active
-                      ? "bg-[#f3efe6] font-medium text-[#14253d]"
-                      : "text-[#5c6a7a] hover:bg-[#faf8f3]"
+                      ? "bg-[#f1f5f9] font-medium text-[#0f172a]"
+                      : "text-[#475569] hover:bg-[#f8fafc]"
                   }`}
                 >
                   <span className="flex flex-col">
                     <span>{meta.native}</span>
-                    <span className="text-[9.5px] text-[#a99f8d]">
+                    <span className="text-[9.5px] text-[#94a3b8]">
                       {meta.label}
                     </span>
                   </span>
@@ -118,7 +118,7 @@ export function LanguageSwitcher({
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
-                      className="h-3.5 w-3.5 text-[#0b3f73]"
+                      className="h-3.5 w-3.5 text-[#1d4ed8]"
                     >
                       <path d="m5 12 4.5 4.5L19 7" strokeLinecap="round" />
                     </svg>

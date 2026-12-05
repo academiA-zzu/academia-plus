@@ -102,18 +102,18 @@ export default async function LeavePage() {
           <a
             key={doc.kind}
             href={doc.href}
-            className="group flex flex-col rounded-[14px] border border-[#e6e1d6] bg-[#fffefb] p-4 transition hover:-translate-y-px hover:border-[#c8b98f] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.5)]"
+            className="group flex flex-col rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] p-4 transition hover:-translate-y-px hover:border-[#cbd5e1] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.5)]"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f3efe6] text-[#0b3f73] transition group-hover:bg-[#082642] group-hover:text-[#e6c88c]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#f1f5f9] text-[#1d4ed8] transition group-hover:bg-[#0b1526] group-hover:text-[#bfdbfe]">
               <DocIcon kind={doc.kind} />
             </span>
-            <span className="mt-3 text-[13px] font-medium text-[#26364c]">
+            <span className="mt-3 text-[13px] font-medium text-[#1e293b]">
               {doc.title}
             </span>
-            <span className="mt-1 flex-1 text-[11px] leading-relaxed text-[#8a8172]">
+            <span className="mt-1 flex-1 text-[11px] leading-relaxed text-[#64748b]">
               {doc.line}
             </span>
-            <span className="mt-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#0b3f73]">
+            <span className="mt-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-[#1d4ed8]">
               {doc.action} →
             </span>
           </a>
@@ -140,16 +140,16 @@ export default async function LeavePage() {
               ),
             ].map((line, index) => (
               <li key={line} className="flex gap-3">
-                <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d8cdb6] text-[10px] font-semibold text-[#9a7d3d]">
+                <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d5dae1] text-[10px] font-semibold text-[#92400e]">
                   {index + 1}
                 </span>
-                <span className="text-[12px] leading-relaxed text-[#66707d]">
+                <span className="text-[12px] leading-relaxed text-[#475569]">
                   {line}
                 </span>
               </li>
             ))}
           </ol>
-          <p className="mt-4 rounded-xl border border-[#efe4c8] bg-[#fdf8ec] px-3 py-2.5 text-[11px] leading-relaxed text-[#8a6a1f]">
+          <p className="mt-4 rounded-xl border border-[#efe4c8] bg-[#fdf8ec] px-3 py-2.5 text-[11px] leading-relaxed text-[#92400e]">
             {t(
               "Medical evidence must be a PDF. The file is stored with the request and shared only with the reviewer.",
             )}
@@ -164,11 +164,11 @@ export default async function LeavePage() {
               {t("Submitted requests will show their review status here.")}
             </EmptyState>
           ) : (
-            <ul className="divide-y divide-[#f0ece3]">
+            <ul className="divide-y divide-[#eef0f3]">
               {requests.map((r) => (
                 <li key={r.id} className="py-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-[12.5px] font-medium capitalize text-[#26364c]">
+                    <p className="text-[12.5px] font-medium capitalize text-[#1e293b]">
                       {t(r.type.charAt(0).toUpperCase() + r.type.slice(1))}{" "}
                       {t("leave")} · {r.from_date} → {r.to_date}
                     </p>
@@ -184,11 +184,11 @@ export default async function LeavePage() {
                       {t(r.status.charAt(0).toUpperCase() + r.status.slice(1))}
                     </Badge>
                   </div>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[#66707d]">
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#475569]">
                     {r.reason}
                   </p>
                   {r.review_note ? (
-                    <p className="mt-1.5 rounded-lg bg-[#faf8f3] px-2.5 py-1.5 text-[11px] text-[#7b8492]">
+                    <p className="mt-1.5 rounded-lg bg-[#f8fafc] px-2.5 py-1.5 text-[11px] text-[#64748b]">
                       {t("Reviewer:")} {r.review_note}
                     </p>
                   ) : null}

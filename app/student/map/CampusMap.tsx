@@ -32,13 +32,17 @@ type RouteInfo = {
   duration: number;
 };
 
+type Confirmed = { name: string; lat: number; lng: number };
+
 const toneClass: Record<Status["tone"], string> = {
-  idle: "text-[#8a8172]",
-  working: "text-[#0b3f73]",
+  idle: "text-[#64748b]",
+  working: "text-[#1d4ed8]",
   ok: "text-emerald-700",
-  warn: "text-[#8a6a1f]",
+  warn: "text-[#92400e]",
   bad: "text-red-700",
 };
+
+const CONFIRM_KEY = "academia_confirmed_buildings";
 
 /**
  * The campus map shows only the student's own university. Live location is
@@ -46,23 +50,29 @@ const toneClass: Record<Status["tone"], string> = {
  * written to the database, because a movement history is not needed to find a
  * classroom.
  *
- * Geolocation is not always available: the page may be served over plain HTTP,
- * the permission may have been denied earlier, or — on many networks in
- * mainland China — the browser's location provider may simply not respond.
- * Each of those cases gets its own honest message and a manual fallback: tap
- * the map to place yourself. Nothing is sent anywhere in that mode either.
+ * English names: OpenStreetMap's tiles draw the place labels that exist in the
+ * data, which on this campus are Chinese. Tile servers cannot translate them,
+ * so the English names are drawn by us as a separate label layer — one for the
+ * university itself, one for every building whose position is known. Guessing a
+ * position would put a label on the wrong building, so unconfirmed buildings
+ * are listed in the directory instead of being pinned.
  *
- * Directions are asked from the public OSRM routers that OpenStreetMap runs:
- * one profile for footpaths, one for bicycles (used here for an e-bike, which
- * is the closest available profile). No key, no account, no stored trip.
+ * "Confirm position" is how that list gets shorter: choose a building, tap the
+ * middle of its footprint, and the reading is kept in this browser only, ready
+ * to copy into the campus data. It is a verification aid, not an upload.
+ *
+ * Directions come from the public OSRM routers: a foot profile for walking and
+ * a bicycle profile for an e-bike. No key, no account, no stored trip.
  */
 export function CampusMap({
   buildings,
   center,
+  university,
   directory = [],
 }: {
   buildings: Building[];
   center: [number, number];
+  university: string;
   directory?: DirectoryEntry[];
 }) {
   const t = useT();
@@ -75,6 +85,7 @@ export function CampusMap({
   const destRef = useRef<import("leaflet").CircleMarker | null>(null);
   const routeRef = useRef<import("leaflet").GeoJSON | null>(null);
   const pickRef = useRef<"none" | "me" | "destination">("none");
+  const confirmRef = useRef<string | null>(null);
 
   const [status, setStatus] = useState<Status>({
     tone: "idle",
@@ -87,10 +98,27 @@ export function CampusMap({
   const [destination, setDestination] = useState<Point | null>(null);
   const [route, setRoute] = useState<RouteInfo | null>(null);
   const [routing, setRouting] = useState<"foot" | "bike" | null>(null);
+  const [query, setQuery] = useState("");
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [confirmed, setConfirmed] = useState<Confirmed[]>([]);
 
   useEffect(() => {
     pickRef.current = pick;
   }, [pick]);
+
+  useEffect(() => {
+    confirmRef.current = confirming;
+  }, [confirming]);
+
+  // Confirmed positions are a local verification note, never a server write.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(CONFIRM_KEY);
+      if (raw) setConfirmed(JSON.parse(raw) as Confirmed[]);
+    } catch {
+      // Private browsing can refuse storage; the tool still works in memory.
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -111,13 +139,24 @@ export function CampusMap({
 
       L.control.scale({ imperial: false }).addTo(map);
 
-      // Building labels are drawn by us in English, so they stay readable even
-      // though the OpenStreetMap tiles keep their own local place labels.
+      // The university's own name in English, drawn by us rather than by the
+      // tile server. The centre is OSM way 738060348, not a guessed point.
+      L.marker(center, {
+        interactive: false,
+        icon: L.divIcon({ className: "", html: "", iconSize: [0, 0] }),
+      })
+        .addTo(map)
+        .bindTooltip(university, {
+          permanent: true,
+          direction: "center",
+          className: "campus-label campus-label-university",
+        });
+
       for (const b of buildings) {
         L.marker([b.lat, b.lng], {
           icon: L.divIcon({
             className: "",
-            html: '<span style="display:block;width:11px;height:11px;border-radius:3px;background:#b0842c;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.4)"></span>',
+            html: '<span style="display:block;width:11px;height:11px;border-radius:3px;background:#1d4ed8;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.35)"></span>',
             iconSize: [11, 11],
             iconAnchor: [5, 5],
           }),
@@ -137,6 +176,40 @@ export function CampusMap({
       }
 
       map.on("click", (event) => {
+        const verifying = confirmRef.current;
+        if (verifying) {
+          const entry = {
+            name: verifying,
+            lat: event.latlng.lat,
+            lng: event.latlng.lng,
+          };
+          setConfirmed((previous) => {
+            const next = [
+              ...previous.filter((item) => item.name !== verifying),
+              entry,
+            ];
+            try {
+              window.localStorage.setItem(CONFIRM_KEY, JSON.stringify(next));
+            } catch {
+              // Keep it in memory if storage is unavailable.
+            }
+            return next;
+          });
+          setConfirming(null);
+          drawDestination({
+            lat: entry.lat,
+            lng: entry.lng,
+            label: verifying,
+          });
+          setStatus({
+            tone: "ok",
+            text: t("Position noted for {name}. Copy it when you are ready.", {
+              name: verifying,
+            }),
+          });
+          return;
+        }
+
         const mode = pickRef.current;
         if (mode === "none") return;
         if (mode === "me") {
@@ -201,7 +274,7 @@ export function CampusMap({
 
     const dot = L.divIcon({
       className: "",
-      html: '<span style="display:block;width:16px;height:16px;border-radius:9999px;background:#0b3f73;border:3px solid #fff;box-shadow:0 0 0 6px rgba(11,63,115,0.18),0 2px 6px rgba(0,0,0,0.35)"></span>',
+      html: '<span style="display:block;width:16px;height:16px;border-radius:9999px;background:#1d4ed8;border:3px solid #fff;box-shadow:0 0 0 6px rgba(29,78,216,0.18),0 2px 6px rgba(0,0,0,0.3)"></span>',
       iconSize: [16, 16],
       iconAnchor: [8, 8],
     });
@@ -210,14 +283,12 @@ export function CampusMap({
       radius: 8,
       color: "#fff",
       weight: 3,
-      fillColor: "#0b3f73",
+      fillColor: "#1d4ed8",
       fillOpacity: 1,
     })
       .addTo(map)
       .bindPopup(t("You — not stored"));
 
-    // Keep the div icon as a second, larger halo so the dot stays visible on
-    // a busy map; the circle marker gives Leaflet an anchor for popups.
     haloRef.current = L.marker([lat, lng], {
       icon: dot,
       interactive: false,
@@ -226,10 +297,10 @@ export function CampusMap({
     if (accuracy && accuracy > 0) {
       accuracyRef.current = L.circle([lat, lng], {
         radius: accuracy,
-        color: "#0b3f73",
+        color: "#1d4ed8",
         weight: 1,
         opacity: 0.35,
-        fillColor: "#0b3f73",
+        fillColor: "#1d4ed8",
         fillOpacity: 0.07,
       }).addTo(map);
     }
@@ -248,7 +319,7 @@ export function CampusMap({
       radius: 8,
       color: "#fff",
       weight: 3,
-      fillColor: "#b0842c",
+      fillColor: "#b45309",
       fillOpacity: 1,
     })
       .addTo(map)
@@ -315,7 +386,7 @@ export function CampusMap({
       routeRef.current?.remove();
       routeRef.current = L.geoJSON(best.geometry as never, {
         style: {
-          color: mode === "foot" ? "#0b3f73" : "#b0842c",
+          color: mode === "foot" ? "#1d4ed8" : "#b45309",
           weight: 5,
           opacity: 0.85,
           lineCap: "round",
@@ -323,11 +394,7 @@ export function CampusMap({
       }).addTo(map);
 
       map.fitBounds(routeRef.current.getBounds(), { padding: [40, 40] });
-      setRoute({
-        mode,
-        distance: best.distance,
-        duration: best.duration,
-      });
+      setRoute({ mode, distance: best.distance, duration: best.duration });
       setStatus({
         tone: "ok",
         text: t("Route ready. The line is a suggestion from OpenStreetMap."),
@@ -377,7 +444,6 @@ export function CampusMap({
       text: t("Asking the browser for one location reading…"),
     });
 
-    // A denied permission is final; asking again only produces the same error.
     try {
       const permission = await navigator.permissions?.query({
         name: "geolocation" as PermissionName,
@@ -407,7 +473,6 @@ export function CampusMap({
       } catch (firstError) {
         const code = (firstError as GeolocationPositionError)?.code;
         if (code === 1) throw firstError;
-        // Timeouts and unavailable providers often succeed with a coarse fix.
         setStatus({
           tone: "working",
           text: t("Precise location did not answer. Trying a coarse reading…"),
@@ -459,18 +524,13 @@ export function CampusMap({
     }
   }
 
-  function recentre() {
-    mapRef.current?.setView(center, 16);
-  }
-
-  async function copyCoords() {
-    if (!coords) return;
+  async function copyText(text: string) {
     try {
-      await navigator.clipboard.writeText(coords);
+      await navigator.clipboard.writeText(text);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard can be blocked; the value is visible on screen anyway.
+      // Clipboard can be blocked; the values are visible on screen anyway.
     }
   }
 
@@ -489,259 +549,356 @@ export function CampusMap({
         }`
     : "";
 
-  const placed = buildings.length > 0;
-  const pending = directory.filter((d) => d.lat === null);
+  const placedNames = buildings.map((b) => b.name);
+  const directoryRows = directory.filter(
+    (entry) => !placedNames.includes(entry.name),
+  );
+  const search = query.trim().toLowerCase();
+  const visibleBuildings = buildings.filter((b) =>
+    b.name.toLowerCase().includes(search),
+  );
+  const visibleDirectory = directoryRows.filter(
+    (entry) =>
+      entry.name.toLowerCase().includes(search) ||
+      entry.rooms.some((room) => room.toLowerCase().includes(search)),
+  );
 
   return (
-    <div>
-      <div className="relative">
-        <div className={pick !== "none" ? "cursor-crosshair" : ""}>
+    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+      {/* Map and its toolbar */}
+      <section className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-white">
+        <div className="relative">
           <div
-            ref={ref}
-            className="h-[420px] w-full rounded-xl border border-[#e6e1d6]"
-          />
-        </div>
-
-        {pick !== "none" ? (
-          <div className="pointer-events-none absolute inset-x-3 top-3 rounded-lg bg-[#082642]/92 px-3 py-2 text-[11px] text-white shadow-lg">
-            {pick === "me"
-              ? t(
-                  "Tap your position on the map. This pin never leaves your device.",
-                )
-              : t("Tap a building or the map to set a destination.")}
+            className={pick !== "none" || confirming ? "cursor-crosshair" : ""}
+          >
+            <div ref={ref} className="h-[420px] w-full sm:h-[520px]" />
           </div>
-        ) : null}
 
-        <div className="absolute bottom-3 left-3 flex items-center gap-2 rounded-lg bg-white/95 px-2.5 py-1.5 text-[10px] text-[#5c6a7a] shadow">
-          <span className="h-2.5 w-2.5 rounded-full border-2 border-white bg-[#0b3f73] shadow-[0_0_0_3px_rgba(11,63,115,0.18)]" />
-          {t("You — not stored")}
+          {pick !== "none" || confirming ? (
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-[500] rounded-lg bg-[#0f172a]/90 px-3 py-2 text-[11.5px] text-white shadow-lg">
+              {confirming
+                ? t("Tap the middle of {name} on the map.", {
+                    name: confirming,
+                  })
+                : pick === "me"
+                  ? t(
+                      "Tap your position on the map. This pin never leaves your device.",
+                    )
+                  : t("Tap a building or the map to set a destination.")}
+            </div>
+          ) : null}
+
+          <div className="absolute bottom-3 left-3 z-[500] flex items-center gap-2 rounded-md border border-[#e5e7eb] bg-white/95 px-2.5 py-1.5 text-[10.5px] text-[#475569] shadow-sm">
+            <span className="h-2.5 w-2.5 rounded-full border-2 border-white bg-[#1d4ed8] shadow-[0_0_0_3px_rgba(29,78,216,0.18)]" />
+            {t("You — not stored")}
+          </div>
         </div>
-      </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={locate}
-          className="rounded-lg bg-[#0b3f73] px-3.5 py-2 text-[12px] font-medium text-white transition hover:bg-[#082f57]"
-        >
-          {t("Use my location")}
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const next = pick === "me" ? "none" : "me";
-            setPick(next);
-            setStatus({
-              tone: "idle",
-              text:
-                next === "none"
-                  ? t("Location is opt-in. It is read once and never stored.")
-                  : t("Tap the map to place yourself. Nothing is uploaded."),
-            });
-          }}
-          className={`rounded-lg border px-3.5 py-2 text-[12px] font-medium transition ${
-            pick === "me"
-              ? "border-[#b0842c] bg-[#fdf8ec] text-[#8a6a1f]"
-              : "border-[#ddd7c9] text-[#5c6a7a] hover:bg-[#faf8f3]"
-          }`}
-        >
-          {pick === "me" ? t("Cancel placing") : t("Place me on the map")}
-        </button>
-        <button
-          type="button"
-          onClick={recentre}
-          className="rounded-lg border border-[#ddd7c9] px-3 py-2 text-[12px] text-[#5c6a7a] transition hover:bg-[#faf8f3]"
-        >
-          {t("Recentre campus")}
-        </button>
-        {coords ? (
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#eef0f3] px-4 py-3">
           <button
             type="button"
-            onClick={copyCoords}
-            className="tabular text-[10.5px] text-[#a99f8d] underline decoration-dotted underline-offset-2 transition hover:text-[#0b3f73]"
-            title={t("Copy coordinates")}
+            onClick={locate}
+            className="rounded-lg bg-[#1d4ed8] px-3.5 py-2 text-[12px] font-medium text-white transition hover:bg-[#1e40af]"
           >
-            {copied ? t("Copied") : coords}
+            {t("Use my location")}
           </button>
-        ) : null}
-      </div>
-
-      <p
-        className={`mt-2 text-[11px] leading-relaxed ${toneClass[status.tone]}`}
-      >
-        {status.text}
-      </p>
-
-      {/* Directions: origin is the located pin, destination is a building or a
-          tapped point. Both profiles are public OSRM routers; nothing is saved. */}
-      <div className="mt-4 rounded-xl border border-[#e6e1d6] bg-[#faf8f3] px-3.5 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#a99f8d]">
-            {t("Directions")}
-          </p>
-          {route ? (
-            <span className="text-[11px] font-medium text-[#26364c]">
-              {t("{distance} · about {time}", {
-                distance: distanceLabel,
-                time: timeLabel,
-              })}
-            </span>
+          <button
+            type="button"
+            onClick={() => {
+              const next = pick === "me" ? "none" : "me";
+              setPick(next);
+              setConfirming(null);
+              setStatus({
+                tone: "idle",
+                text:
+                  next === "none"
+                    ? t("Location is opt-in. It is read once and never stored.")
+                    : t("Tap the map to place yourself. Nothing is uploaded."),
+              });
+            }}
+            className={`rounded-lg border px-3.5 py-2 text-[12px] font-medium transition ${
+              pick === "me"
+                ? "border-[#b45309] bg-amber-50 text-[#92400e]"
+                : "border-[#e5e7eb] text-[#475569] hover:bg-[#f5f7fa]"
+            }`}
+          >
+            {pick === "me" ? t("Cancel placing") : t("Place me on the map")}
+          </button>
+          <button
+            type="button"
+            onClick={() => mapRef.current?.setView(center, 16)}
+            className="rounded-lg border border-[#e5e7eb] px-3 py-2 text-[12px] text-[#475569] transition hover:bg-[#f5f7fa]"
+          >
+            {t("Recentre campus")}
+          </button>
+          {coords ? (
+            <button
+              type="button"
+              onClick={() => copyText(coords)}
+              className="tabular text-[10.5px] text-[#8a94a3] underline decoration-dotted underline-offset-2 transition hover:text-[#1d4ed8]"
+              title={t("Copy coordinates")}
+            >
+              {copied ? t("Copied") : coords}
+            </button>
           ) : null}
         </div>
 
-        {!me ? (
-          <p className="mt-2 text-[11px] leading-relaxed text-[#8a8172]">
-            {t("Use my location first, then choose where you are going.")}
-          </p>
-        ) : (
-          <>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 rounded-lg border border-[#d8cdb6] bg-white px-2.5 py-1.5 text-[11px] text-[#5c6a7a]">
-                <span className="h-2 w-2 rounded-full bg-[#0b3f73]" />
-                {t("Your location")}
-              </span>
-              <span aria-hidden className="text-[#c8b98f]">
-                →
-              </span>
-              <select
-                aria-label={t("Where to?")}
-                value=""
-                onChange={(event) => {
-                  const value = event.target.value;
-                  if (value === "map") {
-                    setPick("destination");
-                    setStatus({
-                      tone: "idle",
-                      text: t(
-                        "Tap a building or the map to set a destination.",
-                      ),
-                    });
-                    return;
-                  }
-                  const building = buildings.find((b) => b.id === value);
-                  if (building) {
-                    chooseDestination({
-                      lat: building.lat,
-                      lng: building.lng,
-                      label: building.name,
-                    });
-                  }
-                }}
-                className="rounded-lg border border-[#ddd7c9] bg-white px-2.5 py-1.5 text-[11.5px] text-[#26364c]"
-              >
-                <option value="">
-                  {destination ? destination.label : t("Where to?")}
-                </option>
-                {buildings.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-                <option value="map">{t("Choose on map")}</option>
-              </select>
-            </div>
+        <p
+          className={`px-4 pb-3.5 text-[11.5px] leading-relaxed ${toneClass[status.tone]}`}
+        >
+          {status.text}
+        </p>
+      </section>
 
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={!destination || routing !== null}
-                onClick={() => fetchRoute("foot")}
-                className="rounded-lg border border-[#0b3f73] px-3 py-1.5 text-[11.5px] font-medium text-[#0b3f73] transition enabled:hover:bg-[#0b3f73] enabled:hover:text-white disabled:border-[#ddd7c9] disabled:text-[#b9b3a6]"
-              >
-                {routing === "foot"
-                  ? t("Finding a walking route…")
-                  : t("Walking")}
-              </button>
-              <button
-                type="button"
-                disabled={!destination || routing !== null}
-                onClick={() => fetchRoute("bike")}
-                className="rounded-lg border border-[#b0842c] px-3 py-1.5 text-[11.5px] font-medium text-[#8a6a1f] transition enabled:hover:bg-[#b0842c] enabled:hover:text-white disabled:border-[#ddd7c9] disabled:text-[#b9b3a6]"
-              >
-                {routing === "bike"
-                  ? t("Finding an e-bike route…")
-                  : t("E-bike")}
-              </button>
-              {destination ? (
+      {/* Directions and the building directory */}
+      <div className="space-y-4">
+        <section className="rounded-xl border border-[#e5e7eb] bg-white p-4">
+          <h2 className="text-[13px] font-semibold text-[#1e293b]">
+            {t("Directions")}
+          </h2>
+
+          {!me ? (
+            <p className="mt-2 text-[11.5px] leading-relaxed text-[#64748b]">
+              {t("Use my location first, then choose where you are going.")}
+            </p>
+          ) : (
+            <>
+              <div className="mt-3 space-y-2">
+                <div className="flex items-center gap-2 text-[11.5px] text-[#475569]">
+                  <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" />
+                  {t("Your location")}
+                </div>
+                <select
+                  aria-label={t("Where to?")}
+                  value=""
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    if (value === "map") {
+                      setPick("destination");
+                      setConfirming(null);
+                      setStatus({
+                        tone: "idle",
+                        text: t(
+                          "Tap a building or the map to set a destination.",
+                        ),
+                      });
+                      return;
+                    }
+                    const building = buildings.find((b) => b.id === value);
+                    if (building) {
+                      chooseDestination({
+                        lat: building.lat,
+                        lng: building.lng,
+                        label: building.name,
+                      });
+                    }
+                  }}
+                  className="w-full rounded-lg border border-[#e5e7eb] bg-white px-2.5 py-2 text-[12px] text-[#1e293b]"
+                >
+                  <option value="">
+                    {destination ? destination.label : t("Where to?")}
+                  </option>
+                  {buildings.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name}
+                    </option>
+                  ))}
+                  <option value="map">{t("Choose on map")}</option>
+                </select>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={clearRoute}
-                  className="rounded-lg px-2 py-1.5 text-[11px] text-[#8a8172] underline decoration-[#d8cdb6] underline-offset-2"
+                  disabled={!destination || routing !== null}
+                  onClick={() => fetchRoute("foot")}
+                  className={`rounded-lg border px-3 py-2 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:border-[#e5e7eb] disabled:bg-white disabled:text-[#94a3b8] ${
+                    route?.mode === "foot"
+                      ? "border-[#1d4ed8] bg-[#eff6ff] text-[#1d4ed8]"
+                      : "border-[#e5e7eb] text-[#475569] enabled:hover:border-[#1d4ed8] enabled:hover:text-[#1d4ed8]"
+                  }`}
                 >
-                  {t("Clear route")}
+                  {routing === "foot"
+                    ? t("Finding a walking route…")
+                    : t("Walking")}
                 </button>
+                <button
+                  type="button"
+                  disabled={!destination || routing !== null}
+                  onClick={() => fetchRoute("bike")}
+                  className={`rounded-lg border px-3 py-2 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:border-[#e5e7eb] disabled:bg-white disabled:text-[#94a3b8] ${
+                    route?.mode === "bike"
+                      ? "border-[#b45309] bg-amber-50 text-[#92400e]"
+                      : "border-[#e5e7eb] text-[#475569] enabled:hover:border-[#b45309] enabled:hover:text-[#92400e]"
+                  }`}
+                >
+                  {routing === "bike"
+                    ? t("Finding an e-bike route…")
+                    : t("E-bike")}
+                </button>
+              </div>
+
+              {route ? (
+                <div className="mt-3 rounded-lg bg-[#f5f7fa] px-3 py-2.5">
+                  <p className="text-[15px] font-semibold text-[#0f172a]">
+                    {distanceLabel}
+                    <span className="mx-1.5 font-normal text-[#94a3b8]">·</span>
+                    <span className="text-[12px] font-medium text-[#475569]">
+                      {timeLabel}
+                    </span>
+                  </p>
+                  <button
+                    type="button"
+                    onClick={clearRoute}
+                    className="mt-1 text-[11px] text-[#64748b] underline decoration-[#d5dae1] underline-offset-2 hover:text-[#1d4ed8]"
+                  >
+                    {t("Clear route")}
+                  </button>
+                </div>
               ) : null}
+
               {routing === null && route?.mode === "bike" ? (
-                <span className="text-[10px] text-[#a99f8d]">
+                <p className="mt-2 text-[10.5px] leading-relaxed text-[#8a94a3]">
                   {t(
                     "Bike paths, not e-bike law: the route uses OpenStreetMap's bicycle profile. Check campus rules before riding.",
                   )}
-                </span>
+                </p>
               ) : null}
-            </div>
-          </>
-        )}
-      </div>
+            </>
+          )}
+        </section>
 
-      {placed ? (
-        <div className="mt-4 border-t border-[#f0ece3] pt-3">
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#a99f8d]">
-            {t("Buildings")}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {buildings.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() =>
-                  me
-                    ? chooseDestination({
-                        lat: b.lat,
-                        lng: b.lng,
-                        label: b.name,
-                      })
-                    : mapRef.current?.setView([b.lat, b.lng], 18)
-                }
-                className="rounded-full border border-[#e2ddd1] px-2.5 py-1 text-[10.5px] text-[#5c6a7a] transition hover:border-[#0b3f73] hover:text-[#0b3f73]"
-              >
-                {b.name}
-              </button>
-            ))}
+        <section className="rounded-xl border border-[#e5e7eb] bg-white p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-[13px] font-semibold text-[#1e293b]">
+              {t("Buildings")}
+            </h2>
+            <span className="text-[10.5px] text-[#8a94a3]">
+              {t("English names")}
+            </span>
           </div>
-          <p className="mt-2 text-[10px] leading-relaxed text-[#a99f8d]">
-            {t(
-              "Building names are in English. Map tiles come from OpenStreetMap and keep their local labels.",
-            )}
-          </p>
-        </div>
-      ) : pending.length > 0 ? (
-        <div className="mt-4 border-t border-[#f0ece3] pt-3">
-          <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#a99f8d]">
-            {t("Buildings")}
-          </p>
-          <ul className="mt-2 space-y-1.5">
-            {pending.map((entry) => (
-              <li
-                key={entry.name}
-                className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[11.5px] text-[#26364c]"
-              >
-                <span className="font-medium">{entry.name}</span>
-                <span className="text-[10px] text-[#a99f8d]">
-                  {entry.rooms.join(" · ")}
-                </span>
-                <span className="rounded-full border border-[#e2ddd1] px-1.5 py-0.5 text-[9.5px] uppercase tracking-[0.1em] text-[#8a6a1f]">
-                  {t("Waiting for verified coordinates")}
-                </span>
+
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("Search a building or room")}
+            className="mt-3 w-full rounded-lg border border-[#e5e7eb] bg-white px-2.5 py-2 text-[12px] text-[#1e293b] placeholder:text-[#94a3b8]"
+          />
+
+          <ul className="mt-3 space-y-2.5">
+            {visibleBuildings.map((b) => (
+              <li key={b.id} className="text-[12px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-[#1e293b]">{b.name}</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      me
+                        ? chooseDestination({
+                            lat: b.lat,
+                            lng: b.lng,
+                            label: b.name,
+                          })
+                        : mapRef.current?.setView([b.lat, b.lng], 18)
+                    }
+                    className="text-[11px] font-medium text-[#1d4ed8] hover:underline"
+                  >
+                    {me ? t("Directions") : t("Show on map")}
+                  </button>
+                </div>
               </li>
             ))}
+
+            {visibleDirectory.map((entry) => {
+              const noted = confirmed.find((item) => item.name === entry.name);
+              return (
+                <li
+                  key={entry.name}
+                  className="rounded-lg border border-[#eef0f3] px-2.5 py-2"
+                >
+                  <p className="text-[12px] font-medium text-[#1e293b]">
+                    {entry.name}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#8a94a3]">
+                    {entry.rooms.join(" · ")}
+                  </p>
+                  {noted ? (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <span className="tabular text-[10.5px] text-emerald-700">
+                        {noted.lat.toFixed(5)}, {noted.lng.toFixed(5)}
+                      </span>
+                      <a
+                        href={`https://www.openstreetmap.org/?mlat=${noted.lat}&mlon=${noted.lng}#map=19/${noted.lat}/${noted.lng}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="text-[10.5px] font-medium text-[#1d4ed8] hover:underline"
+                      >
+                        {t("Check on OpenStreetMap")}
+                      </a>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirming(entry.name);
+                        setPick("none");
+                      }}
+                      className={`mt-1.5 text-[11px] font-medium ${
+                        confirming === entry.name
+                          ? "text-[#92400e]"
+                          : "text-[#1d4ed8] hover:underline"
+                      }`}
+                    >
+                      {confirming === entry.name
+                        ? t("Tap the map now…")
+                        : t("Confirm position")}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
-          <p className="mt-2 text-[10px] leading-relaxed text-[#a99f8d]">
-            {t(
-              "Coordinates for each building still need to be confirmed, so only the names are listed. Tap the map to copy a point. [need from NK]",
-            )}
-          </p>
-        </div>
-      ) : null}
+
+          {visibleBuildings.length === 0 && visibleDirectory.length === 0 ? (
+            <p className="mt-3 text-[11.5px] text-[#64748b]">
+              {t("No building matches that search.")}
+            </p>
+          ) : null}
+
+          {directoryRows.length > 0 ? (
+            <div className="mt-3 border-t border-[#eef0f3] pt-3">
+              <p className="text-[10.5px] leading-relaxed text-[#64748b]">
+                {t(
+                  "Positions you confirm stay in this browser. Copy them into the campus data to place the markers for everyone.",
+                )}
+              </p>
+              {confirmed.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyText(
+                      confirmed
+                        .map(
+                          (item) =>
+                            `${item.name}: ${item.lat.toFixed(6)}, ${item.lng.toFixed(6)}`,
+                        )
+                        .join("\n"),
+                    )
+                  }
+                  className="mt-2 w-full rounded-lg border border-[#e5e7eb] px-3 py-2 text-[11.5px] font-medium text-[#1d4ed8] transition hover:bg-[#eff6ff]"
+                >
+                  {copied
+                    ? t("Copied")
+                    : t("Copy {n} confirmed positions", {
+                        n: confirmed.length,
+                      })}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </section>
+      </div>
     </div>
   );
 }

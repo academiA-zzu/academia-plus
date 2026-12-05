@@ -21,7 +21,7 @@ export function AttendanceRing({
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
   const filled = (Math.min(Math.max(percentage, 0), 100) / 100) * circumference;
-  const color = below ? "#dc2626" : "#0b3f73";
+  const color = below ? "#dc2626" : "#1d4ed8";
 
   return (
     <div
@@ -36,7 +36,7 @@ export function AttendanceRing({
           cy="50"
           r={radius}
           fill="none"
-          stroke="#eeeae1"
+          stroke="#e9edf1"
           strokeWidth="7"
         />
         <circle
@@ -54,7 +54,7 @@ export function AttendanceRing({
       <span className="absolute inset-0 flex flex-col items-center justify-center">
         <span
           className={`tabular display text-[19px] font-semibold leading-none ${
-            below ? "text-red-600" : "text-[#14253d]"
+            below ? "text-red-600" : "text-[#0f172a]"
           }`}
         >
           {percentage.toFixed(1)}

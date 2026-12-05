@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/auth";
-import { ZZU_UNIVERSITY } from "@/lib/zzu-data";
 import { ChinaClock } from "@/components/ChinaClock";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useT } from "@/components/LocaleProvider";
@@ -58,9 +56,9 @@ function initials(name: string | null | undefined) {
 }
 
 /**
- * The student shell. A printed-prospectus feel: deep navy spine, warm paper
- * page, serif titles. All eleven modules live in three labelled groups so the
- * navigation reads like a course handbook instead of a list of buttons.
+ * The student shell: a light workspace with a quiet sidebar, one accent colour
+ * and a single typographic scale. No gradients, no decorative glows — the
+ * content (routine, map, records) carries the screen.
  */
 export function StudentShell({
   profile,
@@ -78,70 +76,37 @@ export function StudentShell({
   const t = useT();
 
   return (
-    <div className="min-h-screen bg-[#f7f5f0] text-[#14253d] lg:grid lg:grid-cols-[264px_1fr]">
-      {/* Desktop spine */}
-      <aside className="relative hidden flex-col overflow-hidden bg-[#082642] px-4 pb-5 pt-6 text-white lg:sticky lg:top-0 lg:flex lg:h-screen">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-[radial-gradient(120%_100%_at_20%_0%,rgba(176,132,44,0.28),transparent_62%)]"
-        />
-        <Link
-          href="/student"
-          className="relative flex items-center gap-3 px-1.5"
-        >
-          <span className="display flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#f7f5f0] text-[17px] font-semibold text-[#082642] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.6)]">
+    <div className="min-h-screen bg-[#f5f7fa] text-[#0f172a] lg:grid lg:grid-cols-[248px_1fr]">
+      {/* Desktop sidebar */}
+      <aside className="hidden flex-col border-r border-[#e5e7eb] bg-white px-4 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <Link href="/student" className="flex items-center gap-2.5 px-2">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1d4ed8] text-[13px] font-bold tracking-tight text-white">
             A+
           </span>
           <span className="leading-tight">
-            <span className="display block text-[17px] font-semibold tracking-tight">
+            <span className="block text-[15px] font-semibold tracking-tight text-[#0f172a]">
               AcademiA+
             </span>
-            <span className="block text-[10px] uppercase tracking-[0.2em] text-white/45">
+            <span className="block text-[11px] text-[#64748b]">
               {t("Student portal")}
             </span>
           </span>
         </Link>
 
-        <div className="relative mt-6 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
-          <p className="text-[10px] uppercase tracking-[0.16em] text-white/40">
-            {t("Enrolled at")}
-          </p>
-          <p className="mt-0.5 truncate text-[12.5px] leading-snug text-white/85">
-            {profile.university ?? "University"}
+        <div className="mx-2 mt-5 border-y border-[#eef0f3] py-3">
+          <p className="text-[11px] text-[#8a94a3]">{t("Enrolled at")}</p>
+          <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-[#1e293b]">
+            {profile.university ?? t("University")}
           </p>
         </div>
 
-        {profile.university === ZZU_UNIVERSITY ? (
-          <Link
-            href="/student/map"
-            className="group relative mt-3 block overflow-hidden rounded-xl border border-white/10 transition hover:border-[#b0842c]/70"
-          >
-            <Image
-              src="/universities/zzu-map-thumb.webp"
-              alt="Zhengzhou University campus map from OpenStreetMap"
-              width={440}
-              height={288}
-              className="h-[86px] w-full object-cover opacity-80 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
-            />
-            <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#082642] to-transparent px-3 pb-1.5 pt-6 text-[11px] text-white/80">
-              {t("Campus map")}
-              <span
-                aria-hidden
-                className="transition group-hover:translate-x-0.5"
-              >
-                →
-              </span>
-            </span>
-          </Link>
-        ) : null}
-
         <nav
-          className="mt-5 flex-1 space-y-5 overflow-y-auto pr-1"
+          className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1"
           aria-label="Student modules"
         >
           {groups.map((group) => (
             <div key={group.label}>
-              <p className="px-2.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-white/30">
+              <p className="px-2.5 text-[11px] font-medium text-[#8a94a3]">
                 {t(group.label)}
               </p>
               <ul className="mt-1.5 space-y-0.5">
@@ -155,21 +120,15 @@ export function StudentShell({
                       <Link
                         href={href}
                         aria-current={active ? "page" : undefined}
-                        className={`group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] transition ${
+                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition ${
                           active
-                            ? "bg-white/[0.09] font-medium text-white"
-                            : "text-white/60 hover:bg-white/[0.05] hover:text-white/90"
+                            ? "bg-[#eff6ff] font-medium text-[#1d4ed8]"
+                            : "text-[#475569] hover:bg-[#f5f7fa] hover:text-[#0f172a]"
                         }`}
                       >
                         <span
-                          aria-hidden
-                          className={`absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full bg-[#d0a44a] transition-opacity ${
-                            active ? "opacity-100" : "opacity-0"
-                          }`}
-                        />
-                        <span
                           className={
-                            active ? "text-[#e0bd74]" : "text-white/45"
+                            active ? "text-[#1d4ed8]" : "text-[#8a94a3]"
                           }
                         >
                           <NavIcon path={moduleIcon(href)} />
@@ -184,31 +143,31 @@ export function StudentShell({
           ))}
         </nav>
 
-        <div className="relative mt-4 border-t border-white/10 pt-4">
-          <div className="flex items-center gap-2.5 px-1">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#b0842c]/20 text-[11px] font-semibold text-[#e6c88c]">
+        <div className="mt-4 border-t border-[#eef0f3] pt-4">
+          <div className="flex items-center gap-2.5 px-1.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eff6ff] text-[11px] font-semibold text-[#1d4ed8]">
               {initials(profile.full_name)}
             </span>
             <div className="min-w-0">
-              <p className="truncate text-[12.5px] font-medium leading-tight">
+              <p className="truncate text-[12.5px] font-medium leading-tight text-[#1e293b]">
                 {profile.full_name}
               </p>
-              <p className="tabular text-[10.5px] text-white/40">
-                {profile.student_no ?? "Student"}
+              <p className="tabular text-[10.5px] text-[#8a94a3]">
+                {profile.student_no ?? t("Student")}
               </p>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-3 px-1 text-[11px]">
+          <div className="mt-3 flex items-center gap-3 px-1.5 text-[11.5px]">
             <Link
               href="/account/password"
-              className="text-white/45 transition hover:text-white/80"
+              className="text-[#64748b] transition hover:text-[#1d4ed8]"
             >
               {t("Password")}
             </Link>
             <form action={signOut}>
               <button
                 type="submit"
-                className="text-white/45 transition hover:text-white/80"
+                className="text-[#64748b] transition hover:text-[#1d4ed8]"
               >
                 {t("Sign out")}
               </button>
@@ -219,39 +178,39 @@ export function StudentShell({
 
       {/* Mobile masthead */}
       <div className="lg:hidden">
-        <header className="bg-[#082642] px-4 pb-3 pt-4 text-white">
+        <header className="border-b border-[#e5e7eb] bg-white px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <Link href="/student" className="flex items-center gap-2.5">
-              <span className="display flex h-9 w-9 items-center justify-center rounded-xl bg-[#f7f5f0] text-sm font-semibold text-[#082642]">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1d4ed8] text-[12px] font-bold text-white">
                 A+
               </span>
               <span>
-                <span className="display block text-[15px] font-semibold leading-tight">
+                <span className="block text-[14px] font-semibold leading-tight text-[#0f172a]">
                   AcademiA+
                 </span>
-                <span className="block max-w-[190px] truncate text-[10px] text-white/50">
+                <span className="block max-w-[190px] truncate text-[10.5px] text-[#64748b]">
                   {profile.university}
                 </span>
               </span>
             </Link>
             <div className="flex items-center gap-2">
-              <LanguageSwitcher tone="dark" />
+              <LanguageSwitcher />
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="rounded-lg border border-white/20 px-2.5 py-1 text-[11px] text-white/80"
+                  className="rounded-lg border border-[#e5e7eb] px-2.5 py-1 text-[11px] text-[#475569]"
                 >
                   {t("Sign out")}
                 </button>
               </form>
             </div>
           </div>
-          <p className="mt-2.5 text-[10.5px] text-white/40">
+          <p className="mt-2 text-[10.5px] text-[#8a94a3]">
             <ChinaClock />
           </p>
         </header>
         <nav
-          className="flex gap-1.5 overflow-x-auto bg-[#082642] px-3 pb-3"
+          className="flex gap-1.5 overflow-x-auto border-b border-[#e5e7eb] bg-white px-3 py-2.5"
           aria-label="Student modules"
         >
           {studentLinks.map((link) => (
@@ -261,8 +220,8 @@ export function StudentShell({
               aria-current={current === link.href ? "page" : undefined}
               className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] transition ${
                 current === link.href
-                  ? "bg-[#f7f5f0] font-medium text-[#082642]"
-                  : "bg-white/[0.07] text-white/65"
+                  ? "bg-[#eff6ff] font-medium text-[#1d4ed8]"
+                  : "text-[#475569] hover:bg-[#f5f7fa]"
               }`}
             >
               {t(link.label)}
@@ -271,20 +230,13 @@ export function StudentShell({
         </nav>
       </div>
 
-      <main className="mx-auto w-full max-w-[1120px] px-4 py-6 sm:px-7 lg:px-10 lg:py-9">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#e6e1d6] pb-5 lg:mb-8">
+      <main className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="flex items-center gap-2 text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#b0842c]">
-              {t("Student portal")}
-              <span className="h-px w-6 bg-[#d8c9a4]" />
-              <span className="font-medium normal-case tracking-normal text-[#8a8172] lg:hidden">
-                {profile.full_name}
-              </span>
-            </p>
-            <h1 className="display mt-2 text-[26px] font-semibold leading-tight text-[#14253d] sm:text-[32px]">
+            <h1 className="display text-[24px] font-semibold leading-tight tracking-tight text-[#0f172a] sm:text-[28px]">
               {title}
             </h1>
-            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#66707d]">
+            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#64748b]">
               {subtitle}
             </p>
           </div>
@@ -292,15 +244,15 @@ export function StudentShell({
             <div className="mb-2 flex justify-end">
               <LanguageSwitcher />
             </div>
-            <p className="text-[11.5px] text-[#8a8172]">
+            <p className="text-[11.5px] text-[#64748b]">
               <ChinaClock />
             </p>
-            <p className="mt-1 text-[12px] font-medium text-[#3d4a5c]">
+            <p className="mt-1 text-[12px] font-medium text-[#334155]">
               {profile.full_name}
             </p>
             <Link
               href="/account/password"
-              className="text-[11px] text-[#8a8172] underline decoration-[#d8cdb6] underline-offset-2 hover:text-[#0b3f73]"
+              className="text-[11px] text-[#64748b] underline decoration-[#d5dae1] underline-offset-2 hover:text-[#1d4ed8]"
             >
               {t("Change password")}
             </Link>
@@ -308,13 +260,13 @@ export function StudentShell({
         </div>
         {children}
 
-        <footer className="mt-10 border-t border-[#e6e1d6] pt-5">
+        <footer className="mt-10 border-t border-[#e5e7eb] pt-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-3xl">
-              <p className="text-[9.5px] font-semibold uppercase tracking-[0.18em] text-[#a99f8d]">
+              <p className="text-[12px] font-semibold text-[#334155]">
                 {t("About AcademiA+")}
               </p>
-              <p className="mt-2 text-[11px] leading-relaxed text-[#8a8172]">
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#64748b]">
                 {t(
                   "AcademiA+ is one login for the whole student day: attendance, routine, notices, leave documents, quizzes, results, a campus map and EMA — built by five Software Engineering students at Zhengzhou University. Results and coordinates are never invented; they appear when the university supplies them.",
                 )}
@@ -336,23 +288,9 @@ export function EmptyState({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#d9d3c5] bg-[#faf8f3] px-5 py-8 text-center">
-      <span
-        aria-hidden
-        className="mx-auto mb-3 flex h-9 w-9 items-center justify-center rounded-full border border-[#e2dac9] bg-white text-[#a99a7c]"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          className="h-4 w-4"
-        >
-          <path d="M4 7h16M4 12h10M4 17h7" strokeLinecap="round" />
-        </svg>
-      </span>
-      <p className="text-[13.5px] font-medium text-[#3d4a5c]">{title}</p>
-      <p className="mx-auto mt-1 max-w-md text-[12px] leading-relaxed text-[#7b8492]">
+    <div className="rounded-lg border border-dashed border-[#d5dae1] bg-[#f8fafc] px-5 py-8 text-center">
+      <p className="text-[13px] font-medium text-[#334155]">{title}</p>
+      <p className="mx-auto mt-1.5 max-w-md text-[12px] leading-relaxed text-[#64748b]">
         {children}
       </p>
     </div>
@@ -374,13 +312,11 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-[18px] border border-[#e6e1d6] bg-[#fffefb] p-5 shadow-[0_1px_2px_rgba(20,37,61,0.04),0_12px_28px_-24px_rgba(20,37,61,0.35)] ${className}`}
+      className={`rounded-xl border border-[#e5e7eb] bg-white p-5 ${className}`}
     >
       {title ? (
-        <div className="mb-3.5 flex items-center justify-between gap-3">
-          <h2 className="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-[#8a8172]">
-            {title}
-          </h2>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-[13px] font-semibold text-[#1e293b]">{title}</h2>
           {action}
         </div>
       ) : null}
@@ -397,11 +333,11 @@ export function Badge({
   children: ReactNode;
 }) {
   const tones = {
-    neutral: "border-[#e2ddd1] bg-[#f6f3ec] text-[#6b7280]",
+    neutral: "border-[#e5e7eb] bg-[#f5f7fa] text-[#64748b]",
     good: "border-emerald-200 bg-emerald-50 text-emerald-700",
     warn: "border-amber-200 bg-amber-50 text-amber-800",
     bad: "border-red-200 bg-red-50 text-red-700",
-    info: "border-[#c9d8e8] bg-[#eef4fa] text-[#0b3f73]",
+    info: "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]",
   } as const;
   return (
     <span

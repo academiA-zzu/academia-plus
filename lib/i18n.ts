@@ -1904,6 +1904,101 @@ const phrases: Record<string, Translation> = {
     fr: "Itinéraire prêt. La ligne est une suggestion d'OpenStreetMap.",
   },
   minute: { zh: "分钟", bn: "মিনিট", ar: "دقيقة", fr: "minute" },
+  "Find your way around {university}. Walking and e-bike directions, and your position on your device only.":
+    {
+      zh: "在 {university} 找到方向。步行与电动车路线，位置仅保留在你的设备上。",
+      bn: "{university}-এ পথ খুঁজুন। হাঁটা ও ই-বাইক রুট, আর আপনার অবস্থান শুধু আপনার ডিভাইসে।",
+      ar: "اعثر على طريقك في {university}. اتجاهات للمشي والدراجة الكهربائية، وموقعك على جهازك فقط.",
+      fr: "Repérez-vous sur le campus de {university}. Itinéraires à pied et à vélo électrique ; votre position reste sur votre appareil.",
+    },
+  "English building names are drawn by AcademiA+. The OpenStreetMap tiles underneath keep their original place labels; only named buildings with a confirmed position get an English label.":
+    {
+      zh: "英文建筑名称由 AcademiA+ 绘制。底层的 OpenStreetMap 瓦片保留原始地名标签；只有位置已确认的建筑才会有英文标签。",
+      bn: "ইংরেজি ভবনের নাম AcademiA+ নিজেই আঁকে। নিচের OpenStreetMap টাইলগুলো মূল স্থানের নামই রাখে; যেসব ভবনের অবস্থান নিশ্চিত, শুধু সেগুলোতেই ইংরেজি লেবেল দেখা যায়।",
+      ar: "أسماء المباني الإنجليزية ترسمها AcademiA+. تحتفظ بلاطات OpenStreetMap بتسمياتها الأصلية؛ ولا تحصل على تسمية إنجليزية إلا المباني ذات الموقع المؤكد.",
+      fr: "Les noms anglais des bâtiments sont dessinés par AcademiA+. Les tuiles OpenStreetMap conservent leurs libellés d'origine ; seuls les bâtiments dont la position est confirmée reçoivent un libellé anglais.",
+    },
+  "English names": {
+    zh: "英文名称",
+    bn: "ইংরেজি নাম",
+    ar: "أسماء إنجليزية",
+    fr: "Noms anglais",
+  },
+  "Search a building or room": {
+    zh: "搜索建筑或教室",
+    bn: "ভবন বা রুম খুঁজুন",
+    ar: "ابحث عن مبنى أو قاعة",
+    fr: "Rechercher un bâtiment ou une salle",
+  },
+  "Show on map": {
+    zh: "在地图上显示",
+    bn: "ম্যাপে দেখান",
+    ar: "أظهر على الخريطة",
+    fr: "Afficher sur la carte",
+  },
+  "Confirm position": {
+    zh: "确认位置",
+    bn: "অবস্থান নিশ্চিত করুন",
+    ar: "تأكيد الموقع",
+    fr: "Confirmer la position",
+  },
+  "Tap the map now…": {
+    zh: "现在点地图…",
+    bn: "এখন ম্যাপে ট্যাপ করুন…",
+    ar: "اضغط الخريطة الآن…",
+    fr: "Touchez la carte maintenant…",
+  },
+  "Tap the middle of {name} on the map.": {
+    zh: "点地图上 {name} 的中心。",
+    bn: "ম্যাপে {name}-এর মাঝখানে ট্যাপ করুন।",
+    ar: "اضغط منتصف {name} على الخريطة.",
+    fr: "Touchez le centre de {name} sur la carte.",
+  },
+  "Position noted for {name}. Copy it when you are ready.": {
+    zh: "已记录 {name} 的位置。准备好后即可复制。",
+    bn: "{name}-এর অবস্থান লেখা হলো। প্রস্তুত হলে কপি করুন।",
+    ar: "سُجّل موقع {name}. انسخه عندما تكون جاهزًا.",
+    fr: "Position notée pour {name}. Copiez-la quand vous êtes prêt.",
+  },
+  "Check on OpenStreetMap": {
+    zh: "在 OpenStreetMap 上核对",
+    bn: "OpenStreetMap-এ মিলিয়ে দেখুন",
+    ar: "تحقق على OpenStreetMap",
+    fr: "Vérifier sur OpenStreetMap",
+  },
+  "No building matches that search.": {
+    zh: "没有匹配该搜索的建筑。",
+    bn: "এই খোঁজের সাথে কোনো ভবন মেলেনি।",
+    ar: "لا يوجد مبنى يطابق هذا البحث.",
+    fr: "Aucun bâtiment ne correspond à cette recherche.",
+  },
+  "Positions you confirm stay in this browser. Copy them into the campus data to place the markers for everyone.":
+    {
+      zh: "你确认的位置只保存在此浏览器中。将它们复制到校园数据中，即可为所有人放置标记。",
+      bn: "আপনার নিশ্চিত করা অবস্থান এই ব্রাউজারেই থাকে। সবার জন্য মার্কার বসাতে সেগুলো ক্যাম্পাস ডেটায় কপি করুন।",
+      ar: "المواقع التي تؤكدها تبقى في هذا المتصفح. انسخها إلى بيانات الحرم لتظهر العلامات للجميع.",
+      fr: "Les positions que vous confirmez restent dans ce navigateur. Copiez-les dans les données du campus pour afficher les repères pour tous.",
+    },
+  "Copy {n} confirmed positions": {
+    zh: "复制 {n} 个已确认位置",
+    bn: "{n}টি নিশ্চিত অবস্থান কপি করুন",
+    ar: "نسخ {n} موقعًا مؤكدًا",
+    fr: "Copier {n} positions confirmées",
+  },
+  "Results are not invented here. They appear once your university publishes the official records.":
+    {
+      zh: "这里不会编造成绩。大学发布官方记录后，成绩才会显示。",
+      bn: "এখানে ফলাফল বানানো হয় না। বিশ্ববিদ্যালয় সরকারি রেকর্ড প্রকাশ করলেই ফলাফল দেখা যাবে।",
+      ar: "لا تُختلق النتائج هنا. تظهر فور نشر جامعتك للسجلات الرسمية.",
+      fr: "Les résultats ne sont pas inventés ici. Ils apparaissent dès que votre université publie les relevés officiels.",
+    },
+  "The plan needs the official semester course list for your department. Nothing is filled in with guessed courses.":
+    {
+      zh: "该计划需要你所在院系的官方学期课程列表，不会用猜测的课程填充。",
+      bn: "এই প্ল্যানের জন্য আপনার বিভাগের সরকারি সেমিস্টার কোর্স তালিকা দরকার। অনুমানের কোনো কোর্স যোগ করা হয় না।",
+      ar: "تحتاج الخطة إلى قائمة المقررات الرسمية للفصل في قسمك. لا تُضاف مقررات مُخمّنة.",
+      fr: "Le plan nécessite la liste officielle des cours du semestre de votre département. Aucun cours n'est deviné.",
+    },
   "Bike paths, not e-bike law: the route uses OpenStreetMap's bicycle profile. Check campus rules before riding.":
     {
       zh: "这是自行车路网，不是电动车法规：路线使用 OpenStreetMap 的自行车配置。骑行前请确认校园规定。",

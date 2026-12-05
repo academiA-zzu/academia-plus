@@ -6,7 +6,7 @@ import { submitLeave } from "./actions";
 import { useT } from "@/components/LocaleProvider";
 
 const field =
-  "mt-1 w-full rounded-lg border border-[#ddd7c9] bg-white px-3 py-2 text-[12.5px] text-[#26364c] outline-none transition focus:border-[#0b3f73] focus:ring-4 focus:ring-[#0b3f73]/10";
+  "mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[12.5px] text-[#1e293b] outline-none transition focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10";
 
 export function LeaveForm({
   classes,
@@ -36,18 +36,18 @@ export function LeaveForm({
       className="space-y-3"
     >
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
           {t("From")}
           <input type="date" name="from" required className={field} />
         </label>
-        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
           {t("To")}
           <input type="date" name="to" required className={field} />
         </label>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
           {t("Type")}
           <select name="type" className={field}>
             <option value="medical">{t("Medical")}</option>
@@ -56,7 +56,7 @@ export function LeaveForm({
             <option value="other">{t("Other")}</option>
           </select>
         </label>
-        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
           {t("Class (optional)")}
           <select name="class_id" className={field}>
             <option value="">{t("All classes")}</option>
@@ -69,17 +69,17 @@ export function LeaveForm({
         </label>
       </div>
 
-      <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
+      <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
         {t("Reason")}
         <textarea name="reason" required rows={3} className={field} />
       </label>
 
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a8172]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
           {t("Evidence (PDF only, max 10 MB)")}
         </p>
-        <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#d9d3c5] bg-[#faf8f3] px-3 py-3 transition hover:border-[#b0842c] hover:bg-[#f6f2e8]">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#0b3f73] shadow-sm">
+        <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#d9d3c5] bg-[#f8fafc] px-3 py-3 transition hover:border-[#b45309] hover:bg-[#f1f5f9]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#1d4ed8] shadow-sm">
             <svg
               aria-hidden
               viewBox="0 0 24 24"
@@ -96,10 +96,10 @@ export function LeaveForm({
             </svg>
           </span>
           <span className="min-w-0">
-            <span className="block truncate text-[12px] font-medium text-[#3d4a5c]">
+            <span className="block truncate text-[12px] font-medium text-[#334155]">
               {fileName ?? t("Choose a PDF")}
             </span>
-            <span className="block text-[10.5px] text-[#9a9181]">
+            <span className="block text-[10.5px] text-[#8a94a3]">
               {t("Signed form, medical note or official letter")}
             </span>
           </span>
@@ -115,12 +115,12 @@ export function LeaveForm({
         </label>
       </div>
 
-      <p className="text-[11px] leading-relaxed text-[#8a8172]">
+      <p className="text-[11px] leading-relaxed text-[#64748b]">
         {t("Need the blank form?")}{" "}
         <a
           href="/forms/leave-request.pdf"
           download
-          className="font-medium text-[#0b3f73] underline decoration-[#c9d8e8] underline-offset-2"
+          className="font-medium text-[#1d4ed8] underline decoration-[#bfdbfe] underline-offset-2"
         >
           {t("Download the leave request PDF")}
         </a>
@@ -130,7 +130,7 @@ export function LeaveForm({
       <button
         type="submit"
         disabled={busy}
-        className="w-full rounded-xl bg-[#0b3f73] px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-[#082f57] disabled:opacity-45"
+        className="w-full rounded-xl bg-[#1d4ed8] px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-[#1e40af] disabled:opacity-45"
       >
         {busy ? t("Submitting…") : t("Submit leave request")}
       </button>

@@ -29,10 +29,10 @@ export function QuizAttempt({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="display text-[16px] font-semibold text-[#14253d]">
+        <h2 className="display text-[16px] font-semibold text-[#0f172a]">
           {title}
         </h2>
-        <span className="tabular text-[10.5px] text-[#9a9181]">
+        <span className="tabular text-[10.5px] text-[#8a94a3]">
           {t("{a} / {b} answered", {
             a: answered,
             b: questions.length,
@@ -44,11 +44,11 @@ export function QuizAttempt({
         {questions.map((q, index) => (
           <fieldset
             key={q.id}
-            className="rounded-xl border border-[#eee9df] bg-[#fdfcf8] p-3.5"
+            className="rounded-xl border border-[#e8ebef] bg-[#fdfcf8] p-3.5"
           >
-            <legend className="px-1 text-[12.5px] font-medium text-[#26364c]">
+            <legend className="px-1 text-[12.5px] font-medium text-[#1e293b]">
               {index + 1}. {q.prompt}
-              <span className="ml-2 text-[10.5px] font-normal text-[#a99f8d]">
+              <span className="ml-2 text-[10.5px] font-normal text-[#94a3b8]">
                 {q.marks} {q.marks === 1 ? t("mark") : t("marks")}
               </span>
             </legend>
@@ -60,8 +60,8 @@ export function QuizAttempt({
                     key={optionIndex}
                     className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-[12.5px] transition ${
                       selected
-                        ? "border-[#0b3f73] bg-[#eef4fa] text-[#0b3f73]"
-                        : "border-transparent text-[#5c6a7a] hover:bg-white"
+                        ? "border-[#1d4ed8] bg-[#eff6ff] text-[#1d4ed8]"
+                        : "border-transparent text-[#475569] hover:bg-white"
                     }`}
                   >
                     <input
@@ -71,7 +71,7 @@ export function QuizAttempt({
                       onChange={() =>
                         setAnswers((prev) => ({ ...prev, [q.id]: optionIndex }))
                       }
-                      className="accent-[#0b3f73]"
+                      className="accent-[#1d4ed8]"
                     />
                     {option}
                   </label>
@@ -92,7 +92,7 @@ export function QuizAttempt({
             setScore(result);
             setBusy(false);
           }}
-          className="rounded-xl bg-[#0b3f73] px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-[#082f57] disabled:opacity-45"
+          className="rounded-xl bg-[#1d4ed8] px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-[#1e40af] disabled:opacity-45"
         >
           {busy
             ? t("Submitting…")
@@ -105,7 +105,7 @@ export function QuizAttempt({
             {t("Score: {n}", { n: score })}
           </p>
         ) : answered < questions.length ? (
-          <p className="text-[11px] text-[#9a9181]">
+          <p className="text-[11px] text-[#8a94a3]">
             {t("Answer every question to submit.")}
           </p>
         ) : null}

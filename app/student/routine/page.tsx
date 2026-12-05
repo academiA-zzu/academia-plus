@@ -126,13 +126,13 @@ export default async function RoutinePage() {
                   <div
                     key={day}
                     className={`rounded-xl px-2.5 py-2 ${
-                      isToday ? "bg-[#f6f2e8]" : ""
+                      isToday ? "bg-[#f1f5f9]" : ""
                     }`}
                   >
                     <div className="flex items-baseline justify-between">
                       <p
                         className={`text-[10.5px] font-semibold uppercase tracking-[0.14em] ${
-                          isToday ? "text-[#9a7d3d]" : "text-[#a99f8d]"
+                          isToday ? "text-[#92400e]" : "text-[#94a3b8]"
                         }`}
                       >
                         {t(day).slice(0, 3)}
@@ -150,19 +150,19 @@ export default async function RoutinePage() {
                       {rows.map((row) => (
                         <li
                           key={row.id}
-                          className="flex items-center gap-3 rounded-lg border border-[#efeae0] bg-white px-3 py-2"
+                          className="flex items-center gap-3 rounded-lg border border-[#e9edf1] bg-white px-3 py-2"
                         >
                           <div className="w-[82px] shrink-0">
-                            <p className="tabular whitespace-nowrap text-[11.5px] font-semibold text-[#26364c]">
+                            <p className="tabular whitespace-nowrap text-[11.5px] font-semibold text-[#1e293b]">
                               {row.start_time.slice(0, 5)}–
                               {row.end_time.slice(0, 5)}
                             </p>
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[12.5px] font-medium text-[#26364c]">
+                            <p className="truncate text-[12.5px] font-medium text-[#1e293b]">
                               {row.classes?.name}
                             </p>
-                            <p className="truncate text-[10.5px] text-[#9a9181]">
+                            <p className="truncate text-[10.5px] text-[#8a94a3]">
                               {row.classes?.code}
                               {row.room ? ` · ${row.room}` : ""}
                             </p>

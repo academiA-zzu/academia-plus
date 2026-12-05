@@ -61,12 +61,12 @@ export default async function AttendancePage() {
                 <div className="flex items-center gap-5">
                   <AttendanceRing percentage={pct} below={below} size={120} />
                   <div>
-                    <p className="display text-[15px] font-semibold text-[#14253d]">
+                    <p className="display text-[15px] font-semibold text-[#0f172a]">
                       {below
                         ? t("Below the threshold")
                         : t("Above the threshold")}
                     </p>
-                    <p className="mt-1 text-[12px] leading-relaxed text-[#7b8492]">
+                    <p className="mt-1 text-[12px] leading-relaxed text-[#64748b]">
                       {t("{a} attended · {m} missed · {h} held", {
                         a: stats?.sessions_attended ?? 0,
                         m: missed,
@@ -82,28 +82,28 @@ export default async function AttendancePage() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-4 rounded-xl border border-[#e6e1d6] bg-[#faf8f3] px-3.5 py-3">
-                  <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.12em] text-[#9a9181]">
+                <div className="mt-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-3.5 py-3">
+                  <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.12em] text-[#8a94a3]">
                     <span>0%</span>
-                    <span className="text-[#b0842c]">{t("75% required")}</span>
+                    <span className="text-[#b45309]">{t("75% required")}</span>
                     <span>100%</span>
                   </div>
-                  <div className="relative mt-1.5 h-2 rounded-full bg-[#eeeae1]">
+                  <div className="relative mt-1.5 h-2 rounded-full bg-[#e9edf1]">
                     <div
                       className={`h-2 rounded-full ${
-                        below ? "bg-red-500" : "bg-[#0b3f73]"
+                        below ? "bg-red-500" : "bg-[#1d4ed8]"
                       }`}
                       style={{ width: `${Math.min(pct, 100)}%` }}
                     />
                     <span
                       aria-hidden
-                      className="absolute -top-1 h-4 w-[2px] rounded bg-[#b0842c]"
+                      className="absolute -top-1 h-4 w-[2px] rounded bg-[#b45309]"
                       style={{ left: "75%" }}
                     />
                   </div>
                 </div>
                 {below ? (
-                  <p className="mt-3 text-[11.5px] leading-relaxed text-[#8a5a1f]">
+                  <p className="mt-3 text-[11.5px] leading-relaxed text-[#92400e]">
                     {t(
                       "Attend the next sessions or submit a leave request with a PDF medical note.",
                     )}
@@ -128,10 +128,10 @@ export default async function AttendancePage() {
                 ),
               ].map((line, index) => (
                 <li key={line} className="flex gap-3">
-                  <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d8cdb6] text-[10px] font-semibold text-[#9a7d3d]">
+                  <span className="tabular flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#d5dae1] text-[10px] font-semibold text-[#92400e]">
                     {index + 1}
                   </span>
-                  <span className="text-[12px] leading-relaxed text-[#66707d]">
+                  <span className="text-[12px] leading-relaxed text-[#475569]">
                     {line}
                   </span>
                 </li>
@@ -145,7 +145,7 @@ export default async function AttendancePage() {
         <Card
           title={t("History")}
           action={
-            <span className="text-[10.5px] text-[#9a9181]">
+            <span className="text-[10.5px] text-[#8a94a3]">
               {t("Last 30 records")}
             </span>
           }
@@ -157,7 +157,7 @@ export default async function AttendancePage() {
               )}
             </EmptyState>
           ) : (
-            <ul className="divide-y divide-[#f0ece3]">
+            <ul className="divide-y divide-[#eef0f3]">
               {history.map((row) => {
                 const session = row.sessions as unknown as {
                   session_date: string;
@@ -189,11 +189,11 @@ export default async function AttendancePage() {
                     className="flex items-center justify-between gap-3 py-3"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-[12.5px] font-medium text-[#26364c]">
+                      <p className="truncate text-[12.5px] font-medium text-[#1e293b]">
                         {session?.classes?.code ?? t("Class")} ·{" "}
                         {session?.topic ?? t("Session")}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#9a9181]">
+                      <p className="mt-0.5 text-[11px] text-[#8a94a3]">
                         {session?.session_date} ·{" "}
                         {new Date(row.marked_at).toLocaleTimeString(
                           dateLocale(locale),

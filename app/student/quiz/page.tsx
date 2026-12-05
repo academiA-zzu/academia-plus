@@ -89,12 +89,12 @@ export default async function QuizPage() {
             ].map(([title, line]) => (
               <div
                 key={title}
-                className="rounded-xl border border-[#eee9df] bg-[#faf8f3] px-3.5 py-3"
+                className="rounded-xl border border-[#e8ebef] bg-[#f8fafc] px-3.5 py-3"
               >
-                <p className="text-[11.5px] font-medium text-[#3d4a5c]">
+                <p className="text-[11.5px] font-medium text-[#334155]">
                   {title}
                 </p>
-                <p className="mt-1 text-[10.5px] leading-relaxed text-[#8a8172]">
+                <p className="mt-1 text-[10.5px] leading-relaxed text-[#64748b]">
                   {line}
                 </p>
               </div>
@@ -139,7 +139,7 @@ export default async function QuizPage() {
               <Badge tone="info">{t("{n} open", { n: openCount })}</Badge>
             }
           >
-            <ul className="divide-y divide-[#f0ece3]">
+            <ul className="divide-y divide-[#eef0f3]">
               {quizzes.map((quiz) => {
                 const attempt = attempted.get(quiz.id);
                 const closed =
@@ -148,10 +148,10 @@ export default async function QuizPage() {
                   <li key={quiz.id} className="py-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="truncate text-[12.5px] font-medium text-[#26364c]">
+                        <p className="truncate text-[12.5px] font-medium text-[#1e293b]">
                           {quiz.title}
                         </p>
-                        <p className="mt-0.5 text-[10.5px] text-[#9a9181]">
+                        <p className="mt-0.5 text-[10.5px] text-[#8a94a3]">
                           {
                             (
                               quiz.classes as unknown as {

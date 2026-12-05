@@ -51,13 +51,13 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
     <div>
       <div className="mb-4 flex items-center justify-between">
         <div>
-          <p className="display text-[16px] font-semibold text-[#14253d]">
+          <p className="display text-[16px] font-semibold text-[#0f172a]">
             {month.toLocaleString(dateLocale(locale), {
               month: "long",
               year: "numeric",
             })}
           </p>
-          <p className="mt-0.5 text-[10.5px] text-[#9a9181]">
+          <p className="mt-0.5 text-[10.5px] text-[#8a94a3]">
             {t("Semester 7 Sep 2026 – 15 Jan 2027 · 19 weeks")}
           </p>
         </div>
@@ -68,7 +68,7 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
             onClick={() =>
               setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))
             }
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e2ddd1] text-[#6b7280] transition hover:bg-[#f6f3ec]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e5e7eb] text-[#64748b] transition hover:bg-[#f6f3ec]"
           >
             ←
           </button>
@@ -78,14 +78,14 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
             onClick={() =>
               setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))
             }
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e2ddd1] text-[#6b7280] transition hover:bg-[#f6f3ec]"
+            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[#e5e7eb] text-[#64748b] transition hover:bg-[#f6f3ec]"
           >
             →
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#a99f8d]">
+      <div className="grid grid-cols-7 gap-1 text-center text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#94a3b8]">
         {weekdays.map((d) => (
           <div key={d} className="py-1">
             {t(d)}
@@ -113,17 +113,17 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
               title={dayEvents.map((e) => e.title).join("\n")}
               className={`min-h-[66px] rounded-lg border p-1.5 text-left transition ${
                 isToday
-                  ? "border-[#0b3f73] bg-[#eef4fa]"
+                  ? "border-[#1d4ed8] bg-[#eff6ff]"
                   : holiday
                     ? "border-[#f0d3d3] bg-[#fdf3f3]"
                     : exam
                       ? "border-[#efdfbb] bg-[#fdf8ec]"
-                      : "border-transparent hover:border-[#e6e1d6] hover:bg-[#faf8f3]"
+                      : "border-transparent hover:border-[#e5e7eb] hover:bg-[#f8fafc]"
               } ${otherMonth ? "opacity-35" : ""}`}
             >
               <p
                 className={`tabular text-[11px] leading-none ${
-                  isToday ? "font-semibold text-[#0b3f73]" : "text-[#5c6a7a]"
+                  isToday ? "font-semibold text-[#1d4ed8]" : "text-[#475569]"
                 }`}
               >
                 {date.getDate()}
@@ -135,15 +135,15 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
                     e.kind === "holiday"
                       ? "text-[#a14a4a]"
                       : e.kind === "exam"
-                        ? "text-[#8a6a1f]"
-                        : "text-[#7b8492]"
+                        ? "text-[#92400e]"
+                        : "text-[#64748b]"
                   }`}
                 >
                   {e.title}
                 </p>
               ))}
               {dayEvents.length > 2 ? (
-                <p className="mt-0.5 text-[9px] text-[#a99f8d]">
+                <p className="mt-0.5 text-[9px] text-[#94a3b8]">
                   +{dayEvents.length - 2} more
                 </p>
               ) : null}
@@ -152,9 +152,9 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
         })}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#f0ece3] pt-3 text-[10px] text-[#8a8172]">
+      <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[#eef0f3] pt-3 text-[10px] text-[#64748b]">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#0b3f73]" /> {t("Today")}
+          <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" /> {t("Today")}
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-[#d98b8b]" /> {t("Holiday")}
@@ -180,8 +180,8 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
                 }`}
               />
               <span>
-                <span className="font-medium text-[#3d4a5c]">{e.title}</span>
-                <span className="ml-1.5 text-[#9a9181]">
+                <span className="font-medium text-[#334155]">{e.title}</span>
+                <span className="ml-1.5 text-[#8a94a3]">
                   {e.starts_on.slice(5).replace("-", "/")}
                   {e.ends_on && e.ends_on !== e.starts_on
                     ? ` – ${e.ends_on.slice(5).replace("-", "/")}`

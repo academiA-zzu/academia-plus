@@ -99,19 +99,15 @@ export function NextClassCountdown({
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[18px] bg-[#082642] p-5 text-white shadow-[0_20px_40px_-24px_rgba(8,38,66,0.7)] sm:p-6">
+    <div className="relative overflow-hidden rounded-xl bg-[#0f172a] p-5 text-white sm:p-6">
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(176,132,44,0.32),transparent_66%)]"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#b0842c]/50 to-transparent"
+        className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-[#1d4ed8]"
       />
 
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d9bc7d]">
+          <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#93c5fd]">
             {live ? (
               <>
                 <span className="relative flex h-1.5 w-1.5">
@@ -172,7 +168,7 @@ export function NextClassCountdown({
         <div className="relative mt-4">
           <div className="h-1 overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-[#d0a44a] transition-[width] duration-1000"
+              className="h-full rounded-full bg-[#f59e0b] transition-[width] duration-1000"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -185,7 +181,7 @@ export function NextClassCountdown({
       ) : null}
 
       {soon ? (
-        <p className="relative mt-4 rounded-lg border border-[#d0a44a]/35 bg-[#d0a44a]/10 px-3 py-2 text-[11.5px] font-medium text-[#f0d9a4]">
+        <p className="relative mt-4 rounded-lg border border-[#f59e0b]/35 bg-[#f59e0b]/10 px-3 py-2 text-[11.5px] font-medium text-[#f0d9a4]">
           {t(
             "Starts within 30 minutes — check the room and the class code before you leave.",
           )}

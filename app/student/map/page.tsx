@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/auth";
 import Image from "next/image";
-import { Badge, Card, StudentShell } from "@/components/StudentShell";
+import { StudentShell } from "@/components/StudentShell";
 import { CampusMap } from "./CampusMap";
 import {
   ZZU_MAP_CENTER,
@@ -34,65 +34,50 @@ export default async function MapPage() {
       current="/student/map"
       title={t("Campus map")}
       subtitle={t(
-        "{university} only. Live location is opt-in and stays on your device.",
+        "Find your way around {university}. Walking and e-bike directions, and your position on your device only.",
         { university: profile.university ?? t("University") },
       )}
     >
-      <Card
-        title={t("Interactive map")}
-        action={
-          <Badge tone={hasBuildings ? "good" : "warn"}>
-            {hasBuildings
-              ? t("{n} buildings", { n: buildings!.length })
-              : t("No building markers yet")}
-          </Badge>
+      <CampusMap
+        buildings={buildings ?? []}
+        center={center}
+        university={profile.university ?? t("University")}
+        directory={
+          profile.university === ZZU_UNIVERSITY ? zzuBuildingDirectory : []
         }
-      >
-        <CampusMap
-          buildings={buildings ?? []}
-          center={center}
-          directory={
-            profile.university === ZZU_UNIVERSITY ? zzuBuildingDirectory : []
-          }
-        />
-        {!hasBuildings ? (
-          <p className="mt-3 rounded-lg border border-[#efe4c8] bg-[#fdf8ec] px-3 py-2 text-[11px] leading-relaxed text-[#8a6a1f]">
-            {t(
-              "Classroom markers appear once verified coordinates are added to campus_buildings. Until then the map still shows the campus and your own position. [need from NK]",
-            )}
-          </p>
-        ) : null}
-      </Card>
+      />
+
+      <p className="mt-3 text-[11px] leading-relaxed text-[#8a94a3]">
+        {t(
+          "English building names are drawn by AcademiA+. The OpenStreetMap tiles underneath keep their original place labels; only named buildings with a confirmed position get an English label.",
+        )}
+      </p>
 
       {profile.university === ZZU_UNIVERSITY ? (
-        <div className="mt-4">
-          <Card
-            title={t("Saved map — works offline")}
-            action={
-              <span className="text-[10.5px] text-[#9a9181]">
-                OpenStreetMap
-              </span>
-            }
-          >
-            <div className="overflow-hidden rounded-xl border border-[#e6e1d6]">
-              <Image
-                src="/universities/zzu-map.webp"
-                alt={t(
-                  "Zhengzhou University main campus map, OpenStreetMap contributors",
-                )}
-                width={1200}
-                height={784}
-                className="w-full"
-                priority
-              />
-            </div>
-            <p className="mt-2 text-[10.5px] leading-relaxed text-[#9a9181]">
-              {t(
-                "Zhengzhou University main campus, saved locally so the map still opens when a tile server is unreachable. Map data © OpenStreetMap contributors.",
+        <details className="mt-4 rounded-xl border border-[#e5e7eb] bg-white px-4 py-3">
+          <summary className="cursor-pointer text-[12.5px] font-medium text-[#334155]">
+            {t("Saved map — works offline")}
+            <span className="ml-2 font-normal text-[#8a94a3]">
+              OpenStreetMap
+            </span>
+          </summary>
+          <div className="mt-3 overflow-hidden rounded-lg border border-[#e5e7eb]">
+            <Image
+              src="/universities/zzu-map.webp"
+              alt={t(
+                "Zhengzhou University main campus map, OpenStreetMap contributors",
               )}
-            </p>
-          </Card>
-        </div>
+              width={1200}
+              height={784}
+              className="w-full"
+            />
+          </div>
+          <p className="mt-2 text-[11px] leading-relaxed text-[#8a94a3]">
+            {t(
+              "Zhengzhou University main campus, saved locally so the map still opens when a tile server is unreachable. Map data © OpenStreetMap contributors.",
+            )}
+          </p>
+        </details>
       ) : null}
     </StudentShell>
   );
