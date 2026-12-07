@@ -2,6 +2,8 @@ import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat, EmptyState } from "@/components/ui";
+import { ActionButton } from "@/components/StaffForms";
+import { markAllFacultyRead } from "@/app/faculty/notifications/actions";
 import { facultyGroups, facultyLinks } from "@/lib/staff-nav";
 import {
   ATTENDANCE_THRESHOLD,
@@ -91,6 +93,26 @@ export default async function FacultyPage() {
     .filter((contact) => contact.last_at)
     .sort((a, b) => (b.last_at ?? "").localeCompare(a.last_at ?? ""))
     .slice(0, 4);
+
+  /* Alerts are written by the system (a new message, a leave decision), never
+     by the teacher, so this list is read-only apart from clearing the flag. */
+  const { data: alertRows } = await supabase
+    .from("notifications")
+    .select("id, kind, title, body, link, is_read, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(6);
+
+  const alerts = (alertRows ?? []) as {
+    id: string;
+    kind: string;
+    title: string;
+    body: string | null;
+    link: string | null;
+    is_read: boolean;
+    created_at: string;
+  }[];
+  const unreadAlerts = alerts.filter((alert) => !alert.is_read).length;
 
   return (
     <StaffShell
@@ -272,6 +294,73 @@ export default async function FacultyPage() {
                         </span>
                       </span>
                     </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          <Card
+            title="Your alerts"
+            action={
+              unreadAlerts > 0 ? (
+                <ActionButton
+                  action={markAllFacultyRead}
+                  label="Mark all read"
+                  pendingLabel="Clearing…"
+                  hidden={{}}
+                />
+              ) : (
+                <span className="text-[11px] text-[#8a94a3]">
+                  {unreadAlerts === 0 ? "Nothing unread" : ""}
+                </span>
+              )
+            }
+          >
+            {alerts.length === 0 ? (
+              <p className="text-[12.5px] leading-relaxed text-[#64748b]">
+                A new student message or a leave request lands here, so nothing
+                waits for you unnoticed.
+              </p>
+            ) : (
+              <ul className="divide-y divide-[#f1f5f9]">
+                {alerts.map((alert) => (
+                  <li key={alert.id} className="py-2.5">
+                    <div className="flex items-start gap-2">
+                      <span
+                        aria-hidden
+                        className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                          alert.is_read ? "bg-[#e2e8f0]" : "bg-[#1d4ed8]"
+                        }`}
+                      />
+                      <div className="min-w-0">
+                        <p
+                          className={`text-[12px] leading-snug ${
+                            alert.is_read
+                              ? "text-[#475569]"
+                              : "font-medium text-[#1e293b]"
+                          }`}
+                        >
+                          {alert.title}
+                        </p>
+                        {alert.body ? (
+                          <p className="mt-0.5 line-clamp-2 text-[11px] leading-relaxed text-[#64748b]">
+                            {alert.body}
+                          </p>
+                        ) : null}
+                        <p className="mt-1 flex items-center gap-2 text-[10px] text-[#94a3b8]">
+                          {formatStamp(alert.created_at)}
+                          {alert.link ? (
+                            <Link
+                              href={alert.link}
+                              className="font-medium text-[#1d4ed8] hover:underline"
+                            >
+                              Open
+                            </Link>
+                          ) : null}
+                        </p>
+                      </div>
+                    </div>
                   </li>
                 ))}
               </ul>
