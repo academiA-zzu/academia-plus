@@ -175,6 +175,21 @@ Course plan, Campus map and Alerts.
   until real data is supplied, and say so on the page.
 - The campus map is scoped to the student's own university. Live location is
   opt-in and stays on the device; no movement history is stored.
+- `/student/profile` holds the student's contact details and identity documents
+  (passport, visa, residence permit). Details read off a document live in the
+  existing `documents` table with `leave_request_id` null, so a passport is
+  never treated as leave evidence, and only the owner or an administrator can
+  open it. Scans are uploaded by the student and served through a one-minute
+  signed URL. A visa's entry deadline is never labelled an expiry.
+- `/student/attendance` charts absences per class from the same
+  `attendance_stats` view as the percentage, so an unmarked session counts as
+  missed and an open session is not counted at all.
+
+`db/seed-kenza-documents.ts` records Kenza's Moroccan passport (NG8049275,
+expires 24 Apr 2029), her Chinese X1 visa (L2863057) and her phone number, all
+transcribed from the document photos she supplied. Her X1 visa has no stay
+expiry: it required a residence permit within 30 days of entry, and that permit
+is not on file yet, so the page says so instead of inventing a date.
 
 `db/student-modules.sql` adds the routine, result, course-plan and building
 tables plus the geofence columns. Run it once in the Supabase SQL Editor.

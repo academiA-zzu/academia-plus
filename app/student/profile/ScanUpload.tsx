@@ -1,0 +1,58 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import { uploadIdentityScan } from "./actions";
+
+export function ScanUpload({
+  kind,
+  hasScan,
+}: {
+  kind: string;
+  hasScan: boolean;
+}) {
+  const [message, setMessage] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  return (
+    <form
+      ref={formRef}
+      className="mt-3 border-t border-[#eef0f3] pt-3"
+      onSubmit={(event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        start(async () => {
+          const result = await uploadIdentityScan(data);
+          setMessage(
+            result.error ? result.error : "Scan saved to your documents.",
+          );
+          if (!result.error) formRef.current?.reset();
+        });
+      }}
+    >
+      <input type="hidden" name="kind" value={kind} />
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          type="file"
+          name="file"
+          accept=".pdf,.jpg,.jpeg,.png"
+          required
+          className="max-w-full flex-1 text-[11px] text-[#475569] file:mr-2 file:rounded-lg file:border file:border-[#e5e7eb] file:bg-white file:px-2.5 file:py-1.5 file:text-[11px] file:font-medium file:text-[#1d4ed8] hover:file:bg-[#eff6ff]"
+        />
+        <button
+          type="submit"
+          disabled={pending}
+          className="rounded-lg bg-[#1d4ed8] px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#1e40af] disabled:opacity-60"
+        >
+          {pending ? "Uploading…" : hasScan ? "Replace scan" : "Attach scan"}
+        </button>
+      </div>
+      <p className="mt-1.5 text-[10.5px] text-[#8a94a3]">
+        PDF, JPG or PNG, up to 8 MB. Only you and an administrator can open it.
+      </p>
+      {message ? (
+        <p className="mt-1.5 text-[11px] text-[#475569]">{message}</p>
+      ) : null}
+    </form>
+  );
+}

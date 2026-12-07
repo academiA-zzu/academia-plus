@@ -7,6 +7,7 @@ import {
 } from "@/components/StudentShell";
 import { AttendanceRing } from "@/components/AttendanceRing";
 import { AttendanceForm } from "./AttendanceForm";
+import { AbsenceChart, type AbsenceRow } from "./AbsenceChart";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
 
@@ -31,6 +32,33 @@ export default async function AttendancePage() {
       .order("marked_at", { ascending: false })
       .limit(30),
   ]);
+
+  // Per class, from the same view the percentage comes from: a session with no
+  // attendance row is missed too, and a session still open is not held yet.
+  const [{ data: statRows }, { data: classRows }] = await Promise.all([
+    supabase
+      .from("attendance_stats")
+      .select("class_id, sessions_held, sessions_attended")
+      .eq("student_id", user.id),
+    supabase.from("classes").select("id, code, name"),
+  ]);
+
+  const classNames = new Map(
+    (classRows ?? []).map((c) => [c.id as string, `${c.code} · ${c.name}`]),
+  );
+
+  const chartRows: AbsenceRow[] = (statRows ?? [])
+    .filter((row) => (row.sessions_held ?? 0) > 0)
+    .map((row) => {
+      const held = row.sessions_held ?? 0;
+      const attended = row.sessions_attended ?? 0;
+      return {
+        label: classNames.get(row.class_id as string) ?? "Class",
+        attended,
+        missed: Math.max(0, held - attended),
+      };
+    })
+    .sort((a, b) => b.missed - a.missed || a.label.localeCompare(b.label));
 
   const pct = stats?.percentage ?? null;
   const below = stats?.below_threshold ?? false;
@@ -140,6 +168,19 @@ export default async function AttendancePage() {
           </Card>
         </div>
       </div>
+
+      {chartRows.length > 0 ? (
+        <div className="mt-4">
+          <Card title={t("Absences by class")}>
+            <AbsenceChart rows={chartRows} />
+            <p className="mt-3 text-[10.5px] leading-relaxed text-[#8a94a3]">
+              {t(
+                "Counted per class from closed sessions only: attended is blue, missed is red — including a session you never marked. A session still open is not counted yet.",
+              )}
+            </p>
+          </Card>
+        </div>
+      ) : null}
 
       <div className="mt-4">
         <Card

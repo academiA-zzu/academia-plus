@@ -23,6 +23,7 @@ export const studentLinks = [
   { href: "/student/ema", label: "EMA support" },
   { href: "/student/map", label: "Campus map" },
   { href: "/student/notifications", label: "Alerts" },
+  { href: "/student/profile", label: "Profile" },
 ] as const;
 
 const groups = [
@@ -39,7 +40,12 @@ const groups = [
   },
   {
     label: "Records",
-    links: ["/student/results", "/student/course-plan", "/student/leave"],
+    links: [
+      "/student/results",
+      "/student/course-plan",
+      "/student/leave",
+      "/student/profile",
+    ],
   },
   {
     label: "Support",

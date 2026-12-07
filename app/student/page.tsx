@@ -24,6 +24,12 @@ import {
   zzuTakingCredits,
 } from "@/lib/zzu-data";
 import { syncStudentReminders } from "@/lib/reminders";
+import {
+  daysUntil,
+  documentDate,
+  getContact,
+  getStudentDocuments,
+} from "@/lib/student-records";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
 
@@ -139,6 +145,16 @@ export default async function StudentPage() {
     hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const firstName = (profile.full_name ?? "student").split(/\s+/)[0];
 
+  const [contact, identityDocuments] = await Promise.all([
+    getContact(supabase, user.id),
+    getStudentDocuments(supabase, user.id),
+  ]);
+  const passport = identityDocuments.find((d) => d.extract.type === "passport");
+  const visa = identityDocuments.find((d) => d.extract.type === "visa");
+  const permit = identityDocuments.find(
+    (d) => d.extract.type === "residence_permit",
+  );
+
   const pct = stats?.percentage ?? null;
   const below = stats?.below_threshold ?? false;
   const todayLabel = new Date().toLocaleDateString(dateLocale(locale), {
@@ -217,6 +233,89 @@ export default async function StudentPage() {
                 </p>
               </div>
             </div>
+          )}
+        </Card>
+      </div>
+
+      {/* Identity documents and contact, read from the student's own record.
+          Kenza, Fahim and Akib all get this same card; only the rows differ. */}
+      <div className="mt-4">
+        <Card
+          title={t("Passport, visa & contact")}
+          action={
+            <Link
+              href="/student/profile"
+              className="text-[11px] font-medium text-[#1d4ed8] underline decoration-[#bfdbfe] underline-offset-2"
+            >
+              {t("Open profile")}
+            </Link>
+          }
+        >
+          {identityDocuments.length === 0 && !contact.phone ? (
+            <EmptyState title={t("No identity documents on file yet")}>
+              {t(
+                "Your passport, visa and phone number appear here once they are recorded. Open your profile to attach a scan.",
+              )}
+            </EmptyState>
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94a3b8]">
+                    {t("Passport")}
+                  </p>
+                  <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
+                    {passport?.extract.number ?? t("Not on file")}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-[#64748b]">
+                    {passport?.extract.expires_on
+                      ? t("Expires {date} · {n} days left", {
+                          date: documentDate(passport.extract.expires_on) ?? "",
+                          n: daysUntil(passport.extract.expires_on) ?? 0,
+                        })
+                      : passport
+                        ? t("No expiry recorded")
+                        : t("Add your passport details and scan")}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94a3b8]">
+                    {t("Visa")}
+                  </p>
+                  <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
+                    {visa
+                      ? `${visa.extract.category ?? t("Visa")} · ${visa.extract.number ?? ""}`
+                      : t("Not on file")}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-[#64748b]">
+                    {visa
+                      ? permit
+                        ? t("Residence permit on file")
+                        : t("Residence permit not on file")
+                      : t("Add your visa details and scan")}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94a3b8]">
+                    {t("Phone")}
+                  </p>
+                  <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
+                    {contact.phone ?? t("Not on file")}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-[#64748b]">
+                    {contact.department ?? profile.university ?? ""}
+                  </p>
+                </div>
+              </div>
+
+              {visa && !permit ? (
+                <p className="mt-4 rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-[11.5px] leading-relaxed text-[#92400e]">
+                  {t(
+                    "An X1 visa only sets an entry deadline, not how long you may stay. Add your residence permit so its expiry can be tracked.",
+                  )}
+                </p>
+              ) : null}
+            </>
           )}
         </Card>
       </div>
