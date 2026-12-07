@@ -6,6 +6,7 @@ import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/auth";
 import { ChinaClock } from "@/components/ChinaClock";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { UnreadBadge } from "@/components/UnreadBadge";
 import { useT } from "@/components/LocaleProvider";
 import { NavIcon, staffIcon } from "@/components/module-icons";
 import { Badge } from "@/components/ui";
@@ -170,6 +171,7 @@ export function StaffShell({
               </span>
             </Link>
             <div className="flex items-center gap-2">
+              <UnreadBadge href="/faculty/messages" />
               <LanguageSwitcher />
               <form action={signOut}>
                 <button
@@ -218,6 +220,7 @@ export function StaffShell({
           </div>
           <div className="hidden text-right lg:block">
             <div className="mb-2 flex items-center justify-end gap-2">
+              <UnreadBadge href="/faculty/messages" />
               <LanguageSwitcher />
               {badge ? <Badge tone="info">{badge}</Badge> : null}
             </div>

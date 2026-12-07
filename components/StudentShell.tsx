@@ -6,6 +6,7 @@ import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/auth";
 import { ChinaClock } from "@/components/ChinaClock";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { UnreadBadge } from "@/components/UnreadBadge";
 import { useT } from "@/components/LocaleProvider";
 import { moduleIcon, NavIcon } from "@/components/module-icons";
 
@@ -14,6 +15,7 @@ export const studentLinks = [
   { href: "/student/routine", label: "Routine" },
   { href: "/student/attendance", label: "Attendance" },
   { href: "/student/notices", label: "Notices" },
+  { href: "/student/messages", label: "Messages" },
   { href: "/student/quiz", label: "Quiz & exam" },
   { href: "/student/results", label: "Results" },
   { href: "/student/course-plan", label: "Course plan" },
@@ -31,6 +33,7 @@ const groups = [
       "/student/routine",
       "/student/attendance",
       "/student/notices",
+      "/student/messages",
       "/student/quiz",
     ],
   },
@@ -194,6 +197,7 @@ export function StudentShell({
               </span>
             </Link>
             <div className="flex items-center gap-2">
+              <UnreadBadge href="/student/messages" />
               <LanguageSwitcher />
               <form action={signOut}>
                 <button
@@ -241,7 +245,8 @@ export function StudentShell({
             </p>
           </div>
           <div className="hidden text-right lg:block">
-            <div className="mb-2 flex justify-end">
+            <div className="mb-2 flex items-center justify-end gap-2">
+              <UnreadBadge href="/student/messages" />
               <LanguageSwitcher />
             </div>
             <p className="text-[11.5px] text-[#64748b]">

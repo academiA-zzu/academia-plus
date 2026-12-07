@@ -2133,6 +2133,20 @@ const phrases: Record<string, Translation> = {
     fr: "À risque",
   },
   Leave: { zh: "请假", bn: "ছুটি", ar: "الإجازة", fr: "Congé" },
+  Messages: { zh: "消息", bn: "বার্তা", ar: "الرسائل", fr: "Messages" },
+  Progress: { zh: "学习进度", bn: "অগ্রগতি", ar: "التقدّم", fr: "Progression" },
+  "Study progress": {
+    zh: "学习进度",
+    bn: "পড়াশোনার অগ্রগতি",
+    ar: "تقدّم الدراسة",
+    fr: "Progression des études",
+  },
+  "new messages": {
+    zh: "条新消息",
+    bn: "টি নতুন বার্তা",
+    ar: "رسائل جديدة",
+    fr: "nouveaux messages",
+  },
   Students: { zh: "学生", bn: "শিক্ষার্থী", ar: "الطلاب", fr: "Étudiants" },
   Staff: { zh: "教职工", bn: "কর্মী", ar: "الموظفون", fr: "Personnel" },
   Campus: {

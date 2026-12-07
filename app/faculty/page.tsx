@@ -11,6 +11,11 @@ import {
   getLeaveQueue,
   getRoster,
 } from "@/lib/staff";
+import {
+  getFacultyContacts,
+  messagingReady,
+  relativeTime,
+} from "@/lib/messaging";
 
 /**
  * The faculty landing screen.
@@ -73,6 +78,19 @@ export default async function FacultyPage() {
 
   const classCode = (id: string) =>
     classes.find((row) => row.id === id)?.code ?? "Class";
+
+  const messaging = await messagingReady(supabase);
+  const contacts = messaging
+    ? await getFacultyContacts(supabase, user.id, classIds)
+    : [];
+  const unreadMessages = contacts.reduce(
+    (sum, contact) => sum + contact.unread,
+    0,
+  );
+  const conversations = contacts
+    .filter((contact) => contact.last_at)
+    .sort((a, b) => (b.last_at ?? "").localeCompare(a.last_at ?? ""))
+    .slice(0, 4);
 
   return (
     <StaffShell
@@ -163,12 +181,20 @@ export default async function FacultyPage() {
           <Card
             title="Students below 75 %"
             action={
-              <Link
-                href="/faculty/at-risk"
-                className="text-[11.5px] font-medium text-[#1d4ed8] hover:underline"
-              >
-                Full list
-              </Link>
+              <span className="flex items-center gap-3">
+                <Link
+                  href="/faculty/progress"
+                  className="text-[11.5px] font-medium text-[#1d4ed8] hover:underline"
+                >
+                  Progress
+                </Link>
+                <Link
+                  href="/faculty/at-risk"
+                  className="text-[11.5px] font-medium text-[#1d4ed8] hover:underline"
+                >
+                  Full list
+                </Link>
+              </span>
             }
           >
             {atRisk.length === 0 ? (
@@ -203,6 +229,55 @@ export default async function FacultyPage() {
         </div>
 
         <div className="space-y-5">
+          <Card
+            title="Messages"
+            action={
+              <Link
+                href="/faculty/messages"
+                className="text-[11.5px] font-medium text-[#1d4ed8] hover:underline"
+              >
+                {unreadMessages > 0 ? `${unreadMessages} unread` : "Inbox"}
+              </Link>
+            }
+          >
+            {conversations.length === 0 ? (
+              <p className="text-[12.5px] leading-relaxed text-[#64748b]">
+                No student has written yet. When one does, the thread appears
+                here with a count of what you have not opened.
+              </p>
+            ) : (
+              <ul className="divide-y divide-[#f1f5f9]">
+                {conversations.map((contact) => (
+                  <li key={contact.id}>
+                    <Link
+                      href={`/faculty/messages?with=${contact.id}`}
+                      className="flex items-start justify-between gap-3 py-2.5 transition hover:bg-[#f8fafc]"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-[12.5px] font-medium text-[#1e293b]">
+                          {contact.full_name ?? contact.email}
+                        </span>
+                        <span className="mt-0.5 block truncate text-[11px] text-[#64748b]">
+                          {contact.last_body}
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        {contact.unread > 0 ? (
+                          <span className="tabular rounded-full bg-[#1d4ed8] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                            {contact.unread}
+                          </span>
+                        ) : null}
+                        <span className="mt-1 block text-[10px] text-[#94a3b8]">
+                          {relativeTime(contact.last_at)}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
           <Card
             title="Open sessions"
             action={

@@ -11,6 +11,8 @@ export const facultyLinks: StaffLink[] = [
   { href: "/faculty", label: "Today" },
   { href: "/faculty/classes", label: "Classes" },
   { href: "/faculty/attendance", label: "Attendance" },
+  { href: "/faculty/progress", label: "Progress" },
+  { href: "/faculty/messages", label: "Messages" },
   { href: "/faculty/notices", label: "Notices" },
   { href: "/faculty/leave", label: "Leave" },
   { href: "/faculty/at-risk", label: "At risk" },
@@ -19,11 +21,21 @@ export const facultyLinks: StaffLink[] = [
 export const facultyGroups: StaffGroup[] = [
   {
     label: "Teaching",
-    links: ["/faculty", "/faculty/classes", "/faculty/attendance"],
+    links: [
+      "/faculty",
+      "/faculty/classes",
+      "/faculty/attendance",
+      "/faculty/progress",
+    ],
   },
   {
     label: "Students",
-    links: ["/faculty/notices", "/faculty/leave", "/faculty/at-risk"],
+    links: [
+      "/faculty/messages",
+      "/faculty/notices",
+      "/faculty/leave",
+      "/faculty/at-risk",
+    ],
   },
 ];
 

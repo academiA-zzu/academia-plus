@@ -25,6 +25,7 @@ const icons: Record<string, string> = {
   "/student/map": "M9 21l-6-3V4l6 3 6-3 6 3v14l-6-3-6 3M9 7v14M15 4v14",
   "/student/notifications":
     "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9M10.5 20.5a2 2 0 0 0 3 0",
+  "/student/messages": "M4 5h16v10H9l-5 4zM8 8.5h8M8 11.5h5",
 };
 
 export function moduleIcon(href: string) {
@@ -45,6 +46,8 @@ const staffIcons: Record<string, string> = {
   "/faculty/leave":
     "M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 13h6M9 17h4",
   "/faculty/at-risk": "M4 20V11M10 20V4M16 20v-6M22 20H2",
+  "/faculty/messages": "M4 5h16v10H9l-5 4zM8 8.5h8M8 11.5h5",
+  "/faculty/progress": "M4 17l5-5 3 3 6-7M14 8h4v4",
   "/admin": "M4 20V9l8-5 8 5v11M9 20v-6h6v6M2 20h20",
   "/admin/people":
     "M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 4.5a3.5 3.5 0 0 1 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35",

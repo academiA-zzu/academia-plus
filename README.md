@@ -2,22 +2,22 @@
 
 **Smart Campus Student Support System** — one platform for students, faculty and administrators.
 
-| | |
-|---|---|
-| Course | Software Project Management (Dr. Hussain) |
-| Team | Nakhkhottro Mustafi (PM) · Asibur Rahman Siam · Kenza Fadel · Fahim MD Furkan Ahamed · Akibul Islam Imon |
-| Build window | 25 November → 20 December 2026 |
-| Stack | Next.js (App Router) · TypeScript · Tailwind · Supabase (Postgres + Auth + Storage) · Vercel |
+|              |                                                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------- |
+| Course       | Software Project Management (Dr. Hussain)                                                                |
+| Team         | Nakhkhottro Mustafi (PM) · Asibur Rahman Siam · Kenza Fadel · Fahim MD Furkan Ahamed · Akibul Islam Imon |
+| Build window | 25 November → 20 December 2026                                                                           |
+| Stack        | Next.js (App Router) · TypeScript · Tailwind · Supabase (Postgres + Auth + Storage) · Vercel             |
 
 ---
 
 ## What it does
 
-| Role | Can |
-|---|---|
-| **Student** | See attendance and the 75 % warning, read notices, submit leave with documents, add activity records, ask EMA questions, take quizzes |
+| Role        | Can                                                                                                                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Student** | See attendance and the 75 % warning, read notices, submit leave with documents, add activity records, ask EMA questions, take quizzes                                            |
 | **Faculty** | Open an attendance session with a rotating code, see the live list, publish notices and see read receipts, review leave requests, verify activities, build quizzes, view reports |
-| **Admin** | Manage users and roles, create classes, read the audit log |
+| **Admin**   | Manage users and roles, create classes, read the audit log                                                                                                                       |
 
 AI features (EMA assistant, notice summary, document pre-check, attendance risk) are
 assisted, never authoritative: every number comes from a database query, and a human makes
@@ -39,11 +39,11 @@ as `/signin?u=zzu` keeps its address across a refresh.
 The system is built for more than one university, so the sign-in asks three questions in
 order, and each answer is checked on the server:
 
-| Layer | Where | Question | Enforced by |
-|---|---|---|---|
-| 1 | left panel | Which university? | `lib/universities.ts` — the address must end in that university's domain |
-| 2 | right panel | Student, faculty or administrator? | Interface only; the dashboard is chosen from the role stored in the database |
-| 3 | right panel | Email and password | Supabase Auth, plus the domain rule from layer 1 |
+| Layer | Where       | Question                           | Enforced by                                                                  |
+| ----- | ----------- | ---------------------------------- | ---------------------------------------------------------------------------- |
+| 1     | left panel  | Which university?                  | `lib/universities.ts` — the address must end in that university's domain     |
+| 2     | right panel | Student, faculty or administrator? | Interface only; the dashboard is chosen from the role stored in the database |
+| 3     | right panel | Email and password                 | Supabase Auth, plus the domain rule from layer 1                             |
 
 All three layers are on one screen (`/signin`): search and pick a university on the left,
 then the role and the credentials on the right. The choices travel in the address
@@ -94,13 +94,13 @@ docs/                SPM and SRE deliverables
 
 `main` is protected. Nobody pushes to it. Every change arrives through a pull request.
 
-| Person | Branch | Owns |
-|---|---|---|
-| NK | `nk/auth` | Auth, roles, shell, deployment, security |
-| Fahim | `fahim/attendance` | Attendance engine, rotating code, quizzes |
-| Siam | `siam/notices` | Notices, read receipts, leave, uploads, docs |
-| Kenza | `kenza/ai` | EMA, summariser, document check, QA |
-| Akib | `akib/ui` | Design system, all dashboards |
+| Person | Branch             | Owns                                         |
+| ------ | ------------------ | -------------------------------------------- |
+| NK     | `nk/auth`          | Auth, roles, shell, deployment, security     |
+| Fahim  | `fahim/attendance` | Attendance engine, rotating code, quizzes    |
+| Siam   | `siam/notices`     | Notices, read receipts, leave, uploads, docs |
+| Kenza  | `kenza/ai`         | EMA, summariser, document check, QA          |
+| Akib   | `akib/ui`          | Design system, all dashboards                |
 
 Merge order on integration day: **Fahim → Siam → Akib → Kenza**.
 
@@ -147,12 +147,12 @@ rotated the same day.
 
 ## Milestones
 
-| | Date | Bar |
-|---|---|---|
-| M1 | 30 Nov | Live URL, three roles log in, schema frozen |
-| M2 | 7 Dec | The whole manual workflow works end to end |
-| M3 | 14 Dec | Every feature live; every AI feature has a tested fallback |
-| M4 | 20 Dec | Tested, documented, demo rehearsed, submitted |
+|     | Date   | Bar                                                        |
+| --- | ------ | ---------------------------------------------------------- |
+| M1  | 30 Nov | Live URL, three roles log in, schema frozen                |
+| M2  | 7 Dec  | The whole manual workflow works end to end                 |
+| M3  | 14 Dec | Every feature live; every AI feature has a tested fallback |
+| M4  | 20 Dec | Tested, documented, demo rehearsed, submitted              |
 
 ---
 
@@ -178,3 +178,27 @@ Course plan, Campus map and Alerts.
 
 `db/student-modules.sql` adds the routine, result, course-plan and building
 tables plus the geofence columns. Run it once in the Supabase SQL Editor.
+
+## Faculty and administrator areas
+
+`/faculty` answers three questions before anything else: what am I teaching, who
+is waiting on me, and whose attendance is slipping. `/admin` is the same shape
+for the whole university.
+
+- Attendance sessions issue a six-digit code in the browser and keep only its
+  SHA-256 hash. Reloading the console discards the code; the teacher issues a
+  new one.
+- **Study progress** (`/faculty/progress`) lists every student on the teacher's
+  rosters with attendance, approved leave, quiz attempts and a standing. Every
+  figure is counted from stored rows — an open session never lowers it, and a
+  quiz that was never set shows a dash, not a zero.
+- **Messages** (`/student/messages`, `/faculty/messages`) is a private thread
+  between one student and one teacher, one per class. The unread count appears
+  in both shells. A message cannot be edited or deleted once sent, and the
+  database refuses a thread between two people who do not share a class.
+- Every action re-checks ownership on the server — the class, the session or
+  the roster membership — on top of Row Level Security.
+
+`db/messaging.sql` adds the messages table, its policies and the guard that keeps
+a sent message unchangeable. Run it once in the Supabase SQL Editor. Until it is
+run the Messages screens say so and the rest of the system is unaffected.
