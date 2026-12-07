@@ -62,12 +62,18 @@ export default async function NotificationsPage() {
           {notifications.map((n) => (
             <li
               key={n.id}
-              className={`flex gap-3 rounded-[14px] border p-3.5 ${
+              className={`relative flex gap-3 overflow-hidden rounded-[14px] border p-3.5 ${
                 n.is_read
                   ? "border-[#e8ebef] bg-[#ffffff]"
-                  : "border-[#bfdbfe] bg-white shadow-[0_10px_26px_-24px_rgba(20,37,61,0.6)]"
+                  : "border-[#93c5fd] bg-[#eff6ff] shadow-[0_14px_30px_-24px_rgba(29,78,216,0.65)]"
               }`}
             >
+              {!n.is_read ? (
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 left-0 w-1 bg-[#1d4ed8]"
+                />
+              ) : null}
               <span
                 className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${
                   n.is_read
@@ -91,9 +97,16 @@ export default async function NotificationsPage() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[12.5px] font-medium text-[#1e293b]">
+                  <p
+                    className={`text-[12.5px] text-[#1e293b] ${n.is_read ? "font-medium" : "font-semibold"}`}
+                  >
                     {n.title}
                   </p>
+                  {!n.is_read ? (
+                    <span className="rounded-full bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">
+                      {t("New")}
+                    </span>
+                  ) : null}
                   <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#64748b]">
                     {n.kind}
                   </span>

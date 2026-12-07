@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { askEma } from "./actions";
 import { useT } from "@/components/LocaleProvider";
+import { EmaMark } from "@/components/EmaMark";
 
 type Message = {
   id: string;
@@ -90,10 +91,10 @@ function Answer({ text }: { text: string }) {
 function Avatar({ size = 32 }: { size?: number }) {
   return (
     <span
-      className="relative flex shrink-0 items-center justify-center rounded-full bg-[#0b1526] text-[#bfdbfe]"
+      className="relative flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
     >
-      <span className="display text-[13px] font-semibold leading-none">E</span>
+      <EmaMark size={size} className="rounded-full" />
       <span className="absolute bottom-0 right-0 h-2 w-2 rounded-full border-2 border-[#ffffff] bg-emerald-500" />
     </span>
   );
@@ -208,9 +209,7 @@ export function EmaChat({ name }: { name: string }) {
                 aria-hidden
                 className="absolute inset-0 rounded-full bg-[#1d4ed8]/10 blur-xl"
               />
-              <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-[#0b1526] text-[#bfdbfe] shadow-lg">
-                <span className="display text-[22px] font-semibold">E</span>
-              </span>
+              <EmaMark size={56} className="relative rounded-full shadow-lg" />
             </div>
             <p className="display mt-4 text-[19px] font-semibold text-[#0f172a]">
               {t("Good to see you, {name}.", { name: firstName })}

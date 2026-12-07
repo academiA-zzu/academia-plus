@@ -8,6 +8,7 @@ import {
 import { AttendanceRing } from "@/components/AttendanceRing";
 import { AttendanceForm } from "./AttendanceForm";
 import { AbsenceChart, type AbsenceRow } from "./AbsenceChart";
+import { InfoCard } from "@/components/InfoCard";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
 
@@ -141,7 +142,7 @@ export default async function AttendancePage() {
             )}
           </Card>
 
-          <Card title={t("How marking works")}>
+          <InfoCard title={t("How marking works")}>
             <ol className="space-y-3">
               {[
                 t(
@@ -165,7 +166,7 @@ export default async function AttendancePage() {
                 </li>
               ))}
             </ol>
-          </Card>
+          </InfoCard>
         </div>
       </div>
 

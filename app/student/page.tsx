@@ -7,6 +7,7 @@ import {
   StudentShell,
 } from "@/components/StudentShell";
 import { NavIcon, moduleIcon } from "@/components/module-icons";
+import { EmaMark } from "@/components/EmaMark";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
 import { AttendanceRing } from "@/components/AttendanceRing";
 import {
@@ -30,7 +31,13 @@ import {
   getContact,
   getStudentDocuments,
   programmeLabel,
+  kindLabel,
 } from "@/lib/student-records";
+import {
+  expiringDocuments,
+  notifyDocumentExpiries,
+} from "@/lib/document-alerts";
+import { DocumentExpiryPopup } from "@/components/DocumentExpiryPopup";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
 
@@ -160,6 +167,10 @@ export default async function StudentPage() {
     (d) => d.extract.type === "residence_permit",
   );
 
+  // A document expiring within a month warns the student and their teachers.
+  const expiring = expiringDocuments(identityDocuments);
+  if (expiring.length > 0) await notifyDocumentExpiries(supabase, user.id);
+
   const pct = stats?.percentage ?? null;
   const below = stats?.below_threshold ?? false;
   const todayLabel = new Date().toLocaleDateString(dateLocale(locale), {
@@ -176,6 +187,16 @@ export default async function StudentPage() {
       title={`${t(greeting)}, ${firstName}`}
       subtitle={`${todayLabel} · ${t("Teaching week {n}", { n: week })} · ${t("Zhengzhou time")}`}
     >
+      <DocumentExpiryPopup
+        items={expiring.map(({ document, days }) => ({
+          id: document.id,
+          kind: kindLabel(document.extract.type),
+          number: document.extract.number ?? null,
+          expires: documentDate(document.extract.expires_on) ?? "",
+          days,
+        }))}
+      />
+
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         {next ? (
           <NextClassCountdown
@@ -517,9 +538,13 @@ export default async function StudentPage() {
             href={item.href}
             className="group flex items-start gap-3 rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] p-3.5 transition hover:-translate-y-px hover:border-[#cbd5e1] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.55)]"
           >
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f1f5f9] text-[#1d4ed8] transition group-hover:bg-[#0b1526] group-hover:text-[#bfdbfe]">
-              <NavIcon path={moduleIcon(item.href)} />
-            </span>
+            {item.href === "/student/ema" ? (
+              <EmaMark size={36} className="mt-0.5 shrink-0 rounded-[10px]" />
+            ) : (
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f1f5f9] text-[#1d4ed8] transition group-hover:bg-[#0b1526] group-hover:text-[#bfdbfe]">
+                <NavIcon path={moduleIcon(item.href)} />
+              </span>
+            )}
             <span className="min-w-0">
               <span className="block text-[13px] font-medium text-[#1e293b]">
                 {t(item.title)}

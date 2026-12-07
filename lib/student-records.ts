@@ -37,6 +37,8 @@ export type DocumentExtract = {
   duration_of_each_stay?: string;
   passport_no?: string;
   notes?: string;
+  /** Set once the teachers of the student's classes have been told. */
+  faculty_notified?: boolean;
 };
 
 export type StudentDocument = {

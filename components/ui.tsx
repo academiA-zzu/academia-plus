@@ -27,7 +27,7 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-xl border border-[#e5e7eb] bg-white p-5 ${className}`}
+      className={`rounded-2xl border border-[#e5e7eb] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] ${className}`}
     >
       {title ? (
         <div className="mb-4 flex items-center justify-between gap-3">

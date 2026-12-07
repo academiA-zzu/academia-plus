@@ -1,3 +1,4 @@
+import { InfoCard } from "@/components/InfoCard";
 import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat, EmptyState } from "@/components/ui";
@@ -138,7 +139,7 @@ export default async function FacultyAttendancePage() {
         </div>
 
         <div className="space-y-5">
-          <Card title="How marking works">
+          <InfoCard title="How marking works">
             <ol className="space-y-3 text-[11.5px] leading-relaxed text-[#475569]">
               <li>
                 <span className="font-semibold text-[#1e293b]">
@@ -169,7 +170,7 @@ export default async function FacultyAttendancePage() {
                 percentage stays honest.
               </li>
             </ol>
-          </Card>
+          </InfoCard>
 
           <Card title="Recent sessions">
             {sessions.length === 0 ? (
