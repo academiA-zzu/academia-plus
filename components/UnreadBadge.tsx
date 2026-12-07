@@ -44,7 +44,7 @@ export function UnreadBadge({ href }: { href: string }) {
       className="inline-flex items-center gap-1.5 rounded-full border border-[#bfdbfe] bg-[#eff6ff] px-2.5 py-1 text-[11px] font-medium text-[#1d4ed8] transition hover:bg-[#dbeafe]"
     >
       <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#1d4ed8]" />
-      {count} {t("new messages")}
+      {count} {count === 1 ? t("new message") : t("new messages")}
     </Link>
   );
 }

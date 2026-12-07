@@ -2147,6 +2147,12 @@ const phrases: Record<string, Translation> = {
     ar: "رسائل جديدة",
     fr: "nouveaux messages",
   },
+  "new message": {
+    zh: "条新消息",
+    bn: "টি নতুন বার্তা",
+    ar: "رسالة جديدة",
+    fr: "nouveau message",
+  },
   Students: { zh: "学生", bn: "শিক্ষার্থী", ar: "الطلاب", fr: "Étudiants" },
   Staff: { zh: "教职工", bn: "কর্মী", ar: "الموظفون", fr: "Personnel" },
   Campus: {
