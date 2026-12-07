@@ -45,11 +45,11 @@ export function LanguageSwitcher({
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label="Language"
+        aria-label={`${locale.toUpperCase()} — Language`}
         className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[11px] transition ${
           onDark
             ? "border-white/20 text-white/75 hover:bg-white/10 hover:text-white"
-            : "border-[#e2e8f0] text-[#64748b] hover:bg-[#f8fafc] hover:text-[#0f172a]"
+            : "border-[#e2e8f0] text-[#475569] hover:bg-[#f8fafc] hover:text-[#0f172a]"
         }`}
       >
         <svg
@@ -107,7 +107,7 @@ export function LanguageSwitcher({
                 >
                   <span className="flex flex-col">
                     <span>{meta.native}</span>
-                    <span className="text-[9.5px] text-[#94a3b8]">
+                    <span className="text-[9.5px] text-[#64748b]">
                       {meta.label}
                     </span>
                   </span>

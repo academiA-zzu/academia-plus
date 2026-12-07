@@ -36,7 +36,7 @@ export function AbsenceChart({ rows }: { rows: AbsenceRow[] }) {
                 >
                   {row.missed} missed
                 </span>
-                <span className="text-[#b0b8c3]"> · </span>
+                <span className="text-[#64748b]"> · </span>
                 {row.attended} attended
               </p>
             </div>
@@ -52,7 +52,7 @@ export function AbsenceChart({ rows }: { rows: AbsenceRow[] }) {
                 title={`${row.missed} missed`}
               />
             </div>
-            <p className="mt-1 text-[10px] text-[#94a3b8]">
+            <p className="mt-1 text-[10px] text-[#64748b]">
               {total} sessions held
             </p>
           </div>

@@ -78,7 +78,7 @@ export default async function StudentMessagesPage({
                           >
                             {contact.full_name ?? contact.email}
                           </p>
-                          <p className="truncate text-[10.5px] text-[#8a94a3]">
+                          <p className="truncate text-[10.5px] text-[#64748b]">
                             {contact.class_code}
                           </p>
                         </div>
@@ -92,7 +92,7 @@ export default async function StudentMessagesPage({
                         {contact.last_body ?? "No messages yet"}
                       </p>
                       {contact.last_at ? (
-                        <p className="mt-0.5 text-[10px] text-[#94a3b8]">
+                        <p className="mt-0.5 text-[10px] text-[#64748b]">
                           {relativeTime(contact.last_at)}
                         </p>
                       ) : null}

@@ -89,7 +89,7 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
             {tab.label}
             <span
               className={`ml-1.5 tabular text-[10px] ${
-                filter === tab.key ? "text-white/55" : "text-[#94a3b8]"
+                filter === tab.key ? "text-white/55" : "text-[#64748b]"
               }`}
             >
               {tab.count}
@@ -113,7 +113,7 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
                   <h3 className="text-[13px] font-semibold text-[#0f172a]">
                     {t("Semester {n}", { n: semester })}
                   </h3>
-                  <span className="text-[11px] text-[#8a94a3]">
+                  <span className="text-[11px] text-[#64748b]">
                     {t("{n} courses · {c} credits", {
                       n: rows.length,
                       c: coursePlanCredits(rows),
@@ -137,7 +137,7 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
                     key={course.code}
                     className="grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-2.5 sm:grid-cols-[64px_1fr_54px_118px]"
                   >
-                    <span className="tabular hidden text-[11px] text-[#94a3b8] sm:block">
+                    <span className="tabular hidden text-[11px] text-[#64748b] sm:block">
                       {course.code}
                     </span>
                     <div className="min-w-0">
@@ -145,7 +145,7 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
                         {course.name}
                       </p>
                       {course.school ? (
-                        <p className="truncate text-[10.5px] text-[#8a94a3]">
+                        <p className="truncate text-[10.5px] text-[#64748b]">
                           {course.school}
                         </p>
                       ) : null}
@@ -154,7 +154,7 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
                       {course.credit}
                     </p>
                     <div className="flex items-center justify-end gap-2">
-                      <span className="tabular text-[11px] text-[#8a94a3] sm:hidden">
+                      <span className="tabular text-[11px] text-[#64748b] sm:hidden">
                         {course.credit} {t("credits")}
                       </span>
                       <span

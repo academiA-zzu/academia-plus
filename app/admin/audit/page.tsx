@@ -102,7 +102,7 @@ export default async function AdminAuditPage() {
         </Card>
       </div>
 
-      <p className="mt-4 text-[11px] leading-relaxed text-[#94a3b8]">
+      <p className="mt-4 text-[11px] leading-relaxed text-[#64748b]">
         The table has an insert policy for signed-in users and a read policy for
         administrators. There is deliberately no update or delete policy, so the
         database itself refuses to rewrite history.

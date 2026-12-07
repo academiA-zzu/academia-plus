@@ -43,7 +43,7 @@ export default async function NoticesPage() {
       )}
     >
       <div className="mb-3 flex items-center justify-between">
-        <p className="text-[11px] text-[#8a94a3]">
+        <p className="text-[11px] text-[#64748b]">
           {t("{n} published", { n: notices?.length ?? 0 })}
         </p>
         {unread > 0 ? (

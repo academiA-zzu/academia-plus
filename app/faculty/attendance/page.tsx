@@ -185,7 +185,7 @@ export default async function FacultyAttendancePage() {
                         <p className="truncate text-[12px] font-medium text-[#1e293b]">
                           {session.topic ?? "Class session"}
                         </p>
-                        <p className="tabular text-[10.5px] text-[#8a94a3]">
+                        <p className="tabular text-[10.5px] text-[#64748b]">
                           {classes.find((k) => k.id === session.class_id)
                             ?.code ?? "Class"}{" "}
                           · {formatDay(session.session_date)}

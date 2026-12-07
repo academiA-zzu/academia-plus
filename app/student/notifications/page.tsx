@@ -41,7 +41,7 @@ export default async function NotificationsPage() {
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <p className="text-[11px] text-[#8a94a3]">
+          <p className="text-[11px] text-[#64748b]">
             {t("{n} alerts", { n: notifications?.length ?? 0 })}
           </p>
           {unread > 0 ? (
@@ -71,7 +71,7 @@ export default async function NotificationsPage() {
               <span
                 className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${
                   n.is_read
-                    ? "bg-[#f1f5f9] text-[#94a3b8]"
+                    ? "bg-[#f1f5f9] text-[#64748b]"
                     : "bg-[#eff6ff] text-[#1d4ed8]"
                 }`}
               >
@@ -94,7 +94,7 @@ export default async function NotificationsPage() {
                   <p className="text-[12.5px] font-medium text-[#1e293b]">
                     {n.title}
                   </p>
-                  <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#94a3b8]">
+                  <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#64748b]">
                     {n.kind}
                   </span>
                 </div>
@@ -103,7 +103,7 @@ export default async function NotificationsPage() {
                     {n.body}
                   </p>
                 ) : null}
-                <p className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#94a3b8]">
+                <p className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#64748b]">
                   {new Date(n.created_at).toLocaleString(dateLocale(locale), {
                     timeZone: "Asia/Shanghai",
                     day: "numeric",

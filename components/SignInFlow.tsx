@@ -713,7 +713,7 @@ function CredentialStep({
             aria-pressed={showPassword}
             aria-label={
               showPassword
-                ? t("Password is visible for 3 seconds")
+                ? t("Hide password — visible for 3 seconds")
                 : t("Show password for 3 seconds")
             }
             className="absolute inset-y-0 right-1 my-auto h-7 rounded-md px-2 text-xs font-medium text-[#0b4a8f] transition hover:bg-[#0b4a8f]/10"

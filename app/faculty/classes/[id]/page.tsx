@@ -101,7 +101,7 @@ export default async function FacultyClassPage({
           ← All classes
         </Link>
         <span className="text-[#cbd5e1]">/</span>
-        <span className="tabular text-[11.5px] text-[#8a94a3]">
+        <span className="tabular text-[11.5px] text-[#64748b]">
           {klass.code as string}
         </span>
         {klass.is_active ? (
@@ -136,7 +136,7 @@ export default async function FacultyClassPage({
         <Card
           title="Roster"
           action={
-            <span className="tabular text-[11px] text-[#8a94a3]">
+            <span className="tabular text-[11px] text-[#64748b]">
               {roster.length} students
             </span>
           }
@@ -152,16 +152,16 @@ export default async function FacultyClassPage({
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#e5e7eb]">
-                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     Student
                   </th>
-                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     Attended
                   </th>
-                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     Rate
                   </th>
-                  <th className="pb-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                  <th className="pb-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     Action
                   </th>
                 </tr>
@@ -182,13 +182,13 @@ export default async function FacultyClassPage({
                         <p className="text-[12.5px] font-medium text-[#1e293b]">
                           {student.full_name ?? "Unnamed student"}
                         </p>
-                        <p className="tabular text-[10.5px] text-[#8a94a3]">
+                        <p className="tabular text-[10.5px] text-[#64748b]">
                           {student.student_no ?? student.email}
                         </p>
                       </td>
                       <td className="tabular py-2.5 pr-3 text-[11.5px] text-[#475569]">
                         {student.held === 0 ? (
-                          <span className="text-[#94a3b8]">No sessions</span>
+                          <span className="text-[#64748b]">No sessions</span>
                         ) : (
                           <>
                             {student.attended} / {student.held}
@@ -214,7 +214,7 @@ export default async function FacultyClassPage({
                           </span>
                         </div>
                         {student.below && recover > 0 ? (
-                          <p className="mt-0.5 text-[10px] text-[#94a3b8]">
+                          <p className="mt-0.5 text-[10px] text-[#64748b]">
                             {recover} attended in a row to recover
                           </p>
                         ) : null}
@@ -260,7 +260,7 @@ export default async function FacultyClassPage({
                 placeholder="student@zzu.edu.cn"
                 className={field}
               />
-              <p className="mt-2 text-[10.5px] leading-relaxed text-[#94a3b8]">
+              <p className="mt-2 text-[10.5px] leading-relaxed text-[#64748b]">
                 The address must belong to an existing student account at this
                 university.
               </p>
@@ -291,7 +291,7 @@ export default async function FacultyClassPage({
                         <p className="truncate text-[12px] font-medium text-[#1e293b]">
                           {session.topic ?? "Class session"}
                         </p>
-                        <p className="tabular text-[10.5px] text-[#8a94a3]">
+                        <p className="tabular text-[10.5px] text-[#64748b]">
                           {formatDay(session.session_date)}
                         </p>
                       </div>
@@ -319,19 +319,19 @@ export default async function FacultyClassPage({
           <Card title="Class details">
             <dl className="space-y-2 text-[11.5px]">
               <div className="flex justify-between gap-3">
-                <dt className="text-[#8a94a3]">Code</dt>
+                <dt className="text-[#64748b]">Code</dt>
                 <dd className="tabular font-medium text-[#334155]">
                   {klass.code as string}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-[#8a94a3]">Semester</dt>
+                <dt className="text-[#64748b]">Semester</dt>
                 <dd className="text-right font-medium text-[#334155]">
                   {(klass.semester as string) ?? "—"}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-[#8a94a3]">Created</dt>
+                <dt className="text-[#64748b]">Created</dt>
                 <dd className="text-right font-medium text-[#334155]">
                   {formatStamp((klass.created_at as string) ?? null)}
                 </dd>

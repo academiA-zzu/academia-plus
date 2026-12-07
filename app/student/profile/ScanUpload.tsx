@@ -47,7 +47,7 @@ export function ScanUpload({
           {pending ? "Uploading…" : hasScan ? "Replace scan" : "Attach scan"}
         </button>
       </div>
-      <p className="mt-1.5 text-[10.5px] text-[#8a94a3]">
+      <p className="mt-1.5 text-[10.5px] text-[#64748b]">
         PDF, JPG or PNG, up to 8 MB. Only you and an administrator can open it.
       </p>
       {message ? (

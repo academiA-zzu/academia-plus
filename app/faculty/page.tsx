@@ -192,7 +192,7 @@ export default async function FacultyPage() {
                           {klass.name}
                         </span>
                       </span>
-                      <span className="tabular shrink-0 text-right text-[11.5px] text-[#8a94a3]">
+                      <span className="tabular shrink-0 text-right text-[11.5px] text-[#64748b]">
                         {klass.students} students
                         <span className="block">{klass.sessions} sessions</span>
                       </span>
@@ -239,7 +239,7 @@ export default async function FacultyPage() {
                       <span className="block truncate text-[12.5px] font-medium text-[#1e293b]">
                         {student.full_name ?? student.email}
                       </span>
-                      <span className="tabular block text-[11px] text-[#8a94a3]">
+                      <span className="tabular block text-[11px] text-[#64748b]">
                         {student.student_no ?? student.email}
                       </span>
                     </span>
@@ -292,7 +292,7 @@ export default async function FacultyPage() {
                             {contact.unread}
                           </span>
                         ) : null}
-                        <span className="mt-1 block text-[10px] text-[#94a3b8]">
+                        <span className="mt-1 block text-[10px] text-[#64748b]">
                           {relativeTime(contact.last_at)}
                         </span>
                       </span>
@@ -314,7 +314,7 @@ export default async function FacultyPage() {
                   hidden={{}}
                 />
               ) : (
-                <span className="text-[11px] text-[#8a94a3]">
+                <span className="text-[11px] text-[#64748b]">
                   {unreadAlerts === 0 ? "Nothing unread" : ""}
                 </span>
               )
@@ -351,7 +351,7 @@ export default async function FacultyPage() {
                             {alert.body}
                           </p>
                         ) : null}
-                        <p className="mt-1 flex items-center gap-2 text-[10px] text-[#94a3b8]">
+                        <p className="mt-1 flex items-center gap-2 text-[10px] text-[#64748b]">
                           {formatStamp(alert.created_at)}
                           {alert.link ? (
                             <Link
@@ -434,7 +434,7 @@ export default async function FacultyPage() {
                       {formatDay(request.from_date)} →{" "}
                       {formatDay(request.to_date)}
                     </p>
-                    <p className="mt-0.5 text-[11px] capitalize text-[#8a94a3]">
+                    <p className="mt-0.5 text-[11px] capitalize text-[#64748b]">
                       {request.type} leave
                     </p>
                   </li>
@@ -466,7 +466,7 @@ export default async function FacultyPage() {
                     <p className="truncate text-[12.5px] font-medium text-[#1e293b]">
                       {notice.title}
                     </p>
-                    <p className="tabular mt-0.5 text-[11px] text-[#8a94a3]">
+                    <p className="tabular mt-0.5 text-[11px] text-[#64748b]">
                       {classCode(notice.class_id)} ·{" "}
                       {formatStamp(notice.published_at)}
                     </p>
@@ -478,7 +478,7 @@ export default async function FacultyPage() {
         </div>
       </div>
 
-      <p className="mt-6 text-[11px] leading-relaxed text-[#94a3b8]">
+      <p className="mt-6 text-[11px] leading-relaxed text-[#475569]">
         Attendance is attended ÷ held, counted over closed sessions. A student
         below {ATTENDANCE_THRESHOLD} % is flagged for a conversation, not
         punished automatically.

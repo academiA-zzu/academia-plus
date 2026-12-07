@@ -101,7 +101,7 @@ export default async function FacultyLeavePage() {
                         <p className="text-[13px] font-semibold text-[#0f172a]">
                           {request.student?.full_name ?? "Student"}
                         </p>
-                        <p className="tabular text-[10.5px] text-[#8a94a3]">
+                        <p className="tabular text-[10.5px] text-[#64748b]">
                           {request.student?.student_no ??
                             request.student?.email}{" "}
                           · {request.class_code ?? "No class"} ·{" "}
@@ -115,7 +115,7 @@ export default async function FacultyLeavePage() {
 
                     <dl className="mt-3 grid gap-2 text-[11.5px] sm:grid-cols-3">
                       <div>
-                        <dt className="text-[10px] uppercase tracking-wider text-[#8a94a3]">
+                        <dt className="text-[10px] uppercase tracking-wider text-[#64748b]">
                           From
                         </dt>
                         <dd className="tabular font-medium text-[#334155]">
@@ -123,7 +123,7 @@ export default async function FacultyLeavePage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] uppercase tracking-wider text-[#8a94a3]">
+                        <dt className="text-[10px] uppercase tracking-wider text-[#64748b]">
                           To
                         </dt>
                         <dd className="tabular font-medium text-[#334155]">
@@ -131,12 +131,12 @@ export default async function FacultyLeavePage() {
                         </dd>
                       </div>
                       <div>
-                        <dt className="text-[10px] uppercase tracking-wider text-[#8a94a3]">
+                        <dt className="text-[10px] uppercase tracking-wider text-[#64748b]">
                           Attachment
                         </dt>
                         <dd className="text-[11.5px] font-medium">
                           {docs.length === 0 ? (
-                            <span className="text-[#94a3b8]">None</span>
+                            <span className="text-[#64748b]">None</span>
                           ) : (
                             docs.map((doc) => (
                               <a
@@ -218,16 +218,16 @@ export default async function FacultyLeavePage() {
               <table className="w-full border-collapse text-left">
                 <thead>
                   <tr className="border-b border-[#e5e7eb]">
-                    <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                    <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                       Student
                     </th>
-                    <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                    <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                       Dates
                     </th>
-                    <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                    <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                       Status
                     </th>
-                    <th className="pb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                    <th className="pb-2 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                       Note
                     </th>
                   </tr>
@@ -242,7 +242,7 @@ export default async function FacultyLeavePage() {
                         <p className="text-[12px] font-medium text-[#1e293b]">
                           {request.student?.full_name ?? "Student"}
                         </p>
-                        <p className="tabular text-[10px] text-[#8a94a3]">
+                        <p className="tabular text-[10px] text-[#64748b]">
                           {request.class_code ?? "—"}
                         </p>
                       </td>

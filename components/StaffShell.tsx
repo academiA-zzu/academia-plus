@@ -72,7 +72,7 @@ export function StaffShell({
         </Link>
 
         <div className="mx-2 mt-5 border-y border-[#eef0f3] py-3">
-          <p className="text-[11px] text-[#8a94a3]">{t("Signed in at")}</p>
+          <p className="text-[11px] text-[#64748b]">{t("Signed in at")}</p>
           <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-[#1e293b]">
             {profile.university ?? t("University")}
           </p>
@@ -84,7 +84,7 @@ export function StaffShell({
         >
           {groups.map((group) => (
             <div key={group.label}>
-              <p className="px-2.5 text-[11px] font-medium text-[#8a94a3]">
+              <p className="px-2.5 text-[11px] font-medium text-[#64748b]">
                 {t(group.label)}
               </p>
               <ul className="mt-1.5 space-y-0.5">
@@ -105,7 +105,7 @@ export function StaffShell({
                       >
                         <span
                           className={
-                            active ? "text-[#1d4ed8]" : "text-[#8a94a3]"
+                            active ? "text-[#1d4ed8]" : "text-[#64748b]"
                           }
                         >
                           <NavIcon path={staffIcon(href)} />
@@ -129,7 +129,7 @@ export function StaffShell({
               <p className="truncate text-[12.5px] font-medium leading-tight text-[#1e293b]">
                 {profile.full_name}
               </p>
-              <p className="tabular text-[10.5px] text-[#8a94a3]">
+              <p className="tabular text-[10.5px] text-[#64748b]">
                 {profile.staff_no ?? t("Staff")}
               </p>
             </div>
@@ -183,7 +183,7 @@ export function StaffShell({
               </form>
             </div>
           </div>
-          <p className="mt-2 text-[10.5px] text-[#8a94a3]">
+          <p className="mt-2 text-[10.5px] text-[#64748b]">
             <ChinaClock />
           </p>
         </header>
@@ -214,7 +214,7 @@ export function StaffShell({
             <h1 className="display text-[24px] font-semibold leading-tight tracking-tight text-[#0f172a] sm:text-[28px]">
               {t(title)}
             </h1>
-            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#64748b]">
+            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#475569]">
               {t(subtitle)}
             </p>
           </div>
@@ -247,7 +247,7 @@ export function StaffShell({
               <p className="text-[12px] font-semibold text-[#334155]">
                 {t("About AcademiA+")}
               </p>
-              <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#64748b]">
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#475569]">
                 {t(
                   "AcademiA+ is one login for the whole campus day: attendance, routine, notices, leave documents, quizzes, results, a campus map and EMA — built by five Software Engineering students at Zhengzhou University. Numbers on this page are counted from the database, never estimated.",
                 )}

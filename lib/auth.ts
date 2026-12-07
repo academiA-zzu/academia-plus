@@ -10,6 +10,8 @@ export type Profile = {
   student_no: string | null;
   staff_no: string | null;
   department: string | null;
+  /** Private storage path of the profile photo, if one was uploaded. */
+  avatar_url?: string | null;
   /** Which university the account belongs to. Null until the column is filled. */
   university?: string | null;
 };

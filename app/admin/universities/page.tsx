@@ -120,7 +120,7 @@ export default async function AdminUniversitiesPage() {
                 ["Classes", university.classes],
               ].map(([label, value]) => (
                 <div key={label as string}>
-                  <dt className="text-[9.5px] uppercase tracking-wider text-[#94a3b8]">
+                  <dt className="text-[9.5px] uppercase tracking-wider text-[#64748b]">
                     {label}
                   </dt>
                   <dd className="tabular mt-0.5 text-[15px] font-semibold text-[#0f172a]">

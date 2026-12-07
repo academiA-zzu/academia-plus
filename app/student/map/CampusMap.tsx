@@ -793,7 +793,7 @@ export function CampusMap({
             <button
               type="button"
               onClick={() => copyText(coords)}
-              className="tabular text-[10.5px] text-[#8a94a3] underline decoration-dotted underline-offset-2 transition hover:text-[#1d4ed8]"
+              className="tabular text-[10.5px] text-[#64748b] underline decoration-dotted underline-offset-2 transition hover:text-[#1d4ed8]"
               title={t("Copy coordinates")}
             >
               {copied ? t("Copied") : coords}
@@ -826,7 +826,7 @@ export function CampusMap({
               <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" />
               {t("Your location")}
               {coords ? (
-                <span className="tabular text-[10px] text-[#94a3b8]">
+                <span className="tabular text-[10px] text-[#64748b]">
                   {coords}
                 </span>
               ) : null}
@@ -834,7 +834,7 @@ export function CampusMap({
           )}
 
           <div className="mt-3 rounded-lg border border-[#eef0f3] px-3 py-2.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#94a3b8]">
+            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#64748b]">
               {t("Destination")}
             </p>
             <p className="mt-0.5 text-[12.5px] font-medium text-[#1e293b]">
@@ -856,7 +856,7 @@ export function CampusMap({
               type="button"
               disabled={!me || !destination || routing !== null}
               onClick={() => fetchRoute("foot")}
-              className={`rounded-lg border px-3 py-2 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:border-[#e5e7eb] disabled:bg-white disabled:text-[#94a3b8] ${
+              className={`rounded-lg border px-3 py-2 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:border-[#e5e7eb] disabled:bg-white disabled:text-[#64748b] ${
                 route?.mode === "foot"
                   ? "border-[#1d4ed8] bg-[#eff6ff] text-[#1d4ed8]"
                   : "border-[#e5e7eb] text-[#475569] enabled:hover:border-[#1d4ed8] enabled:hover:text-[#1d4ed8]"
@@ -870,7 +870,7 @@ export function CampusMap({
               type="button"
               disabled={!me || !destination || routing !== null}
               onClick={() => fetchRoute("bike")}
-              className={`rounded-lg border px-3 py-2 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:border-[#e5e7eb] disabled:bg-white disabled:text-[#94a3b8] ${
+              className={`rounded-lg border px-3 py-2 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:border-[#e5e7eb] disabled:bg-white disabled:text-[#64748b] ${
                 route?.mode === "bike"
                   ? "border-[#b45309] bg-amber-50 text-[#92400e]"
                   : "border-[#e5e7eb] text-[#475569] enabled:hover:border-[#b45309] enabled:hover:text-[#92400e]"
@@ -883,7 +883,7 @@ export function CampusMap({
           {route ? (
             <p className="mt-3 text-[15px] font-semibold text-[#0f172a]">
               {distanceLabel}
-              <span className="mx-1.5 font-normal text-[#94a3b8]">·</span>
+              <span className="mx-1.5 font-normal text-[#64748b]">·</span>
               <span className="text-[12px] font-medium text-[#475569]">
                 {timeLabel}
               </span>
@@ -891,7 +891,7 @@ export function CampusMap({
           ) : null}
 
           {route?.mode === "bike" ? (
-            <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#8a94a3]">
+            <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#64748b]">
               {t(
                 "Bike paths, not e-bike law: the route uses OpenStreetMap's bicycle profile. Check campus rules before riding.",
               )}
@@ -904,7 +904,7 @@ export function CampusMap({
             <h2 className="text-[13px] font-semibold text-[#1e293b]">
               {t("Campus places")}
             </h2>
-            <span className="text-[10.5px] text-[#8a94a3]">
+            <span className="text-[10.5px] text-[#64748b]">
               {t("{n} on the map", { n: placed.length })}
             </span>
           </div>
@@ -917,7 +917,7 @@ export function CampusMap({
               setLimit(14);
             }}
             placeholder={t("Search a building, place or room")}
-            className="mt-3 w-full rounded-lg border border-[#e5e7eb] bg-white px-2.5 py-2 text-[12px] text-[#1e293b] placeholder:text-[#94a3b8]"
+            className="mt-3 w-full rounded-lg border border-[#e5e7eb] bg-white px-2.5 py-2 text-[12px] text-[#1e293b] placeholder:text-[#64748b]"
           />
 
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -977,7 +977,7 @@ export function CampusMap({
                       />
                       <span className="truncate">{place.name}</span>
                     </p>
-                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#8a94a3]">
+                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-[#64748b]">
                       {[place.nameZh, (place.rooms ?? []).join(" · ")]
                         .filter(Boolean)
                         .join(" · ")}
@@ -1024,7 +1024,7 @@ export function CampusMap({
 
           {pending.length > 0 ? (
             <div className="mt-3 border-t border-[#eef0f3] pt-3">
-              <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#94a3b8]">
+              <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#64748b]">
                 {t("Not placed yet")}
               </p>
               {pending.map((place) => {
@@ -1035,11 +1035,11 @@ export function CampusMap({
                   <div key={place.id} className="mt-2">
                     <p className="text-[12px] font-medium text-[#1e293b]">
                       {place.name}
-                      <span className="ml-1.5 text-[10.5px] font-normal text-[#8a94a3]">
+                      <span className="ml-1.5 text-[10.5px] font-normal text-[#64748b]">
                         {place.nameZh}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-[10.5px] text-[#8a94a3]">
+                    <p className="mt-0.5 text-[10.5px] text-[#64748b]">
                       {(place.rooms ?? []).join(" · ")}
                     </p>
                     {noted ? (

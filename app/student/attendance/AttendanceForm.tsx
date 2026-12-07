@@ -70,7 +70,7 @@ export function AttendanceForm() {
         >
           {t("Class code")}
         </label>
-        <span className="text-[10.5px] text-[#8a94a3]">
+        <span className="text-[10.5px] text-[#64748b]">
           {t("Changes every 30 seconds")}
         </span>
       </div>

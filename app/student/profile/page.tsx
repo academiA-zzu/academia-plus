@@ -12,6 +12,7 @@ import {
   getContact,
   getStudentDocuments,
   kindLabel,
+  programmeLabel,
   type StudentDocument,
 } from "@/lib/student-records";
 import { ZZU_UNIVERSITY, zzuCoursePlan } from "@/lib/zzu-data";
@@ -28,13 +29,13 @@ function Field({
 }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-[#f1f4f7] py-1.5 last:border-0">
-      <span className="shrink-0 text-[11px] text-[#8a94a3]">{label}</span>
+      <span className="shrink-0 text-[11px] text-[#64748b]">{label}</span>
       <span className="text-right text-[12px] font-medium text-[#1e293b]">
         {value ?? (
-          <span className="font-normal text-[#b0b8c3]">Not on file</span>
+          <span className="font-normal text-[#64748b]">Not on file</span>
         )}
         {hint ? (
-          <span className="block text-[10.5px] font-normal text-[#8a94a3]">
+          <span className="block text-[10.5px] font-normal text-[#64748b]">
             {hint}
           </span>
         ) : null}
@@ -134,7 +135,7 @@ function DocumentCard({ document }: { document: StudentDocument }) {
       ) : null}
 
       <div className="mt-3 flex items-center justify-between gap-3 text-[11px]">
-        <span className="text-[#8a94a3]">
+        <span className="text-[#64748b]">
           {document.file_path ? "Scan attached" : "Details only — no scan yet"}
         </span>
         {document.file_path ? (
@@ -180,12 +181,41 @@ export default async function ProfilePage() {
       title="Profile & documents"
       subtitle="Your contact details, passport and visa. Every student in your class sees this same page; only the records differ."
     >
+      <div className="mb-4 flex items-center gap-4 rounded-xl border border-[#e5e7eb] bg-white p-5">
+        {contact.avatar_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={contact.avatar_url}
+            alt={contact.full_name ?? "Profile photo"}
+            className="h-20 w-20 shrink-0 rounded-full border border-[#e5e7eb] object-cover"
+          />
+        ) : (
+          <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#eff6ff] text-[22px] font-semibold text-[#1d4ed8]">
+            {(contact.full_name ?? "S").slice(0, 1)}
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="truncate text-[18px] font-semibold text-[#0f172a]">
+            {contact.full_name}
+          </p>
+          <p className="mt-0.5 text-[12.5px] text-[#475569]">
+            {programmeLabel(contact)}
+          </p>
+          <p className="mt-0.5 text-[11.5px] text-[#64748b]">
+            {profile.university === ZZU_UNIVERSITY
+              ? `Semester ${zzuCoursePlan.currentSemester} of 8 · Autumn 2026 · `
+              : ""}
+            {contact.student_no}
+          </p>
+        </div>
+      </div>
+
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.35fr]">
         <div className="space-y-4">
           <Card title="Contact">
             <Field label="Full name" value={contact.full_name} />
             <Field label="Student ID" value={contact.student_no} />
-            <Field label="Programme" value={contact.department} />
+            <Field label="Programme" value={programmeLabel(contact)} />
             {profile.university === ZZU_UNIVERSITY ? (
               <Field
                 label="Current semester"
@@ -195,7 +225,7 @@ export default async function ProfilePage() {
             <Field label="University" value={contact.university} />
             <Field label="Email" value={contact.email} />
             <Field label="Phone" value={contact.phone} />
-            <p className="mt-3 text-[10.5px] leading-relaxed text-[#8a94a3]">
+            <p className="mt-3 text-[10.5px] leading-relaxed text-[#64748b]">
               Contact details come from your university record. Ask an
               administrator to correct them if anything is wrong.
             </p>

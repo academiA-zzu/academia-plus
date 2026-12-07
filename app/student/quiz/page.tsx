@@ -151,7 +151,7 @@ export default async function QuizPage() {
                         <p className="truncate text-[12.5px] font-medium text-[#1e293b]">
                           {quiz.title}
                         </p>
-                        <p className="mt-0.5 text-[10.5px] text-[#8a94a3]">
+                        <p className="mt-0.5 text-[10.5px] text-[#64748b]">
                           {
                             (
                               quiz.classes as unknown as {

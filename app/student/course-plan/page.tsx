@@ -123,13 +123,13 @@ export default async function CoursePlanPage() {
                 [t("In progress"), taking, t("credits")],
               ].map(([label, value, unit]) => (
                 <div key={String(label)}>
-                  <p className="text-[9.5px] uppercase tracking-[0.16em] text-white/40">
+                  <p className="text-[9.5px] uppercase tracking-[0.16em] text-white/60">
                     {label}
                   </p>
                   <p className="tabular display mt-1 text-[26px] font-semibold leading-none">
                     {value}
                   </p>
-                  <p className="mt-0.5 text-[10px] text-white/35">{unit}</p>
+                  <p className="mt-0.5 text-[10px] text-white/55">{unit}</p>
                 </div>
               ))}
             </div>
@@ -141,7 +141,7 @@ export default async function CoursePlanPage() {
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p className="mt-1.5 text-[10px] text-white/40">
+              <p className="mt-1.5 text-[10px] text-white/60">
                 {t("{n}% of required credits completed.", { n: progress })}
               </p>
             </div>
@@ -153,7 +153,7 @@ export default async function CoursePlanPage() {
             </Card>
           </div>
 
-          <p className="mt-3 text-[10.5px] leading-relaxed text-[#8a94a3]">
+          <p className="mt-3 text-[10.5px] leading-relaxed text-[#64748b]">
             {t(
               "A semester is marked completed because it is before your current semester — no marks are shown here, and none are invented. Grades appear on the Results page once the university publishes them.",
             )}

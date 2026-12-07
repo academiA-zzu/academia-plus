@@ -161,7 +161,7 @@ export function PeopleTable({
             ))}
           </select>
         </div>
-        <p className="tabular pb-1 text-[11px] text-[#8a94a3]">
+        <p className="tabular pb-1 text-[11px] text-[#64748b]">
           {filtered.length} of {rows.length}
         </p>
       </div>
@@ -170,22 +170,22 @@ export function PeopleTable({
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[#e5e7eb]">
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Person
               </th>
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 University
               </th>
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 ID
               </th>
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Role
               </th>
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Status
               </th>
-              <th className="py-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Action
               </th>
             </tr>
@@ -202,14 +202,14 @@ export function PeopleTable({
                     <p className="text-[12.5px] font-medium text-[#1e293b]">
                       {row.full_name ?? "Unnamed"}
                       {self ? (
-                        <span className="ml-1.5 text-[10px] font-normal text-[#8a94a3]">
+                        <span className="ml-1.5 text-[10px] font-normal text-[#64748b]">
                           (you)
                         </span>
                       ) : null}
                     </p>
-                    <p className="text-[10.5px] text-[#8a94a3]">{row.email}</p>
+                    <p className="text-[10.5px] text-[#64748b]">{row.email}</p>
                     {row.department ? (
-                      <p className="truncate text-[10px] text-[#94a3b8]">
+                      <p className="truncate text-[10px] text-[#64748b]">
                         {row.department}
                       </p>
                     ) : null}
@@ -236,7 +236,7 @@ export function PeopleTable({
                   </td>
                   <td className="py-2.5 text-right">
                     {self ? (
-                      <span className="text-[10.5px] text-[#94a3b8]">—</span>
+                      <span className="text-[10.5px] text-[#64748b]">—</span>
                     ) : (
                       <ActionButton
                         action={togglePersonActive}
@@ -272,7 +272,7 @@ export function PeopleTable({
         </table>
       </div>
 
-      <p className="mt-3 text-[10.5px] leading-relaxed text-[#94a3b8]">
+      <p className="mt-3 text-[10.5px] leading-relaxed text-[#64748b]">
         Changing a role takes effect on the person&apos;s next request; they are
         sent to the matching area. Deactivating keeps every record — attendance,
         leave, results — and only blocks sign-in. Your own row is read-only here

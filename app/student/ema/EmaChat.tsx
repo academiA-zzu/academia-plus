@@ -232,7 +232,7 @@ export function EmaChat({ name }: { name: string }) {
                   <span className="block text-[12px] font-medium text-[#1e293b]">
                     {t(item.text)}
                   </span>
-                  <span className="mt-0.5 block text-[10px] text-[#94a3b8]">
+                  <span className="mt-0.5 block text-[10px] text-[#64748b]">
                     {t(item.hint)}
                   </span>
                 </button>
@@ -271,7 +271,7 @@ export function EmaChat({ name }: { name: string }) {
                     className="ema-dot h-1.5 w-1.5 rounded-full bg-[#1d4ed8]"
                     style={{ animationDelay: "0.3s" }}
                   />
-                  <span className="ml-1.5 text-[10.5px] text-[#94a3b8]">
+                  <span className="ml-1.5 text-[10.5px] text-[#64748b]">
                     {t("reading your record")}
                   </span>
                 </div>
@@ -330,7 +330,7 @@ export function EmaChat({ name }: { name: string }) {
             </svg>
           </button>
         </form>
-        <p className="mx-auto mt-2 max-w-2xl text-[9.5px] leading-relaxed text-[#94a3b8]">
+        <p className="mx-auto mt-2 max-w-2xl text-[9.5px] leading-relaxed text-[#64748b]">
           {t(
             "EMA reads your record and the official university calendar. It can be wrong about wording, so confirm deadlines in Notices. Enter sends, Shift+Enter adds a line.",
           )}

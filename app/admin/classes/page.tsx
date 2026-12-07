@@ -108,16 +108,16 @@ export default async function AdminClassesPage() {
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-[#e5e7eb]">
-                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     Class
                   </th>
-                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     Teacher
                   </th>
-                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     Size
                   </th>
-                  <th className="pb-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                  <th className="pb-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     State
                   </th>
                 </tr>
@@ -135,7 +135,7 @@ export default async function AdminClassesPage() {
                       <p className="text-[12.5px] font-medium text-[#1e293b]">
                         {klass.name}
                       </p>
-                      <p className="text-[10.5px] text-[#8a94a3]">
+                      <p className="text-[10.5px] text-[#64748b]">
                         {klass.department ?? "No department"} ·{" "}
                         {klass.semester ?? "No semester"}
                       </p>
@@ -171,14 +171,14 @@ export default async function AdminClassesPage() {
                           ))}
                         </select>
                       </ActionForm>
-                      <p className="mt-1 text-[10px] text-[#94a3b8]">
+                      <p className="mt-1 text-[10px] text-[#64748b]">
                         {klass.profiles?.full_name ??
                           (klass.faculty_id ? "Unknown" : "Unassigned")}
                       </p>
                     </td>
                     <td className="tabular py-3 pr-3 text-[11px] text-[#475569]">
                       {memberCount.get(klass.id) ?? 0} students
-                      <span className="block text-[#8a94a3]">
+                      <span className="block text-[#64748b]">
                         {sessionCount.get(klass.id) ?? 0} sessions
                       </span>
                     </td>

@@ -297,7 +297,7 @@ export default async function FacultyProgressPage({
         className="mt-5"
         bodyClassName="overflow-x-auto"
         action={
-          <span className="text-[11px] text-[#8a94a3]">
+          <span className="text-[11px] text-[#64748b]">
             Class average {average === null ? "—" : `${average} %`}
           </span>
         }
@@ -339,7 +339,7 @@ export default async function FacultyProgressPage({
               name="q"
               defaultValue={q ?? ""}
               placeholder="Search name or ID…"
-              className="w-[170px] rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[11.5px] text-[#1e293b] outline-none transition placeholder:text-[#94a3b8] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
+              className="w-[170px] rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[11.5px] text-[#1e293b] outline-none transition placeholder:text-[#64748b] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
             />
             <button
               type="submit"
@@ -370,7 +370,7 @@ export default async function FacultyProgressPage({
                 ].map((heading) => (
                   <th
                     key={heading.label}
-                    className={`pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3] last:pr-0 ${heading.className}`}
+                    className={`pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b] last:pr-0 ${heading.className}`}
                   >
                     {heading.label}
                   </th>
@@ -389,7 +389,7 @@ export default async function FacultyProgressPage({
                       <p className="text-[12.5px] font-medium text-[#1e293b]">
                         {row.name}
                       </p>
-                      <p className="tabular text-[10.5px] text-[#8a94a3]">
+                      <p className="tabular text-[10.5px] text-[#64748b]">
                         {row.number ?? row.email} · {row.classCode}
                       </p>
                     </td>
@@ -422,14 +422,14 @@ export default async function FacultyProgressPage({
                           row
                         </p>
                       ) : (
-                        <p className="mt-0.5 text-[10px] text-[#8a94a3]">
+                        <p className="mt-0.5 text-[10px] text-[#64748b]">
                           {row.attended}/{row.held} sessions
                         </p>
                       )}
                     </td>
                     <td className="hidden py-2.5 pr-3 md:table-cell">
                       {row.recent.length === 0 ? (
-                        <span className="text-[11px] text-[#94a3b8]">—</span>
+                        <span className="text-[11px] text-[#64748b]">—</span>
                       ) : (
                         <div
                           className="flex items-center gap-1"
@@ -464,7 +464,7 @@ export default async function FacultyProgressPage({
                         <>
                           {row.quizzes} taken
                           {row.quizAverage !== null ? (
-                            <span className="block text-[10px] text-[#8a94a3]">
+                            <span className="block text-[10px] text-[#64748b]">
                               {row.quizAverage} % average
                             </span>
                           ) : null}
@@ -514,7 +514,7 @@ export default async function FacultyProgressPage({
           </li>
         </ul>
         {scored.length > 0 ? (
-          <p className="mt-3 text-[11px] text-[#94a3b8]">
+          <p className="mt-3 text-[11px] text-[#64748b]">
             Latest closed session:{" "}
             {sessions[0] ? formatDay(sessions[0].session_date) : "—"}.
           </p>

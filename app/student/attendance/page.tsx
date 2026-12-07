@@ -111,7 +111,7 @@ export default async function AttendancePage() {
                   </div>
                 </div>
                 <div className="mt-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-3.5 py-3">
-                  <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.12em] text-[#8a94a3]">
+                  <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.12em] text-[#64748b]">
                     <span>0%</span>
                     <span className="text-[#b45309]">{t("75% required")}</span>
                     <span>100%</span>
@@ -173,7 +173,7 @@ export default async function AttendancePage() {
         <div className="mt-4">
           <Card title={t("Absences by class")}>
             <AbsenceChart rows={chartRows} />
-            <p className="mt-3 text-[10.5px] leading-relaxed text-[#8a94a3]">
+            <p className="mt-3 text-[10.5px] leading-relaxed text-[#64748b]">
               {t(
                 "Counted per class from closed sessions only: attended is blue, missed is red — including a session you never marked. A session still open is not counted yet.",
               )}
@@ -186,7 +186,7 @@ export default async function AttendancePage() {
         <Card
           title={t("History")}
           action={
-            <span className="text-[10.5px] text-[#8a94a3]">
+            <span className="text-[10.5px] text-[#64748b]">
               {t("Last 30 records")}
             </span>
           }
@@ -234,7 +234,7 @@ export default async function AttendancePage() {
                         {session?.classes?.code ?? t("Class")} ·{" "}
                         {session?.topic ?? t("Session")}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#8a94a3]">
+                      <p className="mt-0.5 text-[11px] text-[#64748b]">
                         {session?.session_date} ·{" "}
                         {new Date(row.marked_at).toLocaleTimeString(
                           dateLocale(locale),

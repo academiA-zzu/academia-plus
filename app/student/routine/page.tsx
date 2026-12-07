@@ -132,7 +132,7 @@ export default async function RoutinePage() {
                     <div className="flex items-baseline justify-between">
                       <p
                         className={`text-[10.5px] font-semibold uppercase tracking-[0.14em] ${
-                          isToday ? "text-[#92400e]" : "text-[#94a3b8]"
+                          isToday ? "text-[#92400e]" : "text-[#64748b]"
                         }`}
                       >
                         {t(day).slice(0, 3)}
@@ -162,7 +162,7 @@ export default async function RoutinePage() {
                             <p className="truncate text-[12.5px] font-medium text-[#1e293b]">
                               {row.classes?.name}
                             </p>
-                            <p className="truncate text-[10.5px] text-[#8a94a3]">
+                            <p className="truncate text-[10.5px] text-[#64748b]">
                               {row.classes?.code}
                               {row.room ? ` · ${row.room}` : ""}
                             </p>

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { ZZU_UNIVERSITY } from "@/lib/zzu-data";
 
 /**
  * Identity documents — passport, visa, residence permit.
@@ -75,7 +76,9 @@ export async function getStudentDocuments(
 export async function getContact(supabase: SupabaseClient, studentId: string) {
   const { data } = await supabase
     .from("profiles")
-    .select("phone, full_name, email, student_no, department, university")
+    .select(
+      "phone, full_name, email, student_no, department, university, avatar_url",
+    )
     .eq("id", studentId)
     .maybeSingle();
 
@@ -86,8 +89,25 @@ export async function getContact(supabase: SupabaseClient, studentId: string) {
     student_no: (data?.student_no as string | null) ?? null,
     department: (data?.department as string | null) ?? null,
     university: (data?.university as string | null) ?? null,
+    avatar_url: (data?.avatar_url as string | null) ?? null,
   };
 }
+
+/** "Bachelor of Science in Software Engineering" — the degree, not just the department. */
+export function programmeLabel(contact: {
+  university: string | null;
+  department: string | null;
+}) {
+  if (
+    contact.university === ZZU_UNIVERSITY &&
+    contact.department === zzuProgrammeName
+  ) {
+    return `Bachelor of Science in ${zzuProgrammeName}`;
+  }
+  return contact.department;
+}
+
+export const zzuProgrammeName = "Software Engineering";
 
 /** Whole days from today until a date; negative when it has already passed. */
 export function daysUntil(date: string | undefined, now = new Date()) {

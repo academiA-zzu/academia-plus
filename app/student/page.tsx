@@ -29,6 +29,7 @@ import {
   documentDate,
   getContact,
   getStudentDocuments,
+  programmeLabel,
 } from "@/lib/student-records";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
@@ -83,11 +84,13 @@ const modules = [
 
 export default async function StudentPage() {
   const { supabase, user, profile } = await requireRole("student");
-  await syncStudentReminders(supabase, user.id);
 
   const locale = await getLocale();
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
+
+  // Reminder upkeep runs alongside the reads instead of blocking first paint.
+  const reminderUpkeep = syncStudentReminders(supabase, user.id);
 
   const [
     { data: stats },
@@ -120,6 +123,8 @@ export default async function StudentPage() {
       .eq("user_id", user.id)
       .eq("is_read", false),
   ]);
+
+  await reminderUpkeep;
 
   const classIds = (memberships ?? []).map((m) => m.class_id);
   let schedule: ScheduleRow[] = [];
@@ -251,6 +256,30 @@ export default async function StudentPage() {
             </Link>
           }
         >
+          <div className="mb-4 flex items-center gap-3 border-b border-[#eef0f3] pb-4">
+            {contact.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={contact.avatar_url}
+                alt={contact.full_name ?? "Profile photo"}
+                className="h-14 w-14 shrink-0 rounded-full border border-[#e5e7eb] object-cover"
+              />
+            ) : null}
+            <div className="min-w-0">
+              <p className="truncate text-[14px] font-semibold text-[#0f172a]">
+                {contact.full_name}
+              </p>
+              <p className="truncate text-[11.5px] text-[#64748b]">
+                {programmeLabel(contact)}
+              </p>
+              <p className="truncate text-[11px] text-[#64748b]">
+                {profile.university === ZZU_UNIVERSITY
+                  ? `Semester ${zzuCoursePlan.currentSemester} of 8 · ${contact.student_no}`
+                  : contact.student_no}
+              </p>
+            </div>
+          </div>
+
           {identityDocuments.length === 0 && !contact.phone ? (
             <EmptyState title={t("No identity documents on file yet")}>
               {t(
@@ -261,7 +290,7 @@ export default async function StudentPage() {
             <>
               <div className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94a3b8]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
                     {t("Passport")}
                   </p>
                   <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
@@ -279,7 +308,7 @@ export default async function StudentPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94a3b8]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
                     {t("Visa")}
                   </p>
                   <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
@@ -296,7 +325,7 @@ export default async function StudentPage() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#94a3b8]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
                     {t("Phone")}
                   </p>
                   <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
@@ -357,7 +386,7 @@ export default async function StudentPage() {
             href={item.href}
             className="group rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] px-4 py-3.5 transition hover:border-[#cbd5e1] hover:shadow-[0_10px_24px_-20px_rgba(20,37,61,0.5)]"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a94a3]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
               {item.label}
             </p>
             <p className="display mt-1.5 truncate text-[22px] font-semibold capitalize leading-none text-[#0f172a]">
@@ -398,7 +427,7 @@ export default async function StudentPage() {
                       <p className="tabular text-[12.5px] font-semibold text-[#0f172a]">
                         {row.start_time.slice(0, 5)}
                       </p>
-                      <p className="tabular text-[10.5px] text-[#8a94a3]">
+                      <p className="tabular text-[10.5px] text-[#64748b]">
                         {row.end_time.slice(0, 5)}
                       </p>
                     </div>
@@ -450,7 +479,7 @@ export default async function StudentPage() {
                   <p className="text-[12.5px] font-medium leading-snug text-[#1e293b]">
                     {n.title}
                   </p>
-                  <p className="mt-0.5 text-[10.5px] text-[#8a94a3]">
+                  <p className="mt-0.5 text-[10.5px] text-[#64748b]">
                     {new Date(n.published_at).toLocaleDateString(
                       dateLocale(locale),
                       {
@@ -477,7 +506,7 @@ export default async function StudentPage() {
         <h2 className="display text-[17px] font-semibold text-[#0f172a]">
           {t("Your modules")}
         </h2>
-        <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#8a94a3]">
+        <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#64748b]">
           {t("Eleven tools, one login")}
         </span>
       </div>
