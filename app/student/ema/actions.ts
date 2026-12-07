@@ -7,7 +7,15 @@ import {
   todayClasses,
   type ScheduleRow,
 } from "@/lib/student";
-import { zzuCalendar, zzuCoursePlan, zzuSchedule } from "@/lib/zzu-data";
+import {
+  zzuCalendar,
+  zzuCoursePlan,
+  zzuPassedCredits,
+  zzuPlanCourses,
+  zzuRequiredCredits,
+  zzuSchedule,
+  zzuTakingCredits,
+} from "@/lib/zzu-data";
 
 /**
  * EMA answers from the student's own record first. When a DeepSeek key is
@@ -91,10 +99,10 @@ export async function askEma(question: string) {
     )
     .join("\n- ");
 
-  const planText = zzuCoursePlan.courses
+  const planText = zzuPlanCourses
     .map(
       (c) =>
-        `${c.name} (${c.credit} credits, ${c.status === "taking" ? "taking now" : "not yet taken"})`,
+        `${c.name} (${c.credit} credits, semester ${c.semester}, ${c.status === "taking" ? "taking now" : c.status === "completed" ? "completed" : "not yet taken"})`,
     )
     .join("\n- ");
 
@@ -104,7 +112,7 @@ Today's classes:
 - ${todayText}
 Official academic calendar:
 - ${events}
-Programme: ${zzuCoursePlan.programme}, ${zzuCoursePlan.requiredCredits} required credits, ${zzuCoursePlan.passedCredits} passed, ${zzuCoursePlan.takingCredits} in progress.
+Programme: ${zzuCoursePlan.programme}, ${zzuRequiredCredits} required credits, ${zzuPassedCredits} completed, ${zzuTakingCredits} in progress. Currently in semester 5 of 8.
 Course checklist:
 - ${planText}`;
 
@@ -252,7 +260,7 @@ Student question: ${question}`,
       : "No quiz is published for your classes right now. When a teacher opens one it appears on the Quiz & exam page with its closing time.";
   }
   if (/course|credit|programme|plan/.test(q)) {
-    return `${zzuCoursePlan.programme}: ${zzuCoursePlan.requiredCredits} required credits, ${zzuCoursePlan.passedCredits} passed and ${zzuCoursePlan.takingCredits} in progress. Your checklist on the Course plan page lists every course and its credit value.`;
+    return `${zzuCoursePlan.programme}: ${zzuRequiredCredits} required credits, ${zzuPassedCredits} completed and ${zzuTakingCredits} in progress. You are in semester 5 of 8. Your checklist on the Course plan page lists every course and its credit value.`;
   }
   if (/result|grade|gpa|score/.test(q)) {
     return "Results are shown only when the university publishes them — nothing is generated or guessed. Open Results to see what is published, and you can download the marksheet PDF from there.";

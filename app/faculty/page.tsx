@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { requireRole } from "@/lib/auth";
+import { findSchool } from "@/lib/zzu-schools";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat, EmptyState } from "@/components/ui";
 import { ActionButton } from "@/components/StaffForms";
@@ -28,6 +30,7 @@ import {
  */
 export default async function FacultyPage() {
   const { supabase, user, profile } = await requireRole("faculty");
+  const school = findSchool((await cookies()).get("academia_school")?.value);
   const classes = await getFacultyClasses(supabase, user.id);
   const classIds = classes.map((klass) => klass.id);
 
@@ -121,7 +124,7 @@ export default async function FacultyPage() {
       links={facultyLinks}
       groups={facultyGroups}
       title="Today"
-      subtitle="Your classes, the students who need a word, and anything waiting for a decision."
+      subtitle={`${school ? `${school.name} · ` : ""}Your classes, the students who need a word, and anything waiting for a decision.`}
       current="/faculty"
       badge="Faculty"
     >

@@ -7,6 +7,7 @@ import { universities } from "@/lib/universities";
 type Search = {
   u?: string;
   role?: string;
+  school?: string;
   error?: string;
   next?: string;
 };
@@ -24,7 +25,7 @@ export default async function SignInPage({
 }: {
   searchParams: Promise<Search>;
 }) {
-  const { u, role, error, next } = await searchParams;
+  const { u, role, school, error, next } = await searchParams;
 
   const { user, profile } = await getSessionProfile();
 
@@ -37,6 +38,7 @@ export default async function SignInPage({
       images={campusImages()}
       initialUniversity={u ?? null}
       initialRole={role ?? null}
+      initialSchool={school ?? null}
       initialError={error ?? null}
       next={next ?? null}
     />

@@ -9,6 +9,7 @@ import { CampusSlideshow } from "@/components/CampusSlideshow";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useT } from "@/components/LocaleProvider";
 import type { University } from "@/lib/universities";
+import { ZZU_SCHOOLS, findSchool } from "@/lib/zzu-schools";
 
 /**
  * A university wordmark, drawn as a plain <img>.
@@ -73,6 +74,7 @@ export function SignInFlow({
   images,
   initialUniversity,
   initialRole,
+  initialSchool = null,
   initialError,
   next,
 }: {
@@ -80,6 +82,7 @@ export function SignInFlow({
   images: string[];
   initialUniversity: string | null;
   initialRole: string | null;
+  initialSchool?: string | null;
   initialError: string | null;
   next: string | null;
 }) {
@@ -95,12 +98,28 @@ export function SignInFlow({
       ? (initialRole as Role)
       : null,
   );
+  const [school, setSchool] = useState<string | null>(initialSchool);
   const [error, setError] = useState<string | null>(initialError);
 
   const university = useMemo(
     () => universities.find((u) => u.slug === selected) ?? null,
     [universities, selected],
   );
+
+  // ZZU publishes a school list, so its faculty name their school before the
+  // password step. Other universities skip it rather than show a guessed list.
+  const needsSchool = role === "faculty" && university?.slug === "zzu";
+  const schoolPicked = findSchool(school);
+  const stepLabels = needsSchool
+    ? ["University", "Role", "School", "Sign in"]
+    : ["University", "Role", "Sign in"];
+  const stepNumber = !role
+    ? 2
+    : needsSchool && !schoolPicked
+      ? 3
+      : needsSchool
+        ? 4
+        : 3;
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -119,13 +138,15 @@ export function SignInFlow({
     const params = new URLSearchParams();
     if (selected) params.set("u", selected);
     if (selected && role) params.set("role", role);
+    if (selected && role && school) params.set("school", school);
     const qs = params.toString();
     window.history.replaceState(null, "", qs ? `/signin?${qs}` : "/signin");
-  }, [selected, role]);
+  }, [selected, role, school]);
 
   function choose(slug: string) {
     setSelected(slug);
     setRole(null);
+    setSchool(null);
     setError(null);
 
     // On a phone the panel is below the list: bring it into view, calmly.
@@ -277,7 +298,11 @@ export function SignInFlow({
         <div className="absolute right-4 top-4 z-20">
           <LanguageSwitcher />
         </div>
-        <div className="relative w-full max-w-md">
+        <div
+          className={`relative w-full ${
+            needsSchool && !schoolPicked ? "max-w-3xl" : "max-w-md"
+          }`}
+        >
           {!university ? (
             <div className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <AuthSteps current={1} />
@@ -290,7 +315,7 @@ export function SignInFlow({
             </div>
           ) : (
             <div
-              key={`${university.slug}-${role ?? "role"}`}
+              key={`${university.slug}-${role ?? "role"}-${stepNumber}`}
               className="motion-panel"
             >
               {/* The university takes over the top of the panel: its own logo,
@@ -323,6 +348,7 @@ export function SignInFlow({
                     onClick={() => {
                       setSelected(null);
                       setRole(null);
+                      setSchool(null);
                       setError(null);
                     }}
                     className="shrink-0 text-xs text-white/80 underline hover:text-white"
@@ -333,7 +359,7 @@ export function SignInFlow({
               </div>
 
               <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <AuthSteps current={role ? 3 : 2} />
+                <AuthSteps current={stepNumber} labels={stepLabels} />
 
                 {university.status !== "live" ? (
                   <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
@@ -354,7 +380,26 @@ export function SignInFlow({
                 ) : null}
 
                 {!role ? (
-                  <RoleStep onChoose={setRole} />
+                  <RoleStep
+                    onChoose={(chosen) => {
+                      setRole(chosen);
+                      setSchool(null);
+                      setError(null);
+                    }}
+                  />
+                ) : needsSchool && !schoolPicked ? (
+                  <SchoolStep
+                    selected={school}
+                    onChoose={(slug) => {
+                      setSchool(slug);
+                      setError(null);
+                    }}
+                    onBack={() => {
+                      setRole(null);
+                      setSchool(null);
+                      setError(null);
+                    }}
+                  />
                 ) : (
                   <CredentialStep
                     university={university}
@@ -363,9 +408,19 @@ export function SignInFlow({
                       roleChoices.find((choice) => choice.role === role)
                         ?.label ?? role
                     }
+                    school={needsSchool ? schoolPicked : null}
                     next={next}
                     onBack={() => {
+                      if (needsSchool) {
+                        setSchool(null);
+                      } else {
+                        setRole(null);
+                      }
+                      setError(null);
+                    }}
+                    onChangeRole={() => {
                       setRole(null);
+                      setSchool(null);
                       setError(null);
                     }}
                   />
@@ -452,18 +507,111 @@ function RoleStep({ onChoose }: { onChoose: (role: Role) => void }) {
   );
 }
 
+/**
+ * Layer 3 for ZZU faculty: which school do you teach in.
+ *
+ * Thirty-eight tiles would be a wall of text as a list, so they are laid out
+ * four to a row (five on a wide screen) with the same staggered entrance the
+ * university list uses, plus a search box for the long names.
+ */
+function SchoolStep({
+  selected,
+  onChoose,
+  onBack,
+}: {
+  selected: string | null;
+  onChoose: (slug: string) => void;
+  onBack: () => void;
+}) {
+  const t = useT();
+  const [query, setQuery] = useState("");
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return ZZU_SCHOOLS;
+    return ZZU_SCHOOLS.filter((s) => s.name.toLowerCase().includes(needle));
+  }, [query]);
+
+  return (
+    <>
+      <div className="mt-4 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-medium">{t("Choose your school")}</h2>
+        <button
+          type="button"
+          onClick={onBack}
+          className="text-xs text-slate-500 underline hover:text-slate-900"
+        >
+          {t("Change role")}
+        </button>
+      </div>
+      <p className="mt-1 text-sm text-slate-600">
+        {t("Faculty sign in through the school they belong to.")}
+      </p>
+
+      <input
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={t("Search school")}
+        aria-label={t("Search school")}
+        className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
+      />
+
+      <p className="mt-3 text-[11px] uppercase tracking-wider text-slate-400">
+        {t("{n} schools", { n: filtered.length })}
+      </p>
+
+      <ul className="mt-2 grid max-h-[46vh] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {filtered.map((s, index) => {
+          const active = s.slug === selected;
+          return (
+            <li
+              key={s.slug}
+              className="motion-row"
+              style={{ animationDelay: `${Math.min(index, 19) * 22}ms` }}
+            >
+              <button
+                type="button"
+                onClick={() => onChoose(s.slug)}
+                aria-pressed={active}
+                className={[
+                  "flex h-full w-full items-start rounded-xl border px-2.5 py-2.5 text-left text-[11.5px] font-medium leading-snug transition duration-200",
+                  active
+                    ? "border-[#0b4a8f] bg-[#0b4a8f] text-white shadow-md"
+                    : "border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-[#0b4a8f] hover:bg-[#0b4a8f]/5 hover:text-[#0b4a8f]",
+                ].join(" ")}
+              >
+                {s.name}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      {filtered.length === 0 ? (
+        <p className="mt-3 rounded-lg border border-dashed border-slate-300 px-3 py-5 text-center text-xs text-slate-500">
+          {t("No school matches “{q}”.", { q: query })}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
 function CredentialStep({
   university,
   role,
   roleLabel,
+  school,
   next,
   onBack,
+  onChangeRole,
 }: {
   university: University;
   role: Role;
   roleLabel: string;
+  school: { slug: string; name: string } | null;
   next: string | null;
   onBack: () => void;
+  onChangeRole: () => void;
 }) {
   // The password can be looked at, but only for three seconds: long enough to
   // check a typed character, short enough that it is not left on screen in a
@@ -493,12 +641,28 @@ function CredentialStep({
         </h2>
         <button
           type="button"
-          onClick={onBack}
+          onClick={onChangeRole}
           className="text-xs text-slate-500 underline hover:text-slate-900"
         >
           {t("Change role")}
         </button>
       </div>
+
+      {school ? (
+        <div className="motion-panel mt-3 flex items-center justify-between gap-3 rounded-lg border border-[#0b4a8f]/15 bg-[#0b4a8f]/5 px-3 py-2">
+          <span className="text-[12px] font-medium leading-snug text-[#0b4a8f]">
+            {school.name}
+          </span>
+          <button
+            type="button"
+            onClick={onBack}
+            className="shrink-0 text-[11px] text-slate-500 underline hover:text-slate-900"
+          >
+            {t("Change school")}
+          </button>
+        </div>
+      ) : null}
+
       <p className="mt-1 text-sm text-slate-600">
         {t("Use the {name} email address registered for you.", {
           name: university.name,
@@ -508,6 +672,9 @@ function CredentialStep({
       <form action={signIn}>
         <input type="hidden" name="university" value={university.slug} />
         <input type="hidden" name="role" value={role} />
+        {school ? (
+          <input type="hidden" name="school" value={school.slug} />
+        ) : null}
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         <label className="mt-4 block text-sm font-medium" htmlFor="email">

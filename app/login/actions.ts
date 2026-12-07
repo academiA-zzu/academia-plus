@@ -1,8 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { domainList, emailBelongsTo, findUniversity } from "@/lib/universities";
+import { findSchool } from "@/lib/zzu-schools";
 
 /**
  * Sends the person back to the step they were on, with the reason.
@@ -15,10 +17,12 @@ function back(
   university: string,
   role: string,
   next?: string,
+  school?: string,
 ): never {
   const params = new URLSearchParams({ error: message });
   if (university) params.set("u", university);
   if (role) params.set("role", role);
+  if (school) params.set("school", school);
   if (next) params.set("next", next);
 
   redirect(`/signin?${params.toString()}`);
@@ -32,6 +36,7 @@ export async function signIn(formData: FormData) {
   const universitySlug = String(formData.get("university") ?? "");
   const role = String(formData.get("role") ?? "");
   const next = String(formData.get("next") ?? "");
+  const school = findSchool(String(formData.get("school") ?? ""))?.slug ?? "";
 
   const university = findUniversity(universitySlug);
   if (!university) {
@@ -54,6 +59,7 @@ export async function signIn(formData: FormData) {
       university.slug,
       role,
       next,
+      school,
     );
   }
 
@@ -75,7 +81,26 @@ export async function signIn(formData: FormData) {
   if (error) {
     // Same message for a wrong password and an unknown account: telling them
     // apart would let someone discover which accounts exist.
-    back("Email or password is incorrect.", university.slug, role, next);
+    back(
+      "Email or password is incorrect.",
+      university.slug,
+      role,
+      next,
+      school,
+    );
+  }
+
+  // The chosen school is a display preference for the faculty workspace, not a
+  // permission: access still comes from the classes the teacher actually owns.
+  const jar = await cookies();
+  if (school) {
+    jar.set("academia_school", school, {
+      path: "/",
+      sameSite: "lax",
+      maxAge: 60 * 60 * 24 * 90,
+    });
+  } else {
+    jar.delete("academia_school");
   }
 
   // The dashboard comes from the role in the database, never from the button

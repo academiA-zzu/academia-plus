@@ -179,6 +179,18 @@ Course plan, Campus map and Alerts.
 `db/student-modules.sql` adds the routine, result, course-plan and building
 tables plus the geofence columns. Run it once in the Supabase SQL Editor.
 
+`db/seed-zzu-course-plan.ts` loads the real Software Engineering programme (36
+courses across 8 semesters, 125 credits) into `course_plan` and puts the
+SE-2024-01 students on that programme. Run it with `npx tsx
+db/seed-zzu-course-plan.ts`; it upserts, so it is safe to repeat. Semesters 1–4
+show as completed and semester 5 as in progress, because that is where the 2024
+cohort is — no marks are written, so Results stays empty until grades exist.
+
+Faculty at Zhengzhou University also pick their **school** on the sign-in
+screen (`lib/zzu-schools.ts`, 38 schools — the source list names International
+Education twice). The choice is kept in a cookie and shown on the faculty
+overview; it grants no extra access.
+
 ## Faculty and administrator areas
 
 `/faculty` answers three questions before anything else: what am I teaching, who

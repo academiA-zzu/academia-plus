@@ -16,7 +16,13 @@ import {
   todayClasses,
   type ScheduleRow,
 } from "@/lib/student";
-import { ZZU_UNIVERSITY, zzuCoursePlan, zzuSchedule } from "@/lib/zzu-data";
+import {
+  ZZU_UNIVERSITY,
+  zzuCoursePlan,
+  zzuRequiredCredits,
+  zzuSchedule,
+  zzuTakingCredits,
+} from "@/lib/zzu-data";
 import { syncStudentReminders } from "@/lib/reminders";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
@@ -226,8 +232,8 @@ export default async function StudentPage() {
           },
           {
             label: t("Credits in progress"),
-            value: String(zzuCoursePlan.takingCredits),
-            note: t("of {n} required", { n: zzuCoursePlan.requiredCredits }),
+            value: String(zzuTakingCredits),
+            note: t("of {n} required", { n: zzuRequiredCredits }),
             href: "/student/course-plan",
           },
           {

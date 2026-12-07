@@ -8,7 +8,10 @@ import {
 import { CoursePlanTable } from "./CoursePlanTable";
 import {
   ZZU_UNIVERSITY,
+  coursePlanCredits,
+  planStatus,
   zzuCoursePlan,
+  type CoursePlanCourse,
   type CoursePlanEntry,
 } from "@/lib/zzu-data";
 import { getLocale } from "@/lib/locale";
@@ -22,32 +25,51 @@ export default async function CoursePlanPage() {
 
   const { data: plan, error } = await supabase
     .from("course_plan")
-    .select("semester, course_code, course_name, credit, prerequisite")
+    .select("semester, course_code, course_name, credit")
     .eq("university", profile.university ?? "")
     .eq("department", profile.department ?? "")
     .order("semester")
     .order("course_code");
 
+  const isZzu = profile.university === ZZU_UNIVERSITY;
+  // NK's cohort: semesters 1–4 are finished, Autumn 2026 is semester 5. Other
+  // universities get no assumed semester, so nothing is marked complete there.
+  const currentSemester = isZzu ? zzuCoursePlan.currentSemester : null;
+
   const hasDbPlan = !error && (plan?.length ?? 0) > 0;
-  const useZzuFallback = !hasDbPlan && profile.university === ZZU_UNIVERSITY;
+  const useZzuFallback = !hasDbPlan && isZzu;
 
-  const courses: CoursePlanEntry[] = hasDbPlan
-    ? (plan ?? []).map((row) => ({
-        name: row.course_name,
-        credit: Number(row.credit ?? 0),
-        status: "pending",
-      }))
-    : useZzuFallback
-      ? zzuCoursePlan.courses
-      : [];
+  // The teaching school is not a column in course_plan, so for ZZU it is read
+  // back from the same programme table the rows were seeded from, by code.
+  const schools = new Map(zzuCoursePlan.courses.map((c) => [c.code, c.school]));
 
-  const required = useZzuFallback
-    ? zzuCoursePlan.requiredCredits
-    : courses.reduce((sum, c) => sum + c.credit, 0);
-  const taking = courses
-    .filter((c) => c.status === "taking")
-    .reduce((sum, c) => sum + c.credit, 0);
-  const passed = useZzuFallback ? zzuCoursePlan.passedCredits : 0;
+  let source: CoursePlanCourse[] = [];
+  if (hasDbPlan) {
+    source = (plan ?? []).map((row) => ({
+      code: row.course_code as string,
+      name: row.course_name as string,
+      credit: Number(row.credit ?? 0),
+      semester: Number.parseInt(String(row.semester), 10) || 0,
+      school: schools.get(row.course_code as string) ?? "",
+    }));
+  } else if (useZzuFallback) {
+    source = zzuCoursePlan.courses;
+  }
+
+  const courses: CoursePlanEntry[] = source
+    .map((course) => ({
+      ...course,
+      status: planStatus(course.semester, currentSemester),
+    }))
+    .sort((a, b) => a.semester - b.semester || a.code.localeCompare(b.code));
+
+  const required = coursePlanCredits(courses);
+  const passed = coursePlanCredits(
+    courses.filter((c) => c.status === "completed"),
+  );
+  const taking = coursePlanCredits(
+    courses.filter((c) => c.status === "taking"),
+  );
   const progress = required > 0 ? Math.round((passed / required) * 100) : 0;
 
   return (
@@ -57,9 +79,7 @@ export default async function CoursePlanPage() {
       title={t("Course plan")}
       subtitle={`${profile.university ?? t("University")} · ${
         profile.department ??
-        (profile.university === ZZU_UNIVERSITY
-          ? zzuCoursePlan.programme
-          : t("department"))
+        (isZzu ? zzuCoursePlan.programme : t("department"))
       } · ${t("programme requirements")}`}
     >
       {courses.length === 0 ? (
@@ -79,25 +99,27 @@ export default async function CoursePlanPage() {
                   {t("Degree requirement")}
                 </p>
                 <p className="display mt-1.5 text-[22px] font-semibold">
-                  {useZzuFallback
+                  {isZzu
                     ? zzuCoursePlan.programme
                     : (profile.department ?? t("Programme"))}
                 </p>
                 <p className="mt-1 text-[11.5px] text-white/50">
-                  {useZzuFallback
-                    ? t("Department course checklist · Zhengzhou University")
+                  {currentSemester
+                    ? t("Semester {n} of 8 · Autumn 2026", {
+                        n: currentSemester,
+                      })
                     : t("Published course plan")}
                 </p>
               </div>
               <Badge tone="warn">
-                {t("{n} of {m} credits passed", { n: passed, m: required })}
+                {t("{n} of {m} credits completed", { n: passed, m: required })}
               </Badge>
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
               {[
                 [t("Required"), required, t("credits")],
-                [t("Passed"), passed, t("credits")],
+                [t("Completed"), passed, t("credits")],
                 [t("In progress"), taking, t("credits")],
               ].map(([label, value, unit]) => (
                 <div key={String(label)}>
@@ -131,13 +153,11 @@ export default async function CoursePlanPage() {
             </Card>
           </div>
 
-          {!hasDbPlan ? (
-            <p className="mt-3 text-[10.5px] leading-relaxed text-[#8a94a3]">
-              {t(
-                "This plan is bundled from the department checklist until the same rows are added to the database. Semester placement is not shown because the checklist does not contain it.",
-              )}
-            </p>
-          ) : null}
+          <p className="mt-3 text-[10.5px] leading-relaxed text-[#8a94a3]">
+            {t(
+              "A semester is marked completed because it is before your current semester — no marks are shown here, and none are invented. Grades appear on the Results page once the university publishes them.",
+            )}
+          </p>
         </>
       )}
     </StudentShell>
