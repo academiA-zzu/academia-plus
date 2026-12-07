@@ -248,7 +248,9 @@ async function main() {
     );
   }
 
-  console.log(`\ncreated ${created.length}, updated ${updated.length}, total ${list.length}`);
+  console.log(
+    `\ncreated ${created.length}, updated ${updated.length}, total ${list.length}`,
+  );
   console.log(`password for every seeded student: ${PASSWORD}`);
 }
 

@@ -24,7 +24,8 @@ const universities = [
 const env = {};
 for (const line of fs.readFileSync(".env.local", "utf8").split("\n")) {
   const i = line.indexOf("=");
-  if (i > 0 && !line.startsWith("#")) env[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+  if (i > 0 && !line.startsWith("#"))
+    env[line.slice(0, i).trim()] = line.slice(i + 1).trim();
 }
 const base = env.NEXT_PUBLIC_SUPABASE_URL;
 const key = env.SUPABASE_SERVICE_ROLE_KEY;
@@ -42,14 +43,18 @@ async function api(path, { method = "GET", body, headers = {} } = {}) {
   });
   const text = await r.text();
   const data = text ? JSON.parse(text) : null;
-  if (!r.ok) throw new Error(`${method} ${path} -> ${r.status} ${data?.msg ?? data?.message ?? text}`);
+  if (!r.ok)
+    throw new Error(
+      `${method} ${path} -> ${r.status} ${data?.msg ?? data?.message ?? text}`,
+    );
   return data;
 }
 
 const existing = new Map();
 for (let page = 1; ; page++) {
   const data = await api(`/auth/v1/admin/users?page=${page}&per_page=200`);
-  for (const u of data.users ?? []) if (u.email) existing.set(u.email.toLowerCase(), u);
+  for (const u of data.users ?? [])
+    if (u.email) existing.set(u.email.toLowerCase(), u);
   if ((data.users ?? []).length < 200) break;
 }
 

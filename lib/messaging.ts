@@ -58,30 +58,41 @@ export async function messagingReady(supabase: SupabaseClient) {
   return !missingTable(error);
 }
 
+/** True when a helper function from db/messaging.sql has not been created yet. */
+function missingFunction(error: { code?: string; message?: string } | null) {
+  if (!error) return false;
+  const message = (error.message ?? "").toLowerCase();
+  return (
+    error.code === "PGRST202" ||
+    message.includes("could not find the function") ||
+    message.includes("does not exist")
+  );
+}
+
 /**
  * The teachers this student can write to: one per class they sit in.
  *
- * A class without a teacher is skipped — there is nobody at the other end.
+ * The rows come from `my_teachers()`, not from an embed, because a student is
+ * not allowed to read anybody else's profile — and opening that table to every
+ * student would expose a teacher's phone number to people who only need a name.
+ * The function returns the four fields this screen shows and nothing more.
+ *
+ * `null` means the helper has not been created yet: the SQL file that adds the
+ * messages table adds this too, so the page asks for it in the same breath.
  */
 export async function getStudentContacts(
   supabase: SupabaseClient,
   studentId: string,
-): Promise<Contact[]> {
-  const { data: memberships, error } = await supabase
-    .from("class_members")
-    .select(
-      "class_id, classes(id, code, name, faculty_id, profiles!classes_faculty_id_fkey(id, full_name, email, staff_no))",
-    )
-    .eq("student_id", studentId);
+): Promise<Contact[] | null> {
+  const { data: teachers, error } = await supabase.rpc("my_teachers");
 
-  if (error || !memberships) return [];
+  if (error) {
+    if (missingFunction(error)) return null;
+    return [];
+  }
 
-  const classes = (memberships as Row[])
-    .map((row) => row.classes as Row | null)
-    .filter((row): row is Row => Boolean(row))
-    .filter((row) => Boolean(row.faculty_id));
-
-  if (classes.length === 0) return [];
+  const rows = (teachers ?? []) as Row[];
+  if (rows.length === 0) return [];
 
   const { data: messages } = await supabase
     .from("messages")
@@ -104,10 +115,9 @@ export async function getStudentContacts(
 
   const seen = new Set<string>();
   const contacts: Contact[] = [];
-  for (const klass of classes) {
-    const teacher = klass.profiles as Row | null;
-    const facultyId = klass.faculty_id as string;
-    if (!teacher || seen.has(facultyId)) continue;
+  for (const teacher of rows) {
+    const facultyId = teacher.faculty_id as string;
+    if (seen.has(facultyId)) continue;
     seen.add(facultyId);
     const last = latest.get(facultyId);
     contacts.push({
@@ -115,8 +125,8 @@ export async function getStudentContacts(
       full_name: (teacher.full_name as string | null) ?? null,
       email: (teacher.email as string) ?? "",
       number: (teacher.staff_no as string | null) ?? null,
-      class_id: klass.id as string,
-      class_code: (klass.code as string) ?? "Class",
+      class_id: teacher.class_id as string,
+      class_code: (teacher.class_code as string) ?? "Class",
       last_body: (last?.body as string | null) ?? null,
       last_at: (last?.created_at as string | null) ?? null,
       unread: unread.get(facultyId) ?? 0,

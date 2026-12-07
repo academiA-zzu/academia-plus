@@ -18,8 +18,12 @@ export default async function StudentMessagesPage({
   const { with: withParam } = await searchParams;
   const { supabase, profile } = await requireRole("student");
 
-  const ready = await messagingReady(supabase);
-  const contacts = ready ? await getStudentContacts(supabase, profile.id) : [];
+  const tableReady = await messagingReady(supabase);
+  const directory = tableReady
+    ? await getStudentContacts(supabase, profile.id)
+    : null;
+  const ready = directory !== null;
+  const contacts = directory ?? [];
 
   const selected =
     contacts.find((contact) => contact.id === withParam) ?? contacts[0] ?? null;
@@ -37,7 +41,7 @@ export default async function StudentMessagesPage({
       {!ready ? (
         <Card title="Messaging is not switched on yet">
           <p className="text-[12.5px] leading-relaxed text-[#475569]">
-            The messages table is missing. Run{" "}
+            The messages table or its helper is missing. Run{" "}
             <code className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[11.5px]">
               db/messaging.sql
             </code>{" "}
