@@ -308,7 +308,13 @@ export default async function FacultyClassPage({
                       </Badge>
                     </div>
                     <p className="tabular mt-1 text-[10.5px] text-[#64748b]">
-                      {markedBySession.get(session.id) ?? 0} marked present
+                      {markedBySession.get(session.id) ?? 0} marked present ·{" "}
+                      <Link
+                        href={`/faculty/attendance/${session.id}`}
+                        className="font-medium text-[#1d4ed8] hover:underline"
+                      >
+                        Review
+                      </Link>
                     </p>
                   </li>
                 ))}

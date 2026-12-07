@@ -7,6 +7,24 @@
  * Nothing in this file trusts a value that came from the browser.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  ATTENDANCE_THRESHOLD,
+  CHECKIN_WINDOW_SECONDS,
+  CODE_ROTATION_SECONDS,
+  checkinClosesAt,
+  isCheckinWindowOpen,
+  percentage,
+  sessionsToRecover,
+} from "@/lib/attendance-core";
+
+export {
+  ATTENDANCE_THRESHOLD,
+  CHECKIN_WINDOW_SECONDS,
+  checkinClosesAt,
+  isCheckinWindowOpen,
+  percentage,
+  sessionsToRecover,
+};
 
 export type ClassSummary = {
   id: string;
@@ -53,22 +71,7 @@ export type PendingLeave = {
   class_code: string | null;
 };
 
-export const ATTENDANCE_THRESHOLD = 75;
-export const SESSION_CODE_SECONDS = 30;
-
-export function percentage(attended: number, held: number) {
-  if (held <= 0) return null;
-  return Math.round((1000 * attended) / held) / 10;
-}
-
-/** How many more sessions in a row this student must attend to reach 75 %. */
-export function sessionsToRecover(attended: number, held: number) {
-  if (held <= 0) return 0;
-  if (100 * attended >= ATTENDANCE_THRESHOLD * held) return 0;
-  // (attended + n) / (held + n) >= 0.75  ->  n >= (0.75 held - attended) / 0.25
-  const needed = (0.75 * held - attended) / 0.25;
-  return Math.max(1, Math.ceil(needed));
-}
+export const SESSION_CODE_SECONDS = CODE_ROTATION_SECONDS;
 
 /**
  * Best-effort audit trail.

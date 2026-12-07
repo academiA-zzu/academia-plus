@@ -28,10 +28,10 @@ export default async function QuizPage() {
     ? await supabase
         .from("quizzes")
         .select(
-          "id, title, description, closes_at, total_marks, status, classes(code, name)",
+          "id, title, description, opens_at, closes_at, total_marks, status, classes(code, name)",
         )
         .in("class_id", classIds)
-        .eq("status", "published")
+        .in("status", ["open", "closed"])
         .order("closes_at", { ascending: true })
     : { data: [] };
 
@@ -44,21 +44,51 @@ export default async function QuizPage() {
   const now = Date.now();
   const openQuiz = (quizzes ?? []).find(
     (quiz) =>
+      quiz.status === "open" &&
       !attempted.has(quiz.id) &&
+      (!quiz.opens_at || new Date(quiz.opens_at).getTime() <= now) &&
       (!quiz.closes_at || new Date(quiz.closes_at).getTime() > now),
   );
 
-  const { data: questions } = openQuiz
-    ? await supabase
+  // The answer key stays on the server: students read the question bank through
+  // a projection that has no `correct_index` at all
+  // (db/fahim-attendance-quiz.sql). Before that migration the projection does
+  // not exist yet, so fall back to the plain table, which that schema allows.
+  type QuestionRow = {
+    id: string;
+    prompt: string;
+    options: unknown;
+    marks: number | string;
+  };
+  let questions: QuestionRow[] | null = null;
+
+  if (openQuiz) {
+    const safe = await supabase
+      .from("quiz_questions_public")
+      .select("id, prompt, options, marks")
+      .eq("quiz_id", openQuiz.id)
+      .order("order_no");
+
+    if (
+      safe.error &&
+      /quiz_questions_public|relation .* does not exist/i.test(safe.error.message)
+    ) {
+      const legacy = await supabase
         .from("quiz_questions")
         .select("id, prompt, options, marks")
         .eq("quiz_id", openQuiz.id)
-        .order("order_no")
-    : { data: [] };
+        .order("order_no");
+      questions = (legacy.data ?? null) as QuestionRow[] | null;
+    } else {
+      questions = (safe.data ?? null) as QuestionRow[] | null;
+    }
+  }
 
   const openCount = (quizzes ?? []).filter(
     (q) =>
+      q.status === "open" &&
       !attempted.has(q.id) &&
+      (!q.opens_at || new Date(q.opens_at).getTime() <= now) &&
       (!q.closes_at || new Date(q.closes_at).getTime() > now),
   ).length;
 
@@ -112,6 +142,7 @@ export default async function QuizPage() {
                 <QuizAttempt
                   quizId={openQuiz.id}
                   title={openQuiz.title}
+                  closesAt={openQuiz.closes_at}
                   questions={(questions ?? []).map((q) => ({
                     id: q.id,
                     prompt: q.prompt,
@@ -143,7 +174,13 @@ export default async function QuizPage() {
               {quizzes.map((quiz) => {
                 const attempt = attempted.get(quiz.id);
                 const closed =
-                  quiz.closes_at && new Date(quiz.closes_at).getTime() <= now;
+                  quiz.status === "closed" ||
+                  (quiz.closes_at &&
+                    new Date(quiz.closes_at).getTime() <= now);
+                const notYetOpen =
+                  !closed &&
+                  quiz.opens_at &&
+                  new Date(quiz.opens_at).getTime() > now;
                 return (
                   <li key={quiz.id} className="py-3">
                     <div className="flex items-start justify-between gap-3">
@@ -159,6 +196,20 @@ export default async function QuizPage() {
                               } | null
                             )?.code
                           }
+                          {quiz.opens_at
+                            ? ` · ${t("opens {date}", {
+                                date: new Date(quiz.opens_at).toLocaleString(
+                                  dateLocale(locale),
+                                  {
+                                    timeZone: "Asia/Shanghai",
+                                    day: "numeric",
+                                    month: "short",
+                                    hour: "2-digit",
+                                    minute: "2-digit",
+                                  },
+                                ),
+                              })}`
+                            : ""}
                           {quiz.closes_at
                             ? ` · ${t("closes {date}", {
                                 date: new Date(quiz.closes_at).toLocaleString(
@@ -181,7 +232,9 @@ export default async function QuizPage() {
                             ? "good"
                             : closed
                               ? "neutral"
-                              : "warn"
+                              : notYetOpen
+                                ? "info"
+                                : "warn"
                         }
                       >
                         {attempt?.submitted_at
@@ -191,7 +244,9 @@ export default async function QuizPage() {
                             })
                           : closed
                             ? t("Closed")
-                            : t("Open")}
+                            : notYetOpen
+                              ? t("Opens later")
+                              : t("Open")}
                       </Badge>
                     </div>
                   </li>

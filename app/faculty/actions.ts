@@ -1,11 +1,14 @@
 "use server";
 
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import {
   ATTENDANCE_THRESHOLD,
+  CHECKIN_WINDOW_SECONDS,
   SESSION_CODE_SECONDS,
+  checkinClosesAt,
+  isCheckinWindowOpen,
   recordAudit,
   todayInChina,
 } from "@/lib/staff";
@@ -43,8 +46,8 @@ async function ownedSession(
   // console still works on an older database instead of claiming the session
   // has vanished.
   const base =
-    "id, class_id, topic, session_date, status, code_expires_at, code_window_secs";
-  const extended = `${base}, classroom_lat, classroom_lng, geofence_metres`;
+    "id, class_id, topic, session_date, status, code_expires_at, code_window_secs, starts_at";
+  const extended = `${base}, classroom_lat, classroom_lng, geofence_metres, checkin_closes_at`;
 
   let data: Record<string, unknown> | null = null;
   let error: { message: string } | null = null;
@@ -83,6 +86,7 @@ async function ownedSession(
       status: string;
       code_expires_at: string | null;
       code_window_secs: number | null;
+      starts_at: string | null;
     }),
     class_code: klass.code,
     classroom_lat:
@@ -94,6 +98,9 @@ async function ownedSession(
     geofence_metres:
       ((data as Record<string, unknown>).geofence_metres as number | null) ??
       null,
+    checkin_closes_at:
+      ((data as Record<string, unknown>).checkin_closes_at as string | null) ??
+      null,
   };
 }
 
@@ -101,7 +108,22 @@ function hash(code: string) {
   return createHash("sha256").update(code).digest("hex");
 }
 
-export type ActionState = { ok: boolean; message: string; id?: string };
+/**
+ * `randomInt` is cryptographically strong and unbiased, unlike `% 1_000_000`
+ * on a 32-bit value. The six digits exist in this process and in the teacher's
+ * browser for one rotation; the database only ever receives the hash.
+ */
+function freshCode() {
+  return String(randomInt(0, 1_000_000)).padStart(6, "0");
+}
+
+export type ActionState = {
+  ok: boolean;
+  message: string;
+  id?: string;
+  /** The current six-digit code, returned from the server that generated it. */
+  code?: string;
+};
 
 /* ------------------------------------------------------------------ *
  * Attendance sessions
@@ -119,33 +141,32 @@ export async function openSession(input: {
   classId: string;
   topic: string;
   date: string;
-  code: string;
   lat: number | null;
   lng: number | null;
 }): Promise<ActionState> {
   const { supabase, user } = await requireRole("faculty");
   const klass = await ownedClass(supabase, user.id, input.classId);
 
-  if (!/^\d{6}$/.test(input.code)) {
-    return { ok: false, message: "The code must be six digits." };
-  }
-
-  const expires = new Date(Date.now() + SESSION_CODE_SECONDS * 1000);
+  const code = freshCode();
+  const startedAt = new Date();
+  const expires = new Date(startedAt.getTime() + SESSION_CODE_SECONDS * 1000);
+  const deadline = checkinClosesAt(startedAt);
   const base = {
     class_id: klass.id,
     topic: input.topic.trim() || "Class session",
     session_date: input.date || todayInChina(),
     status: "open" as const,
-    code_hash: hash(input.code),
+    code_hash: hash(code),
     code_expires_at: expires.toISOString(),
     code_window_secs: SESSION_CODE_SECONDS,
     created_by: user.id,
-    starts_at: new Date().toISOString(),
+    starts_at: startedAt.toISOString(),
   };
 
-  // The classroom point is optional. Newer databases have the three geofence
-  // columns from db/student-modules.sql; older ones do not, and opening the
-  // session must not fail because of a column that is not there yet.
+  // The classroom point and the two-minute deadline are optional columns from
+  // db/student-modules.sql and db/fahim-attendance-quiz.sql. Opening a session
+  // must not fail on a database where one of the migrations has not run yet:
+  // the student action falls back to starts_at for the window.
   let created = await supabase
     .from("sessions")
     .insert({
@@ -153,15 +174,36 @@ export async function openSession(input: {
       classroom_lat: input.lat,
       classroom_lng: input.lng,
       geofence_metres: 150,
+      checkin_closes_at: deadline,
     })
     .select("id")
     .single();
 
   let geofenceStored = true;
+  let deadlineStored = true;
 
   if (
     created.error &&
-    /classroom_lat|geofence_metres|column/i.test(created.error.message)
+    /checkin_closes_at|column .* does not exist/i.test(created.error.message)
+  ) {
+    deadlineStored = false;
+    created = await supabase
+      .from("sessions")
+      .insert({
+        ...base,
+        classroom_lat: input.lat,
+        classroom_lng: input.lng,
+        geofence_metres: 150,
+      })
+      .select("id")
+      .single();
+  }
+
+  if (
+    created.error &&
+    /classroom_lat|geofence_metres|column .* does not exist/i.test(
+      created.error.message,
+    )
   ) {
     geofenceStored = false;
     created = await supabase
@@ -182,6 +224,7 @@ export async function openSession(input: {
     class: klass.code,
     topic: base.topic,
     geofence: geofenceStored,
+    checkin_window: deadlineStored ? CHECKIN_WINDOW_SECONDS : "starts_at fallback",
   });
 
   revalidatePath("/faculty");
@@ -191,24 +234,35 @@ export async function openSession(input: {
   return {
     ok: true,
     id: created.data.id,
+    code,
     message: geofenceStored
-      ? "Session open. The code changes every 30 seconds."
-      : "Session open. This database has no geofence columns yet, so distance is not checked.",
+      ? `Session open. The code changes every ${SESSION_CODE_SECONDS} seconds, and check-in closes after ${CHECKIN_WINDOW_SECONDS / 60} minutes.`
+      : "Session open. This database has no geofence columns yet, so distance is not checked. Check-in still closes after two minutes.",
   };
 }
 
-/** Publishes the next code in the rotation for a session that is open. */
+/**
+ * Publishes the next code in the rotation for a session that is open.
+ * The new digits are generated here, so a client cannot choose or predict one.
+ */
 export async function rotateSessionCode(
   sessionId: string,
-  code: string,
 ): Promise<ActionState> {
   const { supabase, user } = await requireRole("faculty");
-  await ownedSession(supabase, user.id, sessionId);
+  const session = await ownedSession(supabase, user.id, sessionId);
 
-  if (!/^\d{6}$/.test(code)) {
-    return { ok: false, message: "The code must be six digits." };
+  if (session.status !== "open") {
+    return { ok: false, message: "That session is not open." };
+  }
+  if (!isCheckinWindowOpen(session)) {
+    return {
+      ok: false,
+      message:
+        "The two-minute check-in window has closed. Mark students manually or close the session.",
+    };
   }
 
+  const code = freshCode();
   const expires = new Date(Date.now() + SESSION_CODE_SECONDS * 1000);
   const { error } = await supabase
     .from("sessions")
@@ -219,7 +273,7 @@ export async function rotateSessionCode(
     .eq("id", sessionId);
 
   if (error) return { ok: false, message: error.message };
-  return { ok: true, message: "Code updated." };
+  return { ok: true, code, message: "Code updated." };
 }
 
 /**
@@ -307,6 +361,11 @@ export async function markStudent(input: {
   status: "present" | "late" | "absent" | "excused";
 }): Promise<ActionState> {
   const { supabase, user } = await requireRole("faculty");
+
+  if (!["present", "late", "absent", "excused"].includes(input.status)) {
+    return { ok: false, message: "Choose present, late, absent or excused." };
+  }
+
   const session = await ownedSession(supabase, user.id, input.sessionId);
 
   // A teacher may only mark a student who is actually on this class roster,
@@ -634,6 +693,19 @@ export async function deleteNoticeForm(formData: FormData) {
   return deleteNotice(String(formData.get("notice_id") ?? ""));
 }
 
+/** Form-shaped wrapper for correcting a mark from the session review page. */
+export async function markStudentForm(formData: FormData) {
+  const status = String(formData.get("status") ?? "");
+  if (!["present", "late", "absent", "excused"].includes(status)) {
+    return { ok: false, message: "Choose present, late, absent or excused." };
+  }
+  return markStudent({
+    sessionId: String(formData.get("session_id") ?? ""),
+    studentId: String(formData.get("student_id") ?? ""),
+    status: status as "present" | "late" | "absent" | "excused",
+  });
+}
+
 /* ------------------------------------------------------------------ *
  * Live session view
  * ------------------------------------------------------------------ */
@@ -650,6 +722,13 @@ export type SessionStudent = {
   location_state: string | null;
 };
 
+export type SessionFlag = {
+  student_id: string | null;
+  flag_type: string;
+  detail: Record<string, unknown> | null;
+  created_at: string;
+};
+
 export type SessionSnapshot = {
   ok: boolean;
   message?: string;
@@ -661,13 +740,15 @@ export type SessionSnapshot = {
     status: string;
     code_expires_at: string | null;
     code_window_secs: number;
+    checkin_closes_at: string | null;
   };
   students?: SessionStudent[];
   marked?: number;
   absent?: number;
   total?: number;
-  /** Flag rows written when a code was reused or shared. Zero on older DBs. */
+  /** Flag rows written when a code was reused, shared or used far away. */
   flags?: number;
+  flagRows?: SessionFlag[];
 };
 
 /**
@@ -742,11 +823,24 @@ export async function sessionSnapshot(
   ).length;
 
   let flags = 0;
+  let flagRows: SessionFlag[] = [];
   const flagResult = await supabase
     .from("attendance_flags")
-    .select("id", { count: "exact", head: true })
-    .eq("session_id", sessionId);
-  if (!flagResult.error) flags = flagResult.count ?? 0;
+    .select("student_id, flag_type, detail, created_at")
+    .eq("session_id", sessionId)
+    .order("created_at", { ascending: false });
+
+  if (!flagResult.error) {
+    flagRows = ((flagResult.data ?? []) as Record<string, unknown>[]).map(
+      (row) => ({
+        student_id: (row.student_id as string | null) ?? null,
+        flag_type: row.flag_type as string,
+        detail: (row.detail as Record<string, unknown> | null) ?? null,
+        created_at: row.created_at as string,
+      }),
+    );
+    flags = flagRows.length;
+  }
 
   return {
     ok: true,
@@ -758,11 +852,13 @@ export async function sessionSnapshot(
       status: session.status,
       code_expires_at: session.code_expires_at,
       code_window_secs: session.code_window_secs ?? 30,
+      checkin_closes_at: session.checkin_closes_at,
     },
     students,
     marked: markedCount,
     absent: students.filter((student) => student.status === "absent").length,
     total: students.length,
     flags,
+    flagRows,
   };
 }

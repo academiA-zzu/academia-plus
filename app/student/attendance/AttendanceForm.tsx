@@ -5,6 +5,28 @@ import { submitAttendance, type AttendanceResult } from "./actions";
 import { useT } from "@/components/LocaleProvider";
 
 /**
+ * A stable, random id kept only in this browser. It is hashed on the server
+ * before storage, so the database can tell "same device" without knowing what
+ * the device is. Private mode may block storage; that is not an error.
+ */
+function readDeviceId() {
+  if (typeof window === "undefined") return null;
+  const key = "academia-plus:device-id";
+  try {
+    const existing = window.localStorage.getItem(key);
+    if (existing) return existing;
+    const value =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    window.localStorage.setItem(key, value);
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * One code, one location reading. The location is requested only when the
  * student presses submit — there is no background tracking, and a denied
  * permission is reported honestly instead of being treated as a fake fix.
@@ -55,7 +77,13 @@ export function AttendanceForm() {
       locationState = position.state;
     }
 
-    const response = await submitAttendance({ code, lat, lng, locationState });
+    const response = await submitAttendance({
+      code,
+      lat,
+      lng,
+      locationState,
+      deviceId: readDeviceId(),
+    });
     setResult(response);
     setBusy(false);
     if (response.ok) setCode("");

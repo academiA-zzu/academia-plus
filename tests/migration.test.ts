@@ -1,0 +1,81 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const read = (file: string) => readFileSync(`${root}${file}`, "utf8");
+
+const schema = read("db/schema.sql");
+const migration = read("db/fahim-attendance-quiz.sql");
+
+/**
+ * FA-6 asks for index checks, not just arithmetic tests. These assertions pin
+ * the indexes the attendance and quiz queries rely on, so deleting one during a
+ * later refactor fails the suite instead of quietly making a page slow.
+ */
+describe("attendance indexes", () => {
+  it("has a unique row per student per session", () => {
+    expect(schema).toMatch(/unique\s*\(session_id,\s*student_id\)/i);
+  });
+
+  it("has the device hash index used by the shared-device trigger", () => {
+    expect(schema).toMatch(
+      /create index if not exists idx_attendance_device\s+on public\.attendance\s*\(session_id,\s*device_hash\)/i,
+    );
+  });
+
+  it("indexes open sessions by class", () => {
+    expect(migration).toMatch(
+      /create index if not exists idx_sessions_open\s+on public\.sessions\s*\(class_id\)\s+where status = 'open'/i,
+    );
+  });
+
+  it("indexes flags by session and newest first", () => {
+    expect(migration).toMatch(
+      /create index if not exists idx_flags_session\s+on public\.attendance_flags\s*\(session_id,\s*created_at desc\)/i,
+    );
+  });
+});
+
+describe("quiz indexes", () => {
+  it("indexes the class/status list a student and teacher both read", () => {
+    expect(migration).toMatch(
+      /create index if not exists idx_quizzes_class_status\s+on public\.quizzes\s*\(class_id,\s*status,\s*closes_at\)/i,
+    );
+  });
+
+  it("keeps questions in their authored order", () => {
+    expect(migration).toMatch(
+      /create index if not exists idx_quiz_questions_order\s+on public\.quiz_questions\s*\(quiz_id,\s*order_no\)/i,
+    );
+  });
+
+  it("indexes attempts by quiz and submission time", () => {
+    expect(migration).toMatch(
+      /create index if not exists idx_quiz_attempts_quiz\s+on public\.quiz_attempts\s*\(quiz_id,\s*submitted_at desc\)/i,
+    );
+  });
+});
+
+describe("integrity migration", () => {
+  it("adds the two-minute deadline idempotently", () => {
+    expect(migration).toMatch(
+      /alter table public\.sessions\s+add column if not exists checkin_closes_at timestamptz/i,
+    );
+  });
+
+  it("refuses a second or altered submission in the database", () => {
+    expect(migration).toMatch(/create trigger trg_quiz_attempt_guard/i);
+    expect(migration).toMatch(/A submitted quiz attempt cannot be changed/i);
+    expect(migration).toMatch(/submit_quiz\s*\(p_quiz uuid, p_answers jsonb\)/i);
+  });
+
+  it("never exposes correct_index through the student projection", () => {
+    const view = migration.slice(
+      migration.indexOf("view public.quiz_questions_public"),
+      migration.indexOf("grant select on public.quiz_questions_public"),
+    );
+    expect(view).not.toMatch(/correct_index/);
+    expect(view).toMatch(/is_class_member/);
+  });
+});

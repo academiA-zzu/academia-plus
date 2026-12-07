@@ -1,8 +1,12 @@
-import { requireRole } from "@/lib/auth";
-import { StaffShell } from "@/components/StaffShell";
+import Link from "next/link";
+import { requireRole } from "@/lib/auth";import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat, EmptyState } from "@/components/ui";
 import { facultyGroups, facultyLinks } from "@/lib/staff-nav";
-import { formatDay, getFacultyClasses } from "@/lib/staff";
+import {
+  checkinClosesAt,
+  formatDay,
+  getFacultyClasses,
+} from "@/lib/staff";
 import { SessionConsole, type OpenSessionInfo } from "./SessionConsole";
 
 /**
@@ -17,13 +21,25 @@ export default async function FacultyAttendancePage() {
   const classes = await getFacultyClasses(supabase, user.id);
   const classIds = classes.map((klass) => klass.id);
 
-  const { data: openRows } = classIds.length
+  const extendedOpen = classIds.length
     ? await supabase
         .from("sessions")
-        .select("id, class_id, topic, code_window_secs")
+        .select(
+          "id, class_id, topic, code_window_secs, starts_at, created_at, checkin_closes_at",
+        )
         .in("class_id", classIds)
         .eq("status", "open")
-    : { data: [] as Record<string, unknown>[] };
+    : { data: [] as Record<string, unknown>[], error: null };
+
+  const openRows = extendedOpen.error
+    ? (
+        await supabase
+          .from("sessions")
+          .select("id, class_id, topic, code_window_secs, starts_at, created_at")
+          .in("class_id", classIds)
+          .eq("status", "open")
+      ).data
+    : extendedOpen.data;
 
   const { data: sessionRows } = classIds.length
     ? await supabase
@@ -73,6 +89,9 @@ export default async function FacultyAttendancePage() {
       class_id: string;
       topic: string | null;
       code_window_secs: number | null;
+      starts_at?: string | null;
+      created_at?: string | null;
+      checkin_closes_at?: string | null;
     }[]
   ).map((row) => ({
     id: row.id,
@@ -81,6 +100,9 @@ export default async function FacultyAttendancePage() {
       classes.find((klass) => klass.id === row.class_id)?.code ?? "Class",
     topic: row.topic,
     windowSecs: row.code_window_secs ?? 30,
+    checkinClosesAt:
+      row.checkin_closes_at ??
+      checkinClosesAt(row.starts_at ?? row.created_at ?? new Date()),
   }));
 
   const closed = sessions.filter((session) => session.status === "closed");
@@ -145,7 +167,7 @@ export default async function FacultyAttendancePage() {
                   1. One code, 30 seconds.
                 </span>{" "}
                 The six digits change automatically. An old screenshot stops
-                working.
+                working, and the whole check-in window closes after two minutes.
               </li>
               <li>
                 <span className="font-semibold text-[#1e293b]">
@@ -204,7 +226,13 @@ export default async function FacultyAttendancePage() {
                       </Badge>
                     </div>
                     <p className="tabular mt-1 text-[10.5px] text-[#64748b]">
-                      {presentBySession.get(session.id) ?? 0} present
+                      {presentBySession.get(session.id) ?? 0} present ·{" "}
+                      <Link
+                        href={`/faculty/attendance/${session.id}`}
+                        className="font-medium text-[#1d4ed8] hover:underline"
+                      >
+                        Review
+                      </Link>
                     </p>
                   </li>
                 ))}

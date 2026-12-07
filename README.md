@@ -185,8 +185,9 @@ tables plus the geofence columns. Run it once in the Supabase SQL Editor.
 is waiting on me, and whose attendance is slipping. `/admin` is the same shape
 for the whole university.
 
-- Attendance sessions issue a six-digit code in the browser and keep only its
-  SHA-256 hash. Reloading the console discards the code; the teacher issues a
+- Attendance sessions issue a six-digit code on the server every 30 seconds and
+  keep only its SHA-256 hash. The whole check-in window closes after two
+  minutes; reloading the console discards the code, and the teacher issues a
   new one.
 - **Study progress** (`/faculty/progress`) lists every student on the teacher's
   rosters with attendance, approved leave, quiz attempts and a standing. Every
@@ -202,3 +203,10 @@ for the whole university.
 `db/messaging.sql` adds the messages table, its policies and the guard that keeps
 a sent message unchangeable. Run it once in the Supabase SQL Editor. Until it is
 run the Messages screens say so and the rest of the system is unaffected.
+
+`db/fahim-attendance-quiz.sql` adds the two-minute check-in deadline, the
+attendance index on flags, and the quiz integrity rules: questions are readable
+by students only through a projection without the answer key, and `submit_quiz`
+checks the timetable and roster, scores on the server and inserts exactly one
+attempt. Run it once, after `db/schema.sql` and `db/student-modules.sql`. See
+`docs/fahim-attendance-quiz.md` for the demo script.

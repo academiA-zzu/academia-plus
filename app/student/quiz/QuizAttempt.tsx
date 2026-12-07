@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { submitQuiz } from "./actions";
+import { submitQuiz, type QuizSubmitResult } from "./actions";
 import { useT } from "@/components/LocaleProvider";
 
 type Question = {
@@ -14,17 +14,20 @@ type Question = {
 export function QuizAttempt({
   quizId,
   title,
+  closesAt,
   questions,
 }: {
   quizId: string;
   title: string;
+  closesAt: string | null;
   questions: Question[];
 }) {
   const t = useT();
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [score, setScore] = useState<number | null>(null);
+  const [result, setResult] = useState<QuizSubmitResult | null>(null);
   const [busy, setBusy] = useState(false);
   const answered = Object.keys(answers).length;
+  const submitted = result?.ok === true;
 
   return (
     <div>
@@ -39,6 +42,20 @@ export function QuizAttempt({
           })}
         </span>
       </div>
+
+      {closesAt ? (
+        <p className="mt-1 text-[10.5px] text-[#92400e]">
+          {t("One attempt only. Closes {date}.", {
+            date: new Date(closesAt).toLocaleString("en-GB", {
+              timeZone: "Asia/Shanghai",
+              day: "numeric",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          })}
+        </p>
+      ) : null}
 
       <div className="mt-4 space-y-4">
         {questions.map((q, index) => (
@@ -68,6 +85,7 @@ export function QuizAttempt({
                       type="radio"
                       name={q.id}
                       checked={selected}
+                      disabled={submitted}
                       onChange={() =>
                         setAnswers((prev) => ({ ...prev, [q.id]: optionIndex }))
                       }
@@ -85,25 +103,28 @@ export function QuizAttempt({
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button
           type="button"
-          disabled={busy || score !== null || answered < questions.length}
+          disabled={busy || submitted || answered < questions.length}
           onClick={async () => {
             setBusy(true);
-            const result = await submitQuiz(quizId, answers);
-            setScore(result);
+            const response = await submitQuiz(quizId, answers);
+            setResult(response);
             setBusy(false);
           }}
           className="rounded-xl bg-[#1d4ed8] px-4 py-2.5 text-[12.5px] font-medium text-white transition hover:bg-[#1e40af] disabled:opacity-45"
         >
           {busy
             ? t("Submitting…")
-            : score !== null
+            : submitted
               ? t("Submitted")
               : t("Submit quiz")}
         </button>
-        {score !== null ? (
+        {result?.ok ? (
           <p className="text-[12.5px] font-medium text-emerald-700">
-            {t("Score: {n}", { n: score })}
+            {t("Score: {n}", { n: result.score ?? 0 })} /{" "}
+            {result.totalMarks ?? "—"}
           </p>
+        ) : result ? (
+          <p className="text-[11.5px] text-red-700">{result.message}</p>
         ) : answered < questions.length ? (
           <p className="text-[11px] text-[#8a94a3]">
             {t("Answer every question to submit.")}
