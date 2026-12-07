@@ -2105,6 +2105,67 @@ const phrases: Record<string, Translation> = {
     fr: "Révision / examen",
   },
 
+  /* ---------- Staff consoles ---------- */
+  Overview: {
+    zh: "概览",
+    bn: "সারসংক্ষেপ",
+    ar: "نظرة عامة",
+    fr: "Vue d'ensemble",
+  },
+  People: { zh: "人员", bn: "ব্যবহারকারী", ar: "الأشخاص", fr: "Personnes" },
+  Classes: { zh: "班级", bn: "ক্লাস", ar: "الفصول", fr: "Classes" },
+  Universities: {
+    zh: "大学",
+    bn: "বিশ্ববিদ্যালয়",
+    ar: "الجامعات",
+    fr: "Universités",
+  },
+  "Audit trail": {
+    zh: "审计记录",
+    bn: "অডিট লগ",
+    ar: "سجل التدقيق",
+    fr: "Journal d'audit",
+  },
+  "At risk": {
+    zh: "风险学生",
+    bn: "ঝুঁকিতে",
+    ar: "في خطر",
+    fr: "À risque",
+  },
+  Leave: { zh: "请假", bn: "ছুটি", ar: "الإجازة", fr: "Congé" },
+  Students: { zh: "学生", bn: "শিক্ষার্থী", ar: "الطلاب", fr: "Étudiants" },
+  Staff: { zh: "教职工", bn: "কর্মী", ar: "الموظفون", fr: "Personnel" },
+  Campus: {
+    zh: "校园",
+    bn: "ক্যাম্পাস",
+    ar: "الحرم الجامعي",
+    fr: "Campus",
+  },
+  Governance: {
+    zh: "治理",
+    bn: "পরিচালনা",
+    ar: "الحوكمة",
+    fr: "Gouvernance",
+  },
+  Administration: {
+    zh: "行政管理",
+    bn: "প্রশাসন",
+    ar: "الإدارة",
+    fr: "Administration",
+  },
+  "Faculty workspace": {
+    zh: "教师工作台",
+    bn: "শিক্ষক কর্মক্ষেত্র",
+    ar: "مساحة عمل هيئة التدريس",
+    fr: "Espace enseignant",
+  },
+  "Signed in at": {
+    zh: "登录院校",
+    bn: "সাইন ইন করা হয়েছে",
+    ar: "مسجّل الدخول في",
+    fr: "Connecté à",
+  },
+
   /* ---------- About footer ---------- */
   "AcademiA+ is one login for the whole student day: attendance, routine, notices, leave documents, quizzes, results, a campus map and EMA — built by five Software Engineering students at Zhengzhou University. Results and coordinates are never invented; they appear when the university supplies them.":
     {

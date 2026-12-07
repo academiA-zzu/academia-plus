@@ -31,6 +31,33 @@ export function moduleIcon(href: string) {
   return icons[href] ?? icons["/student"];
 }
 
+/**
+ * Icons for the staff consoles. Same drawing rules as the student set: one
+ * 24 × 24 outline, 1.6 stroke, no fills.
+ */
+const staffIcons: Record<string, string> = {
+  "/faculty": "M4 10.5 12 4l8 6.5M6 9.5V20h12V9.5M10 20v-5h4v5",
+  "/faculty/classes": "M4 5h16v11H4zM9 20h6M12 16v4M8 9h8M8 12h5",
+  "/faculty/attendance":
+    "M9 12.5l2 2 4-4.5M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
+  "/faculty/notices":
+    "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9M10.5 20.5a2 2 0 0 0 3 0",
+  "/faculty/leave":
+    "M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5M9 13h6M9 17h4",
+  "/faculty/at-risk": "M4 20V11M10 20V4M16 20v-6M22 20H2",
+  "/admin": "M4 20V9l8-5 8 5v11M9 20v-6h6v6M2 20h20",
+  "/admin/people":
+    "M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5M17 4.5a3.5 3.5 0 0 1 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35",
+  "/admin/classes": "M4 5h16v11H4zM9 20h6M12 16v4M8 9h8M8 12h5",
+  "/admin/audit": "M9 4h6l3 3v13H6V4zM9 4v3h6V4M9 11h6M9 14.5h6M9 18h4",
+  "/admin/universities":
+    "M3 20h18M5 20V9l7-4 7 4v11M9.5 20v-4.5h5V20M8 12h1M12 12h1M16 12h1",
+};
+
+export function staffIcon(href: string) {
+  return staffIcons[href] ?? icons["/student"];
+}
+
 export function NavIcon({
   path,
   className = "h-[18px] w-[18px]",

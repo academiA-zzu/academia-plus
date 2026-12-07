@@ -280,70 +280,7 @@ export function StudentShell({
   );
 }
 
-export function EmptyState({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="rounded-lg border border-dashed border-[#d5dae1] bg-[#f8fafc] px-5 py-8 text-center">
-      <p className="text-[13px] font-medium text-[#334155]">{title}</p>
-      <p className="mx-auto mt-1.5 max-w-md text-[12px] leading-relaxed text-[#64748b]">
-        {children}
-      </p>
-    </div>
-  );
-}
-
-export function Card({
-  title,
-  action,
-  children,
-  className = "",
-  bodyClassName = "",
-}: {
-  title?: string;
-  action?: ReactNode;
-  children: ReactNode;
-  className?: string;
-  bodyClassName?: string;
-}) {
-  return (
-    <section
-      className={`rounded-xl border border-[#e5e7eb] bg-white p-5 ${className}`}
-    >
-      {title ? (
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-[13px] font-semibold text-[#1e293b]">{title}</h2>
-          {action}
-        </div>
-      ) : null}
-      <div className={bodyClassName}>{children}</div>
-    </section>
-  );
-}
-
-export function Badge({
-  tone = "neutral",
-  children,
-}: {
-  tone?: "neutral" | "good" | "warn" | "bad" | "info";
-  children: ReactNode;
-}) {
-  const tones = {
-    neutral: "border-[#e5e7eb] bg-[#f5f7fa] text-[#64748b]",
-    good: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    warn: "border-amber-200 bg-amber-50 text-amber-800",
-    bad: "border-red-200 bg-red-50 text-red-700",
-    info: "border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]",
-  } as const;
-  return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-medium ${tones[tone]}`}
-    >
-      {children}
-    </span>
-  );
-}
+// The small display primitives live in components/ui.tsx so a server page can
+// use them without importing this client shell. Re-exported here so the student
+// screens that already import them keep working unchanged.
+export { Badge, Card, EmptyState } from "@/components/ui";
