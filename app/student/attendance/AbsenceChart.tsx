@@ -2,6 +2,8 @@ export type AbsenceRow = {
   label: string;
   attended: number;
   missed: number;
+  /** Sessions covered by approved leave: shown, never counted as missed. */
+  excused?: number;
 };
 
 /**
@@ -13,7 +15,10 @@ export type AbsenceRow = {
  * history, not punished here.
  */
 export function AbsenceChart({ rows }: { rows: AbsenceRow[] }) {
-  const widest = Math.max(1, ...rows.map((r) => r.attended + r.missed));
+  const widest = Math.max(
+    1,
+    ...rows.map((r) => r.attended + r.missed + (r.excused ?? 0)),
+  );
 
   return (
     <div className="space-y-3">
@@ -54,6 +59,7 @@ export function AbsenceChart({ rows }: { rows: AbsenceRow[] }) {
             </div>
             <p className="mt-1 text-[10px] text-[#64748b]">
               {total} sessions held
+              {row.excused ? ` · ${row.excused} excused by approved leave` : ""}
             </p>
           </div>
         );

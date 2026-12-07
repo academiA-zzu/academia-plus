@@ -37,6 +37,11 @@ import {
   expiringDocuments,
   notifyDocumentExpiries,
 } from "@/lib/document-alerts";
+import {
+  combineStats,
+  getAdjustedStats,
+  sessionsToThreshold,
+} from "@/lib/attendance-adjusted";
 import { DocumentExpiryPopup } from "@/components/DocumentExpiryPopup";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
@@ -171,8 +176,11 @@ export default async function StudentPage() {
   const expiring = expiringDocuments(identityDocuments);
   if (expiring.length > 0) await notifyDocumentExpiries(supabase, user.id);
 
-  const pct = stats?.percentage ?? null;
-  const below = stats?.below_threshold ?? false;
+  // Approved leave is taken out of the denominator before the ring is drawn.
+  const attendance = combineStats(await getAdjustedStats(supabase, user.id));
+  const pct = attendance.percentage;
+  const below = attendance.below;
+  const toThreshold = sessionsToThreshold(attendance);
   const todayLabel = new Date().toLocaleDateString(dateLocale(locale), {
     timeZone: "Asia/Shanghai",
     weekday: "long",
@@ -254,8 +262,15 @@ export default async function StudentPage() {
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-[#64748b]">
                   {below
-                    ? t("Attend the next sessions or submit a leave request.")
+                    ? toThreshold === 1
+                      ? t("Attend the next session to reach 75%.")
+                      : t("Attend the next {n} sessions to reach 75%.", {
+                          n: toThreshold,
+                        })
                     : t("Keep above 75% to stay eligible for the exam.")}
+                  {attendance.excused > 0
+                    ? ` ${t("{n} sessions excused by approved leave.", { n: attendance.excused })}`
+                    : ""}
                 </p>
               </div>
             </div>

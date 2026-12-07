@@ -89,12 +89,15 @@ export function StudentShell({
       {/* Desktop sidebar */}
       <aside className="hidden flex-col border-r border-[#e5e7eb] bg-white px-4 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <Link href="/student" className="flex items-center gap-2.5 px-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1d4ed8] text-[13px] font-bold tracking-tight text-white">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1d4ed8] text-[13px] font-bold tracking-tight text-white"
+            dir="ltr"
+          >
             A+
           </span>
           <span className="leading-tight">
             <span className="block text-[15px] font-semibold tracking-tight text-[#0f172a]">
-              AcademiA+
+              <span dir="ltr">AcademiA+</span>
             </span>
             <span className="block text-[11px] text-[#64748b]">
               {t("Student portal")}
@@ -190,7 +193,10 @@ export function StudentShell({
         <header className="border-b border-[#e5e7eb] bg-white px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <Link href="/student" className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1d4ed8] text-[12px] font-bold text-white">
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1d4ed8] text-[12px] font-bold text-white"
+                dir="ltr"
+              >
                 A+
               </span>
               <span>

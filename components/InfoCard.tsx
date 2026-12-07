@@ -59,7 +59,7 @@ export function InfoCard({
       </div>
 
       {open ? (
-        <div className="motion-panel absolute right-0 z-40 mt-2 w-[min(22rem,90vw)] rounded-xl border border-[#e5e7eb] bg-white p-4 text-[12px] leading-relaxed text-[#475569] shadow-[0_24px_50px_-24px_rgba(20,37,61,0.45)]">
+        <div className="motion-panel absolute end-0 z-40 mt-2 w-[min(22rem,90vw)] rounded-xl border border-[#e5e7eb] bg-white p-4 text-[12px] leading-relaxed text-[#475569] shadow-[0_24px_50px_-24px_rgba(20,37,61,0.45)]">
           {children}
         </div>
       ) : null}

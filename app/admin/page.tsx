@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResetDemo } from "./reset/ResetDemo";
 import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat } from "@/components/ui";
@@ -258,6 +259,9 @@ export default async function AdminPage() {
         log has no update or delete policy, so a row cannot be rewritten after
         it is written.
       </p>
+      <div className="mt-5">
+        <ResetDemo />
+      </div>
     </StaffShell>
   );
 }

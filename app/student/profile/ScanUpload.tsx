@@ -31,6 +31,14 @@ export function ScanUpload({
       }}
     >
       <input type="hidden" name="kind" value={kind} />
+      <label className="mb-2 block text-[11px] text-[#475569]">
+        Expiry on the new document (only if it is a renewal)
+        <input
+          type="date"
+          name="expires_on"
+          className="mt-1 w-full rounded-lg border border-[#e5e7eb] px-2.5 py-1.5 text-[12px] outline-none focus:border-[#1d4ed8]"
+        />
+      </label>
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="file"

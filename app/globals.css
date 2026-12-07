@@ -326,3 +326,30 @@ html[lang="bn"] .display {
 html[dir="rtl"] .rtl-flip {
   transform: scaleX(-1);
 }
+
+/* Arabic, done properly.
+   The reading order mirrors, but meaning does not: a time, a date, a student ID
+   or a course code must never be reversed, so numbers stay left-to-right.
+   Physical alignment helpers are swapped, and anything absolutely positioned
+   uses the logical start/end utilities instead of left/right. */
+html[dir="rtl"] .tabular,
+html[dir="rtl"] .display,
+html[dir="rtl"] time {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+html[dir="rtl"] .text-left {
+  text-align: right;
+}
+html[dir="rtl"] .text-right {
+  text-align: left;
+}
+html[dir="rtl"] .ml-auto {
+  margin-left: 0;
+  margin-right: auto;
+}
+html[dir="rtl"] .mr-auto {
+  margin-right: 0;
+  margin-left: auto;
+}

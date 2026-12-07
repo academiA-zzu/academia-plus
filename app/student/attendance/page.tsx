@@ -8,6 +8,11 @@ import {
 import { AttendanceRing } from "@/components/AttendanceRing";
 import { AttendanceForm } from "./AttendanceForm";
 import { AbsenceChart, type AbsenceRow } from "./AbsenceChart";
+import {
+  combineStats,
+  getAdjustedStats,
+  sessionsToThreshold,
+} from "@/lib/attendance-adjusted";
 import { InfoCard } from "@/components/InfoCard";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
@@ -34,13 +39,10 @@ export default async function AttendancePage() {
       .limit(30),
   ]);
 
-  // Per class, from the same view the percentage comes from: a session with no
-  // attendance row is missed too, and a session still open is not held yet.
-  const [{ data: statRows }, { data: classRows }] = await Promise.all([
-    supabase
-      .from("attendance_stats")
-      .select("class_id, sessions_held, sessions_attended")
-      .eq("student_id", user.id),
+  // Per class, adjusted for approved leave: a closed session inside an
+  // approved leave range is excused and leaves the denominator.
+  const [adjustedRows, { data: classRows }] = await Promise.all([
+    getAdjustedStats(supabase, user.id),
     supabase.from("classes").select("id, code, name"),
   ]);
 
@@ -48,22 +50,22 @@ export default async function AttendancePage() {
     (classRows ?? []).map((c) => [c.id as string, `${c.code} · ${c.name}`]),
   );
 
-  const chartRows: AbsenceRow[] = (statRows ?? [])
-    .filter((row) => (row.sessions_held ?? 0) > 0)
-    .map((row) => {
-      const held = row.sessions_held ?? 0;
-      const attended = row.sessions_attended ?? 0;
-      return {
-        label: classNames.get(row.class_id as string) ?? "Class",
-        attended,
-        missed: Math.max(0, held - attended),
-      };
-    })
+  const chartRows: AbsenceRow[] = adjustedRows
+    .filter((row) => row.countedHeld > 0 || row.excused > 0)
+    .map((row) => ({
+      label: classNames.get(row.classId) ?? "Class",
+      attended: row.attended,
+      missed: row.missed,
+      excused: row.excused,
+    }))
     .sort((a, b) => b.missed - a.missed || a.label.localeCompare(b.label));
 
-  const pct = stats?.percentage ?? null;
-  const below = stats?.below_threshold ?? false;
-  const missed = (stats?.sessions_held ?? 0) - (stats?.sessions_attended ?? 0);
+  const overall = combineStats(adjustedRows);
+  const toThreshold = sessionsToThreshold(overall);
+
+  const pct = overall.percentage;
+  const below = overall.below;
+  const missed = overall.missed;
 
   return (
     <StudentShell
@@ -97,9 +99,9 @@ export default async function AttendancePage() {
                     </p>
                     <p className="mt-1 text-[12px] leading-relaxed text-[#64748b]">
                       {t("{a} attended · {m} missed · {h} held", {
-                        a: stats?.sessions_attended ?? 0,
+                        a: overall.attended,
                         m: missed,
-                        h: stats?.sessions_held ?? 0,
+                        h: overall.countedHeld,
                       })}
                     </p>
                     <div className="mt-2">
@@ -133,8 +135,18 @@ export default async function AttendancePage() {
                 </div>
                 {below ? (
                   <p className="mt-3 text-[11.5px] leading-relaxed text-[#92400e]">
+                    {toThreshold === 1
+                      ? t("Attend the next session to reach 75%.")
+                      : t("Attend the next {n} sessions to reach 75%.", {
+                          n: toThreshold,
+                        })}
+                  </p>
+                ) : null}
+                {overall.excused > 0 ? (
+                  <p className="mt-2 text-[11.5px] leading-relaxed text-[#15803d]">
                     {t(
-                      "Attend the next sessions or submit a leave request with a PDF medical note.",
+                      "{n} sessions are excused by your approved leave and do not lower your percentage.",
+                      { n: overall.excused },
                     )}
                   </p>
                 ) : null}

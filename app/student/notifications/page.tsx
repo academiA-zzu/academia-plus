@@ -71,7 +71,7 @@ export default async function NotificationsPage() {
               {!n.is_read ? (
                 <span
                   aria-hidden
-                  className="absolute inset-y-0 left-0 w-1 bg-[#1d4ed8]"
+                  className="absolute inset-y-0 start-0 w-1 bg-[#1d4ed8]"
                 />
               ) : null}
               <span

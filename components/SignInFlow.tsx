@@ -181,7 +181,9 @@ export function SignInFlow({
               A+
             </div>
             <div>
-              <p className="text-base font-semibold leading-tight">AcademiA+</p>
+              <p dir="ltr" className="text-base font-semibold leading-tight">
+                AcademiA+
+              </p>
               <p className="text-[11px] text-white/70">
                 {t("Smart Campus Student Support System")}
               </p>

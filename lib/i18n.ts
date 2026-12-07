@@ -1083,6 +1083,87 @@ const phrases: Record<string, Translation> = {
     ar: "تغيير الكلية",
     fr: "Changer d'école",
   },
+  "One document expires within a month": {
+    zh: "一份证件将在一个月内到期",
+    bn: "একটা ডকুমেন্টের মেয়াদ এক মাসের মধ্যে শেষ হবে",
+    ar: "تنتهي صلاحية وثيقة واحدة خلال شهر",
+    fr: "Un document expire dans un mois",
+  },
+  "{n} documents expire within a month": {
+    zh: "{n} 份证件将在一个月内到期",
+    bn: "{n}টা ডকুমেন্টের মেয়াদ এক মাসের মধ্যে শেষ হবে",
+    ar: "تنتهي صلاحية {n} وثائق خلال شهر",
+    fr: "{n} documents expirent dans un mois",
+  },
+  "Expires {date} — {n} days left": {
+    zh: "到期日 {date} — 还剩 {n} 天",
+    bn: "মেয়াদ {date} — {n} দিন বাকি",
+    ar: "تنتهي في {date} — تبقى {n} يومًا",
+    fr: "Expire le {date} — {n} jours restants",
+  },
+  "Your teacher has been told as well, so they can help you renew it in time. Upload the renewed document from your profile once you have it.":
+    {
+      zh: "你的老师也已收到通知，会帮你及时续签。拿到新证件后，请从个人页面上传。",
+      bn: "তোমার শিক্ষককেও জানানো হয়েছে, যাতে সময়মতো নবায়নে সাহায্য করেন। নতুন ডকুমেন্ট পেলে প্রোফাইল থেকে আপলোড করো।",
+      ar: "تم إبلاغ معلمك أيضًا ليساعدك على التجديد في الوقت المناسب. ارفع الوثيقة المجددة من ملفك عند استلامها.",
+      fr: "Votre enseignant a également été informé pour vous aider à renouveler à temps. Téléversez le nouveau document depuis votre profil.",
+    },
+  "Remind me tomorrow": {
+    zh: "明天再提醒我",
+    bn: "আগামীকাল মনে করিয়ে দিও",
+    ar: "ذكرني غدًا",
+    fr: "Me le rappeler demain",
+  },
+  "Open my documents": {
+    zh: "查看我的证件",
+    bn: "আমার ডকুমেন্ট দেখি",
+    ar: "افتح وثائقي",
+    fr: "Ouvrir mes documents",
+  },
+  "Attend the next session to reach 75%.": {
+    zh: "再出席 1 次课即可达到 75%。",
+    bn: "পরের ক্লাসে উপস্থিত হলেই ৭৫% হবে।",
+    ar: "احضر الجلسة القادمة للوصول إلى 75%.",
+    fr: "Assistez à la prochaine séance pour atteindre 75 %.",
+  },
+  "Attend the next {n} sessions to reach 75%.": {
+    zh: "再出席 {n} 次课即可达到 75%。",
+    bn: "পরের {n}টা ক্লাসে উপস্থিত হলে ৭৫% হবে।",
+    ar: "احضر الجلسات {n} القادمة للوصول إلى 75%.",
+    fr: "Assistez aux {n} prochaines séances pour atteindre 75 %.",
+  },
+  "{n} sessions excused by approved leave.": {
+    zh: "{n} 次课因批准请假而免除。",
+    bn: "অনুমোদিত ছুটির কারণে {n}টা সেশন ছাড় পেয়েছে।",
+    ar: "تم إعفاء {n} جلسات بموجب إجازة معتمدة.",
+    fr: "{n} séances dispensées par un congé approuvé.",
+  },
+  "{n} sessions are excused by your approved leave and do not lower your percentage.":
+    {
+      zh: "因批准请假，{n} 次课被免除，不会降低你的出勤率。",
+      bn: "অনুমোদিত ছুটির {n}টা সেশন ছাড় পেয়েছে, এগুলো তোমার শতাংশ কমাবে না।",
+      ar: "{n} جلسات معفاة بموجب إجازتك المعتمدة ولا تخفض نسبتك.",
+      fr: "{n} séances sont dispensées par votre congé approuvé et ne réduisent pas votre pourcentage.",
+    },
+  "your study assistant": {
+    zh: "你的学习助手",
+    bn: "তোমার স্টাডি অ্যাসিস্ট্যান্ট",
+    ar: "مساعدك الدراسي",
+    fr: "votre assistant d'étude",
+  },
+  "Attendance, routine, deadlines, leave and your course plan — answered from your own record. If EMA cannot verify something, it says so.":
+    {
+      zh: "出勤、课表、截止日期、请假和课程计划——都根据你自己的记录回答。EMA 无法核实时会直说。",
+      bn: "উপস্থিতি, রুটিন, ডেডলাইন, ছুটি আর কোর্স প্ল্যান — সব উত্তর তোমার নিজের রেকর্ড থেকে। EMA নিশ্চিত না হলে তা জানিয়ে দেয়।",
+      ar: "الحضور والجدول والمواعيد والإجازات وخطة المقررات — تُجاب من سجلك أنت. وإذا لم يستطع EMA التحقق فسيخبرك بذلك.",
+      fr: "Présence, emploi du temps, échéances, congés et plan de cours — réponses à partir de votre dossier. Si EMA ne peut pas vérifier, il le dit.",
+    },
+  "Expiry on the new document (only if it is a renewal)": {
+    zh: "新证件的到期日（仅在续签时填写）",
+    bn: "নতুন ডকুমেন্টের মেয়াদ (শুধু নবায়ন হলে)",
+    ar: "تاريخ انتهاء الوثيقة الجديدة (عند التجديد فقط)",
+    fr: "Date d'expiration du nouveau document (uniquement en cas de renouvellement)",
+  },
   Course: { zh: "课程", bn: "কোর্স", ar: "المقرر", fr: "Cours" },
   Credit: { zh: "学分", bn: "ক্রেডিট", ar: "الساعات", fr: "Crédit" },
   Status: { zh: "状态", bn: "অবস্থা", ar: "الحالة", fr: "Statut" },
