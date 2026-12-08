@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { submitAttendance, type AttendanceResult } from "./actions";
 import { useT } from "@/components/LocaleProvider";
+import { FaceCheck, type FaceResult } from "./FaceCheck";
 
 /**
  * A stable, random id kept only in this browser. It is hashed on the server
@@ -31,7 +32,7 @@ function readDeviceId() {
  * student presses submit — there is no background tracking, and a denied
  * permission is reported honestly instead of being treated as a fake fix.
  */
-export function AttendanceForm() {
+export function AttendanceForm({ avatarUrl }: { avatarUrl: string | null }) {
   const t = useT();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,7 +63,7 @@ export function AttendanceForm() {
     }
   }
 
-  async function submit(withLocation: boolean) {
+  async function submit(withLocation: boolean, face?: FaceResult) {
     setBusy(true);
     setResult(null);
 
@@ -83,6 +84,8 @@ export function AttendanceForm() {
       lng,
       locationState,
       deviceId: readDeviceId(),
+      faceState: face?.state,
+      faceDistance: face?.distance,
     });
     setResult(response);
     setBusy(false);
@@ -98,7 +101,7 @@ export function AttendanceForm() {
         >
           {t("Class code")}
         </label>
-        <span className="text-[10.5px] text-[#8a94a3]">
+        <span className="text-[10.5px] text-[#64748b]">
           {t("Changes every 30 seconds")}
         </span>
       </div>
@@ -147,6 +150,12 @@ export function AttendanceForm() {
       >
         {t("Submit without location — the teacher may review it")}
       </button>
+
+      <FaceCheck
+        avatarUrl={avatarUrl}
+        disabled={busy || code.length !== 6}
+        onComplete={(face) => void submit(true, face)}
+      />
 
       <p
         id="code-help"

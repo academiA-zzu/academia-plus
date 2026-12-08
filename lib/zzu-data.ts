@@ -270,46 +270,175 @@ export const zzuCalendar: CalendarEvent[] = [
 // Main campus, from OpenStreetMap way 738060348 (Zhengzhou University).
 export const ZZU_MAP_CENTER: [number, number] = [34.81857, 113.52927];
 
+/** "completed" = a earlier semester, "taking" = this semester, else pending. */
+export type CoursePlanStatus = "completed" | "taking" | "pending";
+
 export type CoursePlanEntry = {
+  code: string;
   name: string;
   credit: number;
-  /** "taking" = enrolled this semester; "pending" = required, not yet taken. */
-  status: "taking" | "pending";
+  semester: number;
+  school: string;
+  status: CoursePlanStatus;
 };
 
+export type CoursePlanCourse = Omit<CoursePlanEntry, "status">;
+
+export function planStatus(
+  semester: number,
+  currentSemester: number | null,
+): CoursePlanStatus {
+  if (currentSemester === null) return "pending";
+  if (semester < currentSemester) return "completed";
+  return semester === currentSemester ? "taking" : "pending";
+}
+
+const SCHOOL_IE = "School of Information Engineering";
+const SCHOOL_INTL = "School of International Education";
+
+function course(
+  code: string,
+  name: string,
+  credit: number,
+  semester: number,
+  school = SCHOOL_IE,
+): CoursePlanCourse {
+  return { code, name, credit, semester, school };
+}
+
 /**
- * Programme requirements for Software Engineering, transcribed from the
- * department's own course checklist supplied by NK. The credit figures are
- * the department's: they add up to the 41 required credits shown on that page
- * (2 of them currently in progress). Semesters are deliberately absent — the
- * export does not contain them, so they are not invented.
+ * Software Engineering programme (2021), School of International Education,
+ * Zhengzhou University — transcribed from the programme table NK supplied on
+ * 7 Dec 2026. Course codes, credits, suggested semester and the teaching
+ * school all come from that table, with two exceptions he dictated himself:
+ *
+ * - Algorithm Design and Analysis and Software Project Management are taken
+ *   in semester 5, 2 credits each. They are not printed on that table, so they
+ *   carry the short codes this app already uses for them (ADA, SPM), not an
+ *   invented university code.
+ * - "Dispersive Mathematics" in the table is Discrete Mathematics.
+ *
+ * Semester 5 is the current one: NK confirmed semesters 1–4 are finished and
+ * Autumn 2026 is his fifth semester. No marks or grades are stored anywhere —
+ * a finished semester means the courses were taken, not that a score exists.
  */
 export const zzuCoursePlan = {
   university: ZZU_UNIVERSITY,
   programme: "Software Engineering",
-  requiredCredits: 41,
-  passedCredits: 0,
-  takingCredits: 2,
+  department: "Software Engineering",
+  currentSemester: 5,
   courses: [
-    { name: "High-Performance Computing", credit: 3, status: "pending" },
-    { name: "Software Project Management", credit: 2, status: "pending" },
-    { name: "Software Documentation", credit: 2, status: "pending" },
-    { name: "Computer Networks", credit: 5, status: "pending" },
-    { name: "Algorithm Design and Analysis", credit: 2, status: "pending" },
-    {
-      name: "Introduction to Artificial Intelligence",
-      credit: 2,
-      status: "pending",
-    },
-    { name: "Mobile Programming", credit: 2, status: "taking" },
-    { name: "Network Security", credit: 2, status: "pending" },
-    { name: "Software Development", credit: 2, status: "pending" },
-    { name: "Python Programming", credit: 2, status: "pending" },
-    { name: "Graduation Project", credit: 16, status: "pending" },
-    {
-      name: "Experiments for Design and Analysis of Algorithms",
-      credit: 1,
-      status: "pending",
-    },
-  ] satisfies CoursePlanEntry[],
+    // Semester 1
+    course(
+      "211005",
+      "Linear Algebra",
+      3,
+      1,
+      "School of Mathematics and Statistics",
+    ),
+    course("242060", "Computer Technology Foundations", 2.5, 1),
+    course("243303", "C Programming", 4, 1),
+    course("801006", "Comprehensive Chinese of HSK-2", 6, 1, SCHOOL_INTL),
+    course("801011", "Overview of China (I)", 2, 1, SCHOOL_INTL),
+    // Semester 2
+    course("211016", "Calculus A (I)", 5, 2, SCHOOL_INTL),
+    course(
+      "221001",
+      "College Physics A (I)",
+      4,
+      2,
+      "School of Physical and Microelectronics",
+    ),
+    course("242008", "Data Structure", 5, 2),
+    course("242041", "Discrete Mathematics", 4, 2),
+    course("801003", "Comprehensive Chinese of HSK-3", 6, 2, SCHOOL_INTL),
+    course("801012", "Overview of China (II)", 2, 2, SCHOOL_INTL),
+    // Semester 3
+    course(
+      "211007",
+      "Probability Theory and Mathematical Statistics",
+      3,
+      3,
+      SCHOOL_INTL,
+    ),
+    course("211017", "Calculus A (II)", 5, 3, SCHOOL_INTL),
+    course(
+      "221002",
+      "College Physics A (II)",
+      3,
+      3,
+      "School of Physical and Microelectronics",
+    ),
+    course(
+      "225042",
+      "College Physical Experiment A (I)",
+      1.5,
+      3,
+      "Physics Experiment Centre",
+    ),
+    course("242003", "Computer Organization and Architecture", 5, 3),
+    course("244117", "Principles of Database System", 3, 3),
+    course("244120", "Object-Oriented Principle and Language (Java)", 3.5, 3),
+    course(
+      "801004",
+      "Comprehensive Chinese of HSK-4 (First Volume)",
+      6,
+      3,
+      SCHOOL_INTL,
+    ),
+    // Semester 4
+    course(
+      "225043",
+      "College Physical Experiment A (II)",
+      1.5,
+      4,
+      "Physics Experiment Centre",
+    ),
+    course("242007", "Operating System", 4, 4),
+    course("242310", "Introduction to Software Engineering", 2, 4),
+    course("244142", "Object-Oriented Techniques", 2, 4),
+    course(
+      "801005",
+      "Comprehensive Chinese of HSK-4 (Second Volume)",
+      6,
+      4,
+      SCHOOL_INTL,
+    ),
+    // Semester 5 — the current semester
+    course("243047", "Software Requirements Engineering", 3, 5),
+    course("244066", "Introduction to Embedded Systems", 2, 5),
+    course("244115", "Mobile Programming", 2, 5),
+    course("ADA", "Algorithm Design and Analysis", 2, 5),
+    course("SPM", "Software Project Management", 2, 5),
+    // Semester 6
+    course("243311", "Computer Networks", 5, 6),
+    course("244023", "Introduction to Artificial Intelligence", 2, 6),
+    course("244134", "Software Development Techniques", 2, 6),
+    // Semester 7
+    course("243097", "Software Document Discipline and Standard", 2, 7),
+    course("244127", "Network Security", 2, 7),
+    course("244160", "Python Programming Technology", 2, 7),
+    // Semester 8
+    course("245004", "Graduation Project", 10, 8),
+  ] satisfies CoursePlanCourse[],
 };
+
+export function coursePlanCredits(courses: { credit: number }[]) {
+  return Math.round(courses.reduce((sum, c) => sum + c.credit, 0) * 10) / 10;
+}
+
+/** The same plan with each course's status for the current semester. */
+export const zzuPlanCourses: CoursePlanEntry[] = zzuCoursePlan.courses.map(
+  (course) => ({
+    ...course,
+    status: planStatus(course.semester, zzuCoursePlan.currentSemester),
+  }),
+);
+
+export const zzuRequiredCredits = coursePlanCredits(zzuPlanCourses);
+export const zzuPassedCredits = coursePlanCredits(
+  zzuPlanCourses.filter((c) => c.status === "completed"),
+);
+export const zzuTakingCredits = coursePlanCredits(
+  zzuPlanCourses.filter((c) => c.status === "taking"),
+);

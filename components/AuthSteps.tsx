@@ -6,10 +6,18 @@
 
 import { useT } from "@/components/LocaleProvider";
 
-const steps = ["University", "Role", "Sign in"] as const;
+const defaultSteps = ["University", "Role", "Sign in"] as const;
 
-export function AuthSteps({ current }: { current: 1 | 2 | 3 }) {
+export function AuthSteps({
+  current,
+  labels,
+}: {
+  current: number;
+  /** Faculty at ZZU also pick a school, so the rail grows a fourth step. */
+  labels?: string[];
+}) {
   const t = useT();
+  const steps = labels ?? [...defaultSteps];
   return (
     <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
       {steps.map((label, index) => {

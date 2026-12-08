@@ -84,7 +84,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
             </option>
           ))}
         </select>
-        <p className="tabular pb-1 text-[11px] text-[#8a94a3]">
+        <p className="tabular pb-1 text-[11px] text-[#64748b]">
           {filtered.length} of {rows.length}
         </p>
       </div>
@@ -93,22 +93,22 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-[#e5e7eb]">
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 When
               </th>
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Who
               </th>
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Action
               </th>
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Table
               </th>
-              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Record
               </th>
-              <th className="py-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+              <th className="py-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                 Detail
               </th>
             </tr>
@@ -136,7 +136,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
                   <td className="tabular py-2.5 pr-3 text-[11px] text-[#475569]">
                     {row.entity}
                   </td>
-                  <td className="tabular max-w-[160px] truncate py-2.5 pr-3 text-[10.5px] text-[#8a94a3]">
+                  <td className="tabular max-w-[160px] truncate py-2.5 pr-3 text-[10.5px] text-[#64748b]">
                     {row.entity_id ?? "—"}
                   </td>
                   <td className="py-2.5 text-right">
@@ -150,7 +150,7 @@ export function AuditTable({ rows }: { rows: AuditRow[] }) {
                         {open === row.id ? "Hide" : "Show"}
                       </button>
                     ) : (
-                      <span className="text-[10.5px] text-[#94a3b8]">—</span>
+                      <span className="text-[10.5px] text-[#64748b]">—</span>
                     )}
                   </td>
                 </tr>

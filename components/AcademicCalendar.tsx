@@ -57,7 +57,7 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
               year: "numeric",
             })}
           </p>
-          <p className="mt-0.5 text-[10.5px] text-[#8a94a3]">
+          <p className="mt-0.5 text-[10.5px] text-[#64748b]">
             {t("Semester 7 Sep 2026 – 15 Jan 2027 · 19 weeks")}
           </p>
         </div>
@@ -85,7 +85,7 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 text-center text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#94a3b8]">
+      <div className="grid grid-cols-7 gap-1 text-center text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
         {weekdays.map((d) => (
           <div key={d} className="py-1">
             {t(d)}
@@ -143,7 +143,7 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
                 </p>
               ))}
               {dayEvents.length > 2 ? (
-                <p className="mt-0.5 text-[9px] text-[#94a3b8]">
+                <p className="mt-0.5 text-[9px] text-[#64748b]">
                   +{dayEvents.length - 2} more
                 </p>
               ) : null}
@@ -181,7 +181,7 @@ export function AcademicCalendar({ events }: { events: CalendarEvent[] }) {
               />
               <span>
                 <span className="font-medium text-[#334155]">{e.title}</span>
-                <span className="ml-1.5 text-[#8a94a3]">
+                <span className="ml-1.5 text-[#64748b]">
                   {e.starts_on.slice(5).replace("-", "/")}
                   {e.ends_on && e.ends_on !== e.starts_on
                     ? ` – ${e.ends_on.slice(5).replace("-", "/")}`

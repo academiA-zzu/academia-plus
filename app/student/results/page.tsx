@@ -58,7 +58,7 @@ export default async function ResultsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[12.5px]">
                 <thead>
-                  <tr className="border-b border-[#e8ebef] text-[9.5px] uppercase tracking-[0.14em] text-[#94a3b8]">
+                  <tr className="border-b border-[#e8ebef] text-[9.5px] uppercase tracking-[0.14em] text-[#64748b]">
                     <th className="pb-2 pr-2 font-semibold">{t("Course")}</th>
                     <th className="pb-2 pr-2 font-semibold">{t("Credit")}</th>
                     <th className="pb-2 pr-2 font-semibold">{t("Score")}</th>
@@ -72,7 +72,7 @@ export default async function ResultsPage() {
                         <p className="font-medium text-[#1e293b]">
                           {r.course_name}
                         </p>
-                        <p className="text-[10.5px] text-[#8a94a3]">
+                        <p className="text-[10.5px] text-[#64748b]">
                           {r.course_code} · {r.semester}
                         </p>
                       </td>
@@ -103,7 +103,7 @@ export default async function ResultsPage() {
           </p>
           <dl className="mt-4 space-y-2.5">
             <div className="flex items-center justify-between border-b border-[#eef0f3] pb-2">
-              <dt className="text-[11px] text-[#8a94a3]">
+              <dt className="text-[11px] text-[#64748b]">
                 {t("Courses published")}
               </dt>
               <dd className="tabular text-[12.5px] font-medium text-[#1e293b]">
@@ -111,13 +111,13 @@ export default async function ResultsPage() {
               </dd>
             </div>
             <div className="flex items-center justify-between border-b border-[#eef0f3] pb-2">
-              <dt className="text-[11px] text-[#8a94a3]">{t("Credits")}</dt>
+              <dt className="text-[11px] text-[#64748b]">{t("Credits")}</dt>
               <dd className="tabular text-[12.5px] font-medium text-[#1e293b]">
                 {credits}
               </dd>
             </div>
             <div className="flex items-center justify-between">
-              <dt className="text-[11px] text-[#8a94a3]">{t("Source")}</dt>
+              <dt className="text-[11px] text-[#64748b]">{t("Source")}</dt>
               <dd className="text-[11.5px] text-[#1e293b]">
                 {t("University record")}
               </dd>

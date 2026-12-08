@@ -23,6 +23,7 @@ export const studentLinks = [
   { href: "/student/ema", label: "EMA support" },
   { href: "/student/map", label: "Campus map" },
   { href: "/student/notifications", label: "Alerts" },
+  { href: "/student/profile", label: "Profile" },
 ] as const;
 
 const groups = [
@@ -39,7 +40,12 @@ const groups = [
   },
   {
     label: "Records",
-    links: ["/student/results", "/student/course-plan", "/student/leave"],
+    links: [
+      "/student/results",
+      "/student/course-plan",
+      "/student/leave",
+      "/student/profile",
+    ],
   },
   {
     label: "Support",
@@ -83,12 +89,15 @@ export function StudentShell({
       {/* Desktop sidebar */}
       <aside className="hidden flex-col border-r border-[#e5e7eb] bg-white px-4 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <Link href="/student" className="flex items-center gap-2.5 px-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1d4ed8] text-[13px] font-bold tracking-tight text-white">
+          <span
+            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1d4ed8] text-[13px] font-bold tracking-tight text-white"
+            dir="ltr"
+          >
             A+
           </span>
           <span className="leading-tight">
             <span className="block text-[15px] font-semibold tracking-tight text-[#0f172a]">
-              AcademiA+
+              <span dir="ltr">AcademiA+</span>
             </span>
             <span className="block text-[11px] text-[#64748b]">
               {t("Student portal")}
@@ -97,7 +106,7 @@ export function StudentShell({
         </Link>
 
         <div className="mx-2 mt-5 border-y border-[#eef0f3] py-3">
-          <p className="text-[11px] text-[#8a94a3]">{t("Enrolled at")}</p>
+          <p className="text-[11px] text-[#64748b]">{t("Enrolled at")}</p>
           <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-[#1e293b]">
             {profile.university ?? t("University")}
           </p>
@@ -109,7 +118,7 @@ export function StudentShell({
         >
           {groups.map((group) => (
             <div key={group.label}>
-              <p className="px-2.5 text-[11px] font-medium text-[#8a94a3]">
+              <p className="px-2.5 text-[11px] font-medium text-[#64748b]">
                 {t(group.label)}
               </p>
               <ul className="mt-1.5 space-y-0.5">
@@ -131,7 +140,7 @@ export function StudentShell({
                       >
                         <span
                           className={
-                            active ? "text-[#1d4ed8]" : "text-[#8a94a3]"
+                            active ? "text-[#1d4ed8]" : "text-[#64748b]"
                           }
                         >
                           <NavIcon path={moduleIcon(href)} />
@@ -155,7 +164,7 @@ export function StudentShell({
               <p className="truncate text-[12.5px] font-medium leading-tight text-[#1e293b]">
                 {profile.full_name}
               </p>
-              <p className="tabular text-[10.5px] text-[#8a94a3]">
+              <p className="tabular text-[10.5px] text-[#64748b]">
                 {profile.student_no ?? t("Student")}
               </p>
             </div>
@@ -184,7 +193,10 @@ export function StudentShell({
         <header className="border-b border-[#e5e7eb] bg-white px-4 py-3">
           <div className="flex items-center justify-between gap-3">
             <Link href="/student" className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1d4ed8] text-[12px] font-bold text-white">
+              <span
+                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1d4ed8] text-[12px] font-bold text-white"
+                dir="ltr"
+              >
                 A+
               </span>
               <span>
@@ -209,7 +221,7 @@ export function StudentShell({
               </form>
             </div>
           </div>
-          <p className="mt-2 text-[10.5px] text-[#8a94a3]">
+          <p className="mt-2 text-[10.5px] text-[#64748b]">
             <ChinaClock />
           </p>
         </header>
@@ -240,7 +252,7 @@ export function StudentShell({
             <h1 className="display text-[24px] font-semibold leading-tight tracking-tight text-[#0f172a] sm:text-[28px]">
               {title}
             </h1>
-            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#64748b]">
+            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#475569]">
               {subtitle}
             </p>
           </div>
@@ -271,7 +283,7 @@ export function StudentShell({
               <p className="text-[12px] font-semibold text-[#334155]">
                 {t("About AcademiA+")}
               </p>
-              <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#64748b]">
+              <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#475569]">
                 {t(
                   "AcademiA+ is one login for the whole student day: attendance, routine, notices, leave documents, quizzes, results, a campus map and EMA — built by five Software Engineering students at Zhengzhou University. Results and coordinates are never invented; they appear when the university supplies them.",
                 )}

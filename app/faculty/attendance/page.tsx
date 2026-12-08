@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { requireRole } from "@/lib/auth";import { StaffShell } from "@/components/StaffShell";
+import { InfoCard } from "@/components/InfoCard";
+import { requireRole } from "@/lib/auth";
+import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat, EmptyState } from "@/components/ui";
 import { facultyGroups, facultyLinks } from "@/lib/staff-nav";
 import {
@@ -12,9 +14,9 @@ import { SessionConsole, type OpenSessionInfo } from "./SessionConsole";
 /**
  * Attendance console.
  *
- * The live panel is a client component because the rotating code exists only in
- * the browser, by design. Everything below it — the session history — is read on
- * the server from the teacher's own rows.
+ * The live panel is a client component because the rotating code is generated
+ * by a server action and kept only in memory there. Everything below it — the
+ * session history — is read on the server from the teacher's own rows.
  */
 export default async function FacultyAttendancePage() {
   const { supabase, user, profile } = await requireRole("faculty");
@@ -160,7 +162,7 @@ export default async function FacultyAttendancePage() {
         </div>
 
         <div className="space-y-5">
-          <Card title="How marking works">
+          <InfoCard title="How marking works">
             <ol className="space-y-3 text-[11.5px] leading-relaxed text-[#475569]">
               <li>
                 <span className="font-semibold text-[#1e293b]">
@@ -191,7 +193,7 @@ export default async function FacultyAttendancePage() {
                 percentage stays honest.
               </li>
             </ol>
-          </Card>
+          </InfoCard>
 
           <Card title="Recent sessions">
             {sessions.length === 0 ? (
@@ -207,7 +209,7 @@ export default async function FacultyAttendancePage() {
                         <p className="truncate text-[12px] font-medium text-[#1e293b]">
                           {session.topic ?? "Class session"}
                         </p>
-                        <p className="tabular text-[10.5px] text-[#8a94a3]">
+                        <p className="tabular text-[10.5px] text-[#64748b]">
                           {classes.find((k) => k.id === session.class_id)
                             ?.code ?? "Class"}{" "}
                           · {formatDay(session.session_date)}

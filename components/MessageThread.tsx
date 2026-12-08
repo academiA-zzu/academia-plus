@@ -119,7 +119,7 @@ export function MessageThread({
     <div>
       <div className="border-b border-[#eef0f3] pb-3">
         <p className="text-[13px] font-semibold text-[#1e293b]">{otherName}</p>
-        <p className="text-[11px] text-[#8a94a3]">
+        <p className="text-[11px] text-[#64748b]">
           {otherHandle} · {classCode}
         </p>
       </div>
@@ -154,7 +154,7 @@ export function MessageThread({
                 {divider ? (
                   <div className="my-3 flex items-center gap-3">
                     <span className="h-px flex-1 bg-[#eef0f3]" />
-                    <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#94a3b8]">
+                    <span className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#64748b]">
                       {dayLabel(message.created_at)}
                     </span>
                     <span className="h-px flex-1 bg-[#eef0f3]" />
@@ -176,11 +176,11 @@ export function MessageThread({
                       <span className="text-[12.5px] font-semibold text-[#1e293b]">
                         {name}
                       </span>
-                      <span className="text-[11px] text-[#8a94a3]">
+                      <span className="text-[11px] text-[#64748b]">
                         {handle}
                       </span>
                       <span className="text-[11px] text-[#cbd5e1]">·</span>
-                      <time className="tabular text-[11px] text-[#8a94a3]">
+                      <time className="tabular text-[11px] text-[#64748b]">
                         {clockTime(message.created_at)}
                       </time>
                       {seen ? (
@@ -224,10 +224,10 @@ export function MessageThread({
           rows={2}
           maxLength={2000}
           placeholder={`Message ${otherName}…`}
-          className="w-full resize-y rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[13px] leading-relaxed text-[#1e293b] outline-none transition placeholder:text-[#94a3b8] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
+          className="w-full resize-y rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[13px] leading-relaxed text-[#1e293b] outline-none transition placeholder:text-[#64748b] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
         />
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[10.5px] text-[#94a3b8]">
+          <p className="text-[10.5px] text-[#64748b]">
             Enter sends · Shift + Enter starts a new line · {draft.length}/2000
           </p>
           <button

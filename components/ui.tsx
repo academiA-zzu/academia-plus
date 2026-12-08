@@ -27,7 +27,7 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-xl border border-[#e5e7eb] bg-white p-5 ${className}`}
+      className={`rounded-2xl border border-[#e5e7eb] bg-white p-5 shadow-[0_1px_3px_rgba(15,23,42,0.05)] ${className}`}
     >
       {title ? (
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -105,14 +105,14 @@ export function Stat({
 
   return (
     <div className="rounded-xl border border-[#e5e7eb] bg-white px-4 py-3.5">
-      <p className="text-[11px] font-medium text-[#8a94a3]">{label}</p>
+      <p className="text-[11px] font-medium text-[#64748b]">{label}</p>
       <p
         className={`tabular mt-1 text-[22px] font-semibold leading-none tracking-tight ${colours[tone]}`}
       >
         {value}
       </p>
       {hint ? (
-        <p className="mt-1.5 text-[10.5px] leading-snug text-[#94a3b8]">
+        <p className="mt-1.5 text-[10.5px] leading-snug text-[#64748b]">
           {hint}
         </p>
       ) : null}
@@ -122,11 +122,11 @@ export function Stat({
 
 /** Shared form field styling for every staff form. */
 export const field =
-  "mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[12.5px] text-[#1e293b] outline-none transition placeholder:text-[#94a3b8] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10 disabled:bg-[#f8fafc] disabled:text-[#94a3b8]";
+  "mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[12.5px] text-[#1e293b] outline-none transition placeholder:text-[#64748b] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10 disabled:bg-[#f8fafc] disabled:text-[#64748b]";
 
 /** The same field, one step smaller, for a control inside a table row. */
 export const compactField =
-  "w-full rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[11.5px] text-[#1e293b] outline-none transition placeholder:text-[#94a3b8] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10 disabled:bg-[#f8fafc] disabled:text-[#94a3b8]";
+  "w-full rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[11.5px] text-[#1e293b] outline-none transition placeholder:text-[#64748b] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10 disabled:bg-[#f8fafc] disabled:text-[#64748b]";
 
 export const label =
   "block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748b]";
@@ -135,7 +135,7 @@ export const primaryButton =
   "inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#1d4ed8] px-3.5 py-2 text-[12px] font-medium text-white transition hover:bg-[#1e40af] disabled:cursor-not-allowed disabled:bg-[#94a3b8]";
 
 export const quietButton =
-  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#e5e7eb] px-3.5 py-2 text-[12px] font-medium text-[#475569] transition hover:bg-[#f5f7fa] disabled:cursor-not-allowed disabled:text-[#94a3b8]";
+  "inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#e5e7eb] px-3.5 py-2 text-[12px] font-medium text-[#475569] transition hover:bg-[#f5f7fa] disabled:cursor-not-allowed disabled:text-[#64748b]";
 
 /** One row of the small "key · value" lists used on detail screens. */
 export function DataRow({
@@ -147,7 +147,7 @@ export function DataRow({
 }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b border-[#f1f5f9] py-2 last:border-0">
-      <span className="text-[11.5px] text-[#8a94a3]">{label}</span>
+      <span className="text-[11.5px] text-[#64748b]">{label}</span>
       <span className="text-right text-[12px] font-medium text-[#1e293b]">
         {children}
       </span>

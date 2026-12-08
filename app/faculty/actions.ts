@@ -132,10 +132,11 @@ export type ActionState = {
 /**
  * Opens a session and publishes the first rotating code.
  *
- * The browser generates the six digits and sends them here; the database only
- * ever keeps the SHA-256 of the code, never the code itself. `code_expires_at`
- * is the single source of truth for whether a student's code is still valid,
- * so a clock on a student's phone cannot keep an old code alive.
+ * The six digits are generated on the server and returned to the teacher's
+ * console; the database only ever keeps the SHA-256 of the code, never the code
+ * itself. `code_expires_at` is the single source of truth for whether a
+ * student's code is still valid, so a clock on a student's phone cannot keep an
+ * old code alive. The whole check-in window closes two minutes after opening.
  */
 export async function openSession(input: {
   classId: string;
@@ -146,6 +147,28 @@ export async function openSession(input: {
 }): Promise<ActionState> {
   const { supabase, user } = await requireRole("faculty");
   const klass = await ownedClass(supabase, user.id, input.classId);
+
+  // One live session per class at a time. Two tabs (or a double click) would
+  // otherwise create two open sessions for the same lesson, and once they are
+  // closed both count as "held" in the attendance statistics.
+  const { data: alreadyOpen } = await supabase
+    .from("sessions")
+    .select("id, topic")
+    .eq("class_id", klass.id)
+    .eq("status", "open")
+    .limit(1)
+    .maybeSingle();
+
+  if (alreadyOpen) {
+    return {
+      ok: false,
+      message: `A session is already open for ${klass.code}${
+        (alreadyOpen as { topic?: string | null }).topic
+          ? ` (“${(alreadyOpen as { topic?: string | null }).topic}”)`
+          : ""
+      }. Close it before opening another one.`,
+    };
+  }
 
   const code = freshCode();
   const startedAt = new Date();
@@ -227,6 +250,24 @@ export async function openSession(input: {
     checkin_window: deadlineStored ? CHECKIN_WINDOW_SECONDS : "starts_at fallback",
   });
 
+  // Tell only students enrolled in this class that attendance is open.
+  // Never include the rotating code: the code is proof that the teacher showed
+  // it in the room. Sending it to phones would let anyone mark from anywhere.
+  const { data: members } = await supabase
+    .from("class_members")
+    .select("student_id")
+    .eq("class_id", klass.id);
+
+  for (const member of members ?? []) {
+    await supabase.rpc("notify_user", {
+      target_id: member.student_id,
+      kind: "attendance",
+      title: `Attendance open: ${klass.code}`,
+      body: `${base.topic}. Open Attendance, verify your location and enter the code shown by your teacher in the classroom.`,
+      link: "/student/attendance",
+    });
+  }
+
   revalidatePath("/faculty");
   revalidatePath("/faculty/attendance");
   revalidatePath(`/faculty/classes/${klass.id}`);
@@ -236,8 +277,8 @@ export async function openSession(input: {
     id: created.data.id,
     code,
     message: geofenceStored
-      ? `Session open. The code changes every ${SESSION_CODE_SECONDS} seconds, and check-in closes after ${CHECKIN_WINDOW_SECONDS / 60} minutes.`
-      : "Session open. This database has no geofence columns yet, so distance is not checked. Check-in still closes after two minutes.",
+      ? `Session open. Class members were notified without the code. It changes every ${SESSION_CODE_SECONDS} seconds, and check-in closes after ${CHECKIN_WINDOW_SECONDS / 60} minutes.`
+      : "Session open. Class members were notified without the code; it changes here every 30 seconds. Check-in closes after two minutes, and this database has no geofence columns yet, so distance is not checked.",
   };
 }
 
@@ -720,6 +761,8 @@ export type SessionStudent = {
   marked_at: string | null;
   /** Present when db/student-modules.sql has been run. */
   location_state: string | null;
+  /** Review reasons recorded for this student in this session. */
+  flags: string[];
 };
 
 export type SessionFlag = {
@@ -764,13 +807,29 @@ export async function sessionSnapshot(
   const { supabase, user } = await requireRole("faculty");
   const session = await ownedSession(supabase, user.id, sessionId);
 
-  const [{ data: members }, { data: marked }] = await Promise.all([
+  const [{ data: members }, { data: marked }, flagResult] = await Promise.all([
     supabase
       .from("class_members")
       .select("student_id, profiles(id, full_name, email, student_no)")
       .eq("class_id", session.class_id),
     supabase.from("attendance").select("*").eq("session_id", sessionId),
+    supabase
+      .from("attendance_flags")
+      .select("student_id, flag_type, detail, created_at")
+      .eq("session_id", sessionId)
+      .order("created_at", { ascending: false }),
   ]);
+
+  const flagsByStudent = new Map<string, string[]>();
+  for (const row of (flagResult.data ?? []) as {
+    student_id: string | null;
+    flag_type: string;
+  }[]) {
+    if (!row.student_id) continue;
+    const list = flagsByStudent.get(row.student_id) ?? [];
+    if (!list.includes(row.flag_type)) list.push(row.flag_type);
+    flagsByStudent.set(row.student_id, list);
+  }
 
   const byStudent = new Map(
     ((marked ?? []) as Record<string, unknown>[]).map((row) => [
@@ -811,6 +870,7 @@ export async function sessionSnapshot(
         status: (mark?.status as SessionStudent["status"]) ?? null,
         marked_at: (mark?.marked_at as string | null) ?? null,
         location_state: (mark?.location_state as string | null) ?? null,
+        flags: flagsByStudent.get(profile.id) ?? [],
       };
     })
     .sort((a, b) => (a.full_name ?? "").localeCompare(b.full_name ?? ""));
@@ -822,25 +882,18 @@ export async function sessionSnapshot(
       student.status === "excused",
   ).length;
 
-  let flags = 0;
-  let flagRows: SessionFlag[] = [];
-  const flagResult = await supabase
-    .from("attendance_flags")
-    .select("student_id, flag_type, detail, created_at")
-    .eq("session_id", sessionId)
-    .order("created_at", { ascending: false });
+  const flagRows: SessionFlag[] = (
+    (flagResult.data ?? []) as Record<string, unknown>[]
+  ).map((row) => ({
+    student_id: (row.student_id as string | null) ?? null,
+    flag_type: row.flag_type as string,
+    detail: (row.detail as Record<string, unknown> | null) ?? null,
+    created_at: row.created_at as string,
+  }));
 
-  if (!flagResult.error) {
-    flagRows = ((flagResult.data ?? []) as Record<string, unknown>[]).map(
-      (row) => ({
-        student_id: (row.student_id as string | null) ?? null,
-        flag_type: row.flag_type as string,
-        detail: (row.detail as Record<string, unknown> | null) ?? null,
-        created_at: row.created_at as string,
-      }),
-    );
-    flags = flagRows.length;
-  }
+  // Count students, not rows: one student can be flagged for both location
+  // and a face mismatch, and that is still one person to review.
+  const flags = flagsByStudent.size;
 
   return {
     ok: true,

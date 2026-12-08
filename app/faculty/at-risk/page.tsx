@@ -100,19 +100,19 @@ export default async function FacultyAtRiskPage() {
                 <table className="w-full border-collapse text-left">
                   <thead>
                     <tr className="border-b border-[#e5e7eb]">
-                      <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                      <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                         Student
                       </th>
-                      <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                      <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                         Attended
                       </th>
-                      <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                      <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                         Rate
                       </th>
-                      <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                      <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                         To recover
                       </th>
-                      <th className="pb-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3]">
+                      <th className="pb-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                         Contact
                       </th>
                     </tr>
@@ -127,7 +127,7 @@ export default async function FacultyAtRiskPage() {
                           <p className="text-[12.5px] font-medium text-[#1e293b]">
                             {student.full_name ?? student.email}
                           </p>
-                          <p className="tabular text-[10.5px] text-[#8a94a3]">
+                          <p className="tabular text-[10.5px] text-[#64748b]">
                             {student.student_no ?? student.email}
                           </p>
                         </td>
@@ -171,7 +171,7 @@ export default async function FacultyAtRiskPage() {
         ) : null}
       </div>
 
-      <p className="mt-5 text-[11px] leading-relaxed text-[#94a3b8]">
+      <p className="mt-5 text-[11px] leading-relaxed text-[#64748b]">
         Recovery arithmetic: with a attended out of h held, the smallest n such
         that (a + n) ÷ (h + n) reaches {ATTENDANCE_THRESHOLD} %. Present and
         late both count as attended; a session is held once it is closed.

@@ -14,6 +14,7 @@ export function SplashWordmark() {
   return (
     <div className="flex flex-col items-center">
       <span
+        dir="ltr"
         aria-hidden
         className="splash-word flex select-none items-baseline rounded-2xl text-[clamp(3.4rem,13vw,10rem)] font-semibold leading-none tracking-tight transition-[filter] duration-500 hover:drop-shadow-[0_0_28px_rgba(255,255,255,0.35)]"
         style={{ perspective: "900px" }}

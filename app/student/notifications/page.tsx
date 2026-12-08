@@ -13,6 +13,8 @@ const kindIcon: Record<string, string> = {
     "M9 12.5l2 2 4-4.5M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
   leave:
     "M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5",
+  support: "M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-4.2A8.4 8.4 0 1 1 21 11.5z",
+  document: "M12 9v4m0 4h.01M12 3l9 16H3z",
 };
 
 export default async function NotificationsPage() {
@@ -41,7 +43,7 @@ export default async function NotificationsPage() {
     >
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <p className="text-[11px] text-[#8a94a3]">
+          <p className="text-[11px] text-[#64748b]">
             {t("{n} alerts", { n: notifications?.length ?? 0 })}
           </p>
           {unread > 0 ? (
@@ -62,16 +64,22 @@ export default async function NotificationsPage() {
           {notifications.map((n) => (
             <li
               key={n.id}
-              className={`flex gap-3 rounded-[14px] border p-3.5 ${
+              className={`relative flex gap-3 overflow-hidden rounded-[14px] border p-3.5 ${
                 n.is_read
                   ? "border-[#e8ebef] bg-[#ffffff]"
-                  : "border-[#bfdbfe] bg-white shadow-[0_10px_26px_-24px_rgba(20,37,61,0.6)]"
+                  : "border-[#93c5fd] bg-[#eff6ff] shadow-[0_14px_30px_-24px_rgba(29,78,216,0.65)]"
               }`}
             >
+              {!n.is_read ? (
+                <span
+                  aria-hidden
+                  className="absolute inset-y-0 start-0 w-1 bg-[#1d4ed8]"
+                />
+              ) : null}
               <span
                 className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${
                   n.is_read
-                    ? "bg-[#f1f5f9] text-[#94a3b8]"
+                    ? "bg-[#f1f5f9] text-[#64748b]"
                     : "bg-[#eff6ff] text-[#1d4ed8]"
                 }`}
               >
@@ -91,10 +99,17 @@ export default async function NotificationsPage() {
 
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[12.5px] font-medium text-[#1e293b]">
+                  <p
+                    className={`text-[12.5px] text-[#1e293b] ${n.is_read ? "font-medium" : "font-semibold"}`}
+                  >
                     {n.title}
                   </p>
-                  <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#94a3b8]">
+                  {!n.is_read ? (
+                    <span className="rounded-full bg-[#1d4ed8] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">
+                      {t("New")}
+                    </span>
+                  ) : null}
+                  <span className="text-[9.5px] uppercase tracking-[0.12em] text-[#64748b]">
                     {n.kind}
                   </span>
                 </div>
@@ -103,7 +118,7 @@ export default async function NotificationsPage() {
                     {n.body}
                   </p>
                 ) : null}
-                <p className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#94a3b8]">
+                <p className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#64748b]">
                   {new Date(n.created_at).toLocaleString(dateLocale(locale), {
                     timeZone: "Asia/Shanghai",
                     day: "numeric",

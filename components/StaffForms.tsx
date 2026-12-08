@@ -98,7 +98,7 @@ export function ActionButton({
       ? primaryButton
       : tone === "danger"
         ? "inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 px-2.5 py-1.5 text-[11.5px] font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:text-red-300"
-        : "inline-flex items-center justify-center gap-1 rounded-lg border border-[#e5e7eb] px-2.5 py-1.5 text-[11.5px] font-medium text-[#475569] transition hover:bg-[#f5f7fa] disabled:cursor-not-allowed disabled:text-[#94a3b8]";
+        : "inline-flex items-center justify-center gap-1 rounded-lg border border-[#e5e7eb] px-2.5 py-1.5 text-[11.5px] font-medium text-[#475569] transition hover:bg-[#f5f7fa] disabled:cursor-not-allowed disabled:text-[#64748b]";
 
   return (
     <form

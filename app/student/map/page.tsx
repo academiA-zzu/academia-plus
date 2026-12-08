@@ -67,7 +67,7 @@ export default async function MapPage() {
         university={profile.university ?? t("University")}
       />
 
-      <p className="mt-3 text-[11px] leading-relaxed text-[#8a94a3]">
+      <p className="mt-3 text-[11px] leading-relaxed text-[#64748b]">
         {t(
           "Building positions come from OpenStreetMap, so each pin sits on the real footprint. The tiles underneath keep their original place labels; the English names are drawn by AcademiA+.",
         )}
@@ -77,7 +77,7 @@ export default async function MapPage() {
         <details className="mt-4 rounded-xl border border-[#e5e7eb] bg-white px-4 py-3">
           <summary className="cursor-pointer text-[12.5px] font-medium text-[#334155]">
             {t("Saved map — works offline")}
-            <span className="ml-2 font-normal text-[#8a94a3]">
+            <span className="ml-2 font-normal text-[#64748b]">
               OpenStreetMap
             </span>
           </summary>
@@ -92,7 +92,7 @@ export default async function MapPage() {
               className="w-full"
             />
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-[#8a94a3]">
+          <p className="mt-2 text-[11px] leading-relaxed text-[#64748b]">
             {t(
               "Zhengzhou University main campus, saved locally so the map still opens when a tile server is unreachable. Map data © OpenStreetMap contributors.",
             )}

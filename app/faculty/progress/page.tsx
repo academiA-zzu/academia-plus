@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, EmptyState, Stat } from "@/components/ui";
 import { facultyGroups, facultyLinks } from "@/lib/staff-nav";
+import { verifyStudentDocument } from "./actions";
 import {
   ATTENDANCE_THRESHOLD,
   formatDay,
@@ -22,6 +23,13 @@ type ProgressRow = {
   classCode: string;
   held: number;
   attended: number;
+  excused: number;
+  document: {
+    document_id: string;
+    kind: string;
+    expires_on: string;
+    days_left: number;
+  } | null;
   percentage: number | null;
   recent: Mark[];
   leaveDays: number;
@@ -136,7 +144,7 @@ export default async function FacultyProgressPage({
 
   const { data: leaveRows } = await supabase
     .from("leave_requests")
-    .select("student_id, from_date, to_date, status")
+    .select("student_id, class_id, from_date, to_date, status")
     .in("class_id", classIds)
     .eq("status", "approved");
 
@@ -151,6 +159,28 @@ export default async function FacultyProgressPage({
       (leaveByStudent.get(row.student_id) ?? 0) +
         daysBetween(row.from_date, row.to_date),
     );
+  }
+
+  // Approved leave excuses a closed session instead of counting it as missed.
+  const excusedByStudent = new Map<string, number>();
+  for (const leave of (leaveRows ?? []) as {
+    student_id: string;
+    class_id: string;
+    from_date: string;
+    to_date: string;
+  }[]) {
+    for (const session of sessions) {
+      if (
+        session.class_id === leave.class_id &&
+        leave.from_date <= session.session_date &&
+        leave.to_date >= session.session_date
+      ) {
+        excusedByStudent.set(
+          leave.student_id,
+          (excusedByStudent.get(leave.student_id) ?? 0) + 1,
+        );
+      }
+    }
   }
 
   /* Quizzes are optional: a class may have none, and the table may be empty. */
@@ -205,9 +235,40 @@ export default async function FacultyProgressPage({
     quizByStudent.set(attempt.student_id, entry);
   }
 
+  // Document expiry is read through a scoped helper, not the documents table:
+  // a teacher sees a kind and a date, never a scan or a passport number.
+  const { data: documentRows, error: documentError } = await supabase.rpc(
+    "faculty_document_status",
+  );
+  const documentsReady = !documentError;
+  const documentByStudent = new Map<
+    string,
+    {
+      document_id: string;
+      kind: string;
+      expires_on: string;
+      days_left: number;
+    }
+  >();
+  for (const row of (documentRows ?? []) as {
+    document_id: string;
+    student_id: string;
+    kind: string;
+    expires_on: string;
+    days_left: number;
+  }[]) {
+    documentByStudent.set(row.student_id, row);
+  }
+
   const rows: ProgressRow[] = classes.flatMap((klass, index) =>
     rosters[index].map((student) => {
       const quiz = quizByStudent.get(student.id);
+      const excused = excusedByStudent.get(student.id) ?? 0;
+      const countedHeld = Math.max(0, student.held - excused);
+      const percentage =
+        countedHeld > 0
+          ? Math.round((10000 * student.attended) / countedHeld) / 100
+          : null;
       return {
         id: student.id,
         name: student.full_name ?? student.email,
@@ -215,9 +276,11 @@ export default async function FacultyProgressPage({
         number: student.student_no,
         classId: klass.id,
         classCode: klass.code,
-        held: student.held,
+        held: countedHeld,
         attended: student.attended,
-        percentage: student.percentage,
+        excused,
+        percentage,
+        document: documentByStudent.get(student.id) ?? null,
         recent: recentByStudent.get(student.id) ?? [],
         leaveDays: leaveByStudent.get(student.id) ?? 0,
         quizzes: quiz?.taken ?? 0,
@@ -297,7 +360,7 @@ export default async function FacultyProgressPage({
         className="mt-5"
         bodyClassName="overflow-x-auto"
         action={
-          <span className="text-[11px] text-[#8a94a3]">
+          <span className="text-[11px] text-[#64748b]">
             Class average {average === null ? "—" : `${average} %`}
           </span>
         }
@@ -339,7 +402,7 @@ export default async function FacultyProgressPage({
               name="q"
               defaultValue={q ?? ""}
               placeholder="Search name or ID…"
-              className="w-[170px] rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[11.5px] text-[#1e293b] outline-none transition placeholder:text-[#94a3b8] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
+              className="w-[170px] rounded-lg border border-[#e2e8f0] bg-white px-2.5 py-1.5 text-[11.5px] text-[#1e293b] outline-none transition placeholder:text-[#64748b] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
             />
             <button
               type="submit"
@@ -365,12 +428,13 @@ export default async function FacultyProgressPage({
                   { label: "Last five", className: "hidden md:table-cell" },
                   { label: "Leave", className: "hidden md:table-cell" },
                   { label: "Quizzes", className: "hidden md:table-cell" },
+                  { label: "Documents", className: "hidden lg:table-cell" },
                   { label: "Standing", className: "" },
                   { label: "", className: "" },
                 ].map((heading) => (
                   <th
                     key={heading.label}
-                    className={`pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#8a94a3] last:pr-0 ${heading.className}`}
+                    className={`pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b] last:pr-0 ${heading.className}`}
                   >
                     {heading.label}
                   </th>
@@ -389,7 +453,7 @@ export default async function FacultyProgressPage({
                       <p className="text-[12.5px] font-medium text-[#1e293b]">
                         {row.name}
                       </p>
-                      <p className="tabular text-[10.5px] text-[#8a94a3]">
+                      <p className="tabular text-[10.5px] text-[#64748b]">
                         {row.number ?? row.email} · {row.classCode}
                       </p>
                     </td>
@@ -422,14 +486,14 @@ export default async function FacultyProgressPage({
                           row
                         </p>
                       ) : (
-                        <p className="mt-0.5 text-[10px] text-[#8a94a3]">
+                        <p className="mt-0.5 text-[10px] text-[#64748b]">
                           {row.attended}/{row.held} sessions
                         </p>
                       )}
                     </td>
                     <td className="hidden py-2.5 pr-3 md:table-cell">
                       {row.recent.length === 0 ? (
-                        <span className="text-[11px] text-[#94a3b8]">—</span>
+                        <span className="text-[11px] text-[#64748b]">—</span>
                       ) : (
                         <div
                           className="flex items-center gap-1"
@@ -464,11 +528,56 @@ export default async function FacultyProgressPage({
                         <>
                           {row.quizzes} taken
                           {row.quizAverage !== null ? (
-                            <span className="block text-[10px] text-[#8a94a3]">
+                            <span className="block text-[10px] text-[#64748b]">
                               {row.quizAverage} % average
                             </span>
                           ) : null}
                         </>
+                      )}
+                    </td>
+                    <td className="hidden py-2.5 pr-3 lg:table-cell">
+                      {!documentsReady ? (
+                        <span
+                          className="text-[11px] text-[#64748b]"
+                          title="Run db/document-sharing.sql to enable this column"
+                        >
+                          —
+                        </span>
+                      ) : row.document ? (
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`tabular text-[11.5px] ${
+                              row.document.days_left <= 30
+                                ? "font-semibold text-[#b91c1c]"
+                                : row.document.days_left <= 90
+                                  ? "text-[#92400e]"
+                                  : "text-[#15803d]"
+                            }`}
+                            title={`${row.document.kind} expires ${row.document.expires_on}`}
+                          >
+                            {row.document.days_left <= 30
+                              ? `${row.document.days_left} d left`
+                              : row.document.expires_on}
+                          </span>
+                          <form action={verifyStudentDocument}>
+                            <input
+                              type="hidden"
+                              name="documentId"
+                              value={row.document.document_id}
+                            />
+                            <button
+                              type="submit"
+                              className="text-[10.5px] font-medium text-[#1d4ed8] underline"
+                              title="Confirm the renewed document"
+                            >
+                              Verify
+                            </button>
+                          </form>
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-[#64748b]">
+                          No expiry
+                        </span>
                       )}
                     </td>
                     <td className="py-2.5 pr-3">
@@ -489,6 +598,14 @@ export default async function FacultyProgressPage({
           </table>
         )}
       </Card>
+
+      {!documentsReady ? (
+        <p className="mt-3 text-[11px] leading-relaxed text-[#64748b]">
+          Document expiry needs the scoped helper in db/document-sharing.sql.
+          Run it once in the Supabase SQL editor; attendance and everything else
+          on this page works without it.
+        </p>
+      ) : null}
 
       <Card title="How the standing is worked out" className="mt-5">
         <ul className="space-y-1.5 text-[11.5px] leading-relaxed text-[#64748b]">
@@ -514,7 +631,7 @@ export default async function FacultyProgressPage({
           </li>
         </ul>
         {scored.length > 0 ? (
-          <p className="mt-3 text-[11px] text-[#94a3b8]">
+          <p className="mt-3 text-[11px] text-[#64748b]">
             Latest closed session:{" "}
             {sessions[0] ? formatDay(sessions[0].session_date) : "—"}.
           </p>

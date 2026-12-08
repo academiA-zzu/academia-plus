@@ -7,11 +7,20 @@ import {
 } from "@/components/StudentShell";
 import { AttendanceRing } from "@/components/AttendanceRing";
 import { AttendanceForm } from "./AttendanceForm";
+import { AbsenceChart, type AbsenceRow } from "./AbsenceChart";
+import {
+  combineStats,
+  getAdjustedStats,
+  sessionsToThreshold,
+} from "@/lib/attendance-adjusted";
+import { InfoCard } from "@/components/InfoCard";
 import { getLocale } from "@/lib/locale";
+import { getContact } from "@/lib/student-records";
 import { dateLocale, translate } from "@/lib/i18n";
 
 export default async function AttendancePage() {
   const { supabase, user, profile } = await requireRole("student");
+  const contact = await getContact(supabase, user.id);
   const locale = await getLocale();
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
@@ -32,9 +41,33 @@ export default async function AttendancePage() {
       .limit(30),
   ]);
 
-  const pct = stats?.percentage ?? null;
-  const below = stats?.below_threshold ?? false;
-  const missed = (stats?.sessions_held ?? 0) - (stats?.sessions_attended ?? 0);
+  // Per class, adjusted for approved leave: a closed session inside an
+  // approved leave range is excused and leaves the denominator.
+  const [adjustedRows, { data: classRows }] = await Promise.all([
+    getAdjustedStats(supabase, user.id),
+    supabase.from("classes").select("id, code, name"),
+  ]);
+
+  const classNames = new Map(
+    (classRows ?? []).map((c) => [c.id as string, `${c.code} · ${c.name}`]),
+  );
+
+  const chartRows: AbsenceRow[] = adjustedRows
+    .filter((row) => row.countedHeld > 0 || row.excused > 0)
+    .map((row) => ({
+      label: classNames.get(row.classId) ?? "Class",
+      attended: row.attended,
+      missed: row.missed,
+      excused: row.excused,
+    }))
+    .sort((a, b) => b.missed - a.missed || a.label.localeCompare(b.label));
+
+  const overall = combineStats(adjustedRows);
+  const toThreshold = sessionsToThreshold(overall);
+
+  const pct = overall.percentage;
+  const below = overall.below;
+  const missed = overall.missed;
 
   return (
     <StudentShell
@@ -47,7 +80,7 @@ export default async function AttendancePage() {
     >
       <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
         <Card title={t("Mark today's class")}>
-          <AttendanceForm />
+          <AttendanceForm avatarUrl={contact.avatar_url ?? null} />
         </Card>
 
         <div className="space-y-4">
@@ -68,9 +101,9 @@ export default async function AttendancePage() {
                     </p>
                     <p className="mt-1 text-[12px] leading-relaxed text-[#64748b]">
                       {t("{a} attended · {m} missed · {h} held", {
-                        a: stats?.sessions_attended ?? 0,
+                        a: overall.attended,
                         m: missed,
-                        h: stats?.sessions_held ?? 0,
+                        h: overall.countedHeld,
                       })}
                     </p>
                     <div className="mt-2">
@@ -83,7 +116,7 @@ export default async function AttendancePage() {
                   </div>
                 </div>
                 <div className="mt-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] px-3.5 py-3">
-                  <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.12em] text-[#8a94a3]">
+                  <div className="flex items-center justify-between text-[10.5px] uppercase tracking-[0.12em] text-[#64748b]">
                     <span>0%</span>
                     <span className="text-[#b45309]">{t("75% required")}</span>
                     <span>100%</span>
@@ -104,8 +137,18 @@ export default async function AttendancePage() {
                 </div>
                 {below ? (
                   <p className="mt-3 text-[11.5px] leading-relaxed text-[#92400e]">
+                    {toThreshold === 1
+                      ? t("Attend the next session to reach 75%.")
+                      : t("Attend the next {n} sessions to reach 75%.", {
+                          n: toThreshold,
+                        })}
+                  </p>
+                ) : null}
+                {overall.excused > 0 ? (
+                  <p className="mt-2 text-[11.5px] leading-relaxed text-[#15803d]">
                     {t(
-                      "Attend the next sessions or submit a leave request with a PDF medical note.",
+                      "{n} sessions are excused by your approved leave and do not lower your percentage.",
+                      { n: overall.excused },
                     )}
                   </p>
                 ) : null}
@@ -113,7 +156,7 @@ export default async function AttendancePage() {
             )}
           </Card>
 
-          <Card title={t("How marking works")}>
+          <InfoCard title={t("How marking works")}>
             <ol className="space-y-3">
               {[
                 t(
@@ -137,15 +180,28 @@ export default async function AttendancePage() {
                 </li>
               ))}
             </ol>
-          </Card>
+          </InfoCard>
         </div>
       </div>
+
+      {chartRows.length > 0 ? (
+        <div className="mt-4">
+          <Card title={t("Absences by class")}>
+            <AbsenceChart rows={chartRows} />
+            <p className="mt-3 text-[10.5px] leading-relaxed text-[#64748b]">
+              {t(
+                "Counted per class from closed sessions only: attended is blue, missed is red — including a session you never marked. A session still open is not counted yet.",
+              )}
+            </p>
+          </Card>
+        </div>
+      ) : null}
 
       <div className="mt-4">
         <Card
           title={t("History")}
           action={
-            <span className="text-[10.5px] text-[#8a94a3]">
+            <span className="text-[10.5px] text-[#64748b]">
               {t("Last 30 records")}
             </span>
           }
@@ -193,7 +249,7 @@ export default async function AttendancePage() {
                         {session?.classes?.code ?? t("Class")} ·{" "}
                         {session?.topic ?? t("Session")}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#8a94a3]">
+                      <p className="mt-0.5 text-[11px] text-[#64748b]">
                         {session?.session_date} ·{" "}
                         {new Date(row.marked_at).toLocaleTimeString(
                           dateLocale(locale),

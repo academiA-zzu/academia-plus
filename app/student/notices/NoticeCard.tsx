@@ -44,7 +44,7 @@ export function NoticeCard({
               </span>
             ) : null}
             {course ? (
-              <span className="text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#94a3b8]">
+              <span className="text-[9.5px] font-medium uppercase tracking-[0.12em] text-[#64748b]">
                 {course}
               </span>
             ) : null}
@@ -58,7 +58,7 @@ export function NoticeCard({
           <h2 className="mt-1.5 text-[14px] font-semibold leading-snug text-[#22334a]">
             {title}
           </h2>
-          <p className="mt-0.5 text-[10.5px] text-[#94a3b8]">
+          <p className="mt-0.5 text-[10.5px] text-[#64748b]">
             {new Date(publishedAt).toLocaleString(dateLocale(locale), {
               timeZone: "Asia/Shanghai",
               day: "numeric",
@@ -71,7 +71,7 @@ export function NoticeCard({
         <span
           className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${
             isRead
-              ? "bg-[#f1f5f9] text-[#8a94a3]"
+              ? "bg-[#f1f5f9] text-[#64748b]"
               : "bg-[#eff6ff] text-[#1d4ed8]"
           }`}
         >

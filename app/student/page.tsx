@@ -7,6 +7,7 @@ import {
   StudentShell,
 } from "@/components/StudentShell";
 import { NavIcon, moduleIcon } from "@/components/module-icons";
+import { EmaMark } from "@/components/EmaMark";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
 import { AttendanceRing } from "@/components/AttendanceRing";
 import {
@@ -16,8 +17,32 @@ import {
   todayClasses,
   type ScheduleRow,
 } from "@/lib/student";
-import { ZZU_UNIVERSITY, zzuCoursePlan, zzuSchedule } from "@/lib/zzu-data";
+import {
+  ZZU_UNIVERSITY,
+  zzuCoursePlan,
+  zzuRequiredCredits,
+  zzuSchedule,
+  zzuTakingCredits,
+} from "@/lib/zzu-data";
 import { syncStudentReminders } from "@/lib/reminders";
+import {
+  daysUntil,
+  documentDate,
+  getContact,
+  getStudentDocuments,
+  programmeLabel,
+  kindLabel,
+} from "@/lib/student-records";
+import {
+  expiringDocuments,
+  notifyDocumentExpiries,
+} from "@/lib/document-alerts";
+import {
+  combineStats,
+  getAdjustedStats,
+  sessionsToThreshold,
+} from "@/lib/attendance-adjusted";
+import { DocumentExpiryPopup } from "@/components/DocumentExpiryPopup";
 import { getLocale } from "@/lib/locale";
 import { dateLocale, translate } from "@/lib/i18n";
 
@@ -71,11 +96,13 @@ const modules = [
 
 export default async function StudentPage() {
   const { supabase, user, profile } = await requireRole("student");
-  await syncStudentReminders(supabase, user.id);
 
   const locale = await getLocale();
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
+
+  // Reminder upkeep runs alongside the reads instead of blocking first paint.
+  const reminderUpkeep = syncStudentReminders(supabase, user.id);
 
   const [
     { data: stats },
@@ -109,6 +136,8 @@ export default async function StudentPage() {
       .eq("is_read", false),
   ]);
 
+  await reminderUpkeep;
+
   const classIds = (memberships ?? []).map((m) => m.class_id);
   let schedule: ScheduleRow[] = [];
   if (classIds.length > 0) {
@@ -133,8 +162,25 @@ export default async function StudentPage() {
     hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const firstName = (profile.full_name ?? "student").split(/\s+/)[0];
 
-  const pct = stats?.percentage ?? null;
-  const below = stats?.below_threshold ?? false;
+  const [contact, identityDocuments] = await Promise.all([
+    getContact(supabase, user.id),
+    getStudentDocuments(supabase, user.id),
+  ]);
+  const passport = identityDocuments.find((d) => d.extract.type === "passport");
+  const visa = identityDocuments.find((d) => d.extract.type === "visa");
+  const permit = identityDocuments.find(
+    (d) => d.extract.type === "residence_permit",
+  );
+
+  // A document expiring within a month warns the student and their teachers.
+  const expiring = expiringDocuments(identityDocuments);
+  if (expiring.length > 0) await notifyDocumentExpiries(supabase, user.id);
+
+  // Approved leave is taken out of the denominator before the ring is drawn.
+  const attendance = combineStats(await getAdjustedStats(supabase, user.id));
+  const pct = attendance.percentage;
+  const below = attendance.below;
+  const toThreshold = sessionsToThreshold(attendance);
   const todayLabel = new Date().toLocaleDateString(dateLocale(locale), {
     timeZone: "Asia/Shanghai",
     weekday: "long",
@@ -149,6 +195,16 @@ export default async function StudentPage() {
       title={`${t(greeting)}, ${firstName}`}
       subtitle={`${todayLabel} · ${t("Teaching week {n}", { n: week })} · ${t("Zhengzhou time")}`}
     >
+      <DocumentExpiryPopup
+        items={expiring.map(({ document, days }) => ({
+          id: document.id,
+          kind: kindLabel(document.extract.type),
+          number: document.extract.number ?? null,
+          expires: documentDate(document.extract.expires_on) ?? "",
+          days,
+        }))}
+      />
+
       <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         {next ? (
           <NextClassCountdown
@@ -206,11 +262,125 @@ export default async function StudentPage() {
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-[#64748b]">
                   {below
-                    ? t("Attend the next sessions or submit a leave request.")
+                    ? toThreshold === 1
+                      ? t("Attend the next session to reach 75%.")
+                      : t("Attend the next {n} sessions to reach 75%.", {
+                          n: toThreshold,
+                        })
                     : t("Keep above 75% to stay eligible for the exam.")}
+                  {attendance.excused > 0
+                    ? ` ${t("{n} sessions excused by approved leave.", { n: attendance.excused })}`
+                    : ""}
                 </p>
               </div>
             </div>
+          )}
+        </Card>
+      </div>
+
+      {/* Identity documents and contact, read from the student's own record.
+          Kenza, Fahim and Akib all get this same card; only the rows differ. */}
+      <div className="mt-4">
+        <Card
+          title={t("Passport, visa & contact")}
+          action={
+            <Link
+              href="/student/profile"
+              className="text-[11px] font-medium text-[#1d4ed8] underline decoration-[#bfdbfe] underline-offset-2"
+            >
+              {t("Open profile")}
+            </Link>
+          }
+        >
+          <div className="mb-4 flex items-center gap-3 border-b border-[#eef0f3] pb-4">
+            {contact.avatar_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={contact.avatar_url}
+                alt={contact.full_name ?? "Profile photo"}
+                className="h-14 w-14 shrink-0 rounded-full border border-[#e5e7eb] object-cover"
+              />
+            ) : null}
+            <div className="min-w-0">
+              <p className="truncate text-[14px] font-semibold text-[#0f172a]">
+                {contact.full_name}
+              </p>
+              <p className="truncate text-[11.5px] text-[#64748b]">
+                {programmeLabel(contact)}
+              </p>
+              <p className="truncate text-[11px] text-[#64748b]">
+                {profile.university === ZZU_UNIVERSITY
+                  ? `Semester ${zzuCoursePlan.currentSemester} of 8 · ${contact.student_no}`
+                  : contact.student_no}
+              </p>
+            </div>
+          </div>
+
+          {identityDocuments.length === 0 && !contact.phone ? (
+            <EmptyState title={t("No identity documents on file yet")}>
+              {t(
+                "Your passport, visa and phone number appear here once they are recorded. Open your profile to attach a scan.",
+              )}
+            </EmptyState>
+          ) : (
+            <>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
+                    {t("Passport")}
+                  </p>
+                  <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
+                    {passport?.extract.number ?? t("Not on file")}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-[#64748b]">
+                    {passport?.extract.expires_on
+                      ? t("Expires {date} · {n} days left", {
+                          date: documentDate(passport.extract.expires_on) ?? "",
+                          n: daysUntil(passport.extract.expires_on) ?? 0,
+                        })
+                      : passport
+                        ? t("No expiry recorded")
+                        : t("Add your passport details and scan")}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
+                    {t("Visa")}
+                  </p>
+                  <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
+                    {visa
+                      ? `${visa.extract.category ?? t("Visa")} · ${visa.extract.number ?? ""}`
+                      : t("Not on file")}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-[#64748b]">
+                    {visa
+                      ? permit
+                        ? t("Residence permit on file")
+                        : t("Residence permit not on file")
+                      : t("Add your visa details and scan")}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
+                    {t("Phone")}
+                  </p>
+                  <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
+                    {contact.phone ?? t("Not on file")}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-[#64748b]">
+                    {contact.department ?? profile.university ?? ""}
+                  </p>
+                </div>
+              </div>
+
+              {visa && !permit ? (
+                <p className="mt-4 rounded-lg border border-[#fde68a] bg-[#fffbeb] px-3 py-2 text-[11.5px] leading-relaxed text-[#92400e]">
+                  {t(
+                    "An X1 visa only sets an entry deadline, not how long you may stay. Add your residence permit so its expiry can be tracked.",
+                  )}
+                </p>
+              ) : null}
+            </>
           )}
         </Card>
       </div>
@@ -226,8 +396,8 @@ export default async function StudentPage() {
           },
           {
             label: t("Credits in progress"),
-            value: String(zzuCoursePlan.takingCredits),
-            note: t("of {n} required", { n: zzuCoursePlan.requiredCredits }),
+            value: String(zzuTakingCredits),
+            note: t("of {n} required", { n: zzuRequiredCredits }),
             href: "/student/course-plan",
           },
           {
@@ -252,7 +422,7 @@ export default async function StudentPage() {
             href={item.href}
             className="group rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] px-4 py-3.5 transition hover:border-[#cbd5e1] hover:shadow-[0_10px_24px_-20px_rgba(20,37,61,0.5)]"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#8a94a3]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
               {item.label}
             </p>
             <p className="display mt-1.5 truncate text-[22px] font-semibold capitalize leading-none text-[#0f172a]">
@@ -293,7 +463,7 @@ export default async function StudentPage() {
                       <p className="tabular text-[12.5px] font-semibold text-[#0f172a]">
                         {row.start_time.slice(0, 5)}
                       </p>
-                      <p className="tabular text-[10.5px] text-[#8a94a3]">
+                      <p className="tabular text-[10.5px] text-[#64748b]">
                         {row.end_time.slice(0, 5)}
                       </p>
                     </div>
@@ -345,7 +515,7 @@ export default async function StudentPage() {
                   <p className="text-[12.5px] font-medium leading-snug text-[#1e293b]">
                     {n.title}
                   </p>
-                  <p className="mt-0.5 text-[10.5px] text-[#8a94a3]">
+                  <p className="mt-0.5 text-[10.5px] text-[#64748b]">
                     {new Date(n.published_at).toLocaleDateString(
                       dateLocale(locale),
                       {
@@ -372,7 +542,7 @@ export default async function StudentPage() {
         <h2 className="display text-[17px] font-semibold text-[#0f172a]">
           {t("Your modules")}
         </h2>
-        <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#8a94a3]">
+        <span className="text-[10.5px] uppercase tracking-[0.16em] text-[#64748b]">
           {t("Eleven tools, one login")}
         </span>
       </div>
@@ -383,9 +553,13 @@ export default async function StudentPage() {
             href={item.href}
             className="group flex items-start gap-3 rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] p-3.5 transition hover:-translate-y-px hover:border-[#cbd5e1] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.55)]"
           >
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f1f5f9] text-[#1d4ed8] transition group-hover:bg-[#0b1526] group-hover:text-[#bfdbfe]">
-              <NavIcon path={moduleIcon(item.href)} />
-            </span>
+            {item.href === "/student/ema" ? (
+              <EmaMark size={36} className="mt-0.5 shrink-0 rounded-[10px]" />
+            ) : (
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f1f5f9] text-[#1d4ed8] transition group-hover:bg-[#0b1526] group-hover:text-[#bfdbfe]">
+                <NavIcon path={moduleIcon(item.href)} />
+              </span>
+            )}
             <span className="min-w-0">
               <span className="block text-[13px] font-medium text-[#1e293b]">
                 {t(item.title)}

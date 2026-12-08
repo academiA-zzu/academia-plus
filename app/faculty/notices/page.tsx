@@ -114,7 +114,7 @@ export default async function FacultyNoticesPage() {
                         <p className="mt-1 whitespace-pre-line text-[12px] leading-relaxed text-[#475569]">
                           {notice.body}
                         </p>
-                        <p className="tabular mt-2 text-[10.5px] text-[#8a94a3]">
+                        <p className="tabular mt-2 text-[10.5px] text-[#64748b]">
                           {classes.find((klass) => klass.id === notice.class_id)
                             ?.code ?? "Class"}{" "}
                           · {formatStamp(notice.published_at)} · {reads} of{" "}

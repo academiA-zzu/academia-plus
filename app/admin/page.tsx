@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ResetDemo } from "./reset/ResetDemo";
 import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat } from "@/components/ui";
@@ -163,7 +164,7 @@ export default async function AdminPage() {
                         {row.entity}
                       </span>
                     </p>
-                    <p className="tabular mt-0.5 text-[10.5px] text-[#8a94a3]">
+                    <p className="tabular mt-0.5 text-[10.5px] text-[#64748b]">
                       {formatStamp(row.created_at)}
                     </p>
                   </div>
@@ -253,11 +254,14 @@ export default async function AdminPage() {
         </div>
       </div>
 
-      <p className="mt-6 text-[11px] leading-relaxed text-[#94a3b8]">
+      <p className="mt-6 text-[11px] leading-relaxed text-[#475569]">
         Counts are exact row counts from the database, not estimates. The audit
         log has no update or delete policy, so a row cannot be rewritten after
         it is written.
       </p>
+      <div className="mt-5">
+        <ResetDemo />
+      </div>
     </StaffShell>
   );
 }

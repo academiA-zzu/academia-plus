@@ -35,7 +35,7 @@ export function QuizAttempt({
         <h2 className="display text-[16px] font-semibold text-[#0f172a]">
           {title}
         </h2>
-        <span className="tabular text-[10.5px] text-[#8a94a3]">
+        <span className="tabular text-[10.5px] text-[#64748b]">
           {t("{a} / {b} answered", {
             a: answered,
             b: questions.length,
@@ -65,7 +65,7 @@ export function QuizAttempt({
           >
             <legend className="px-1 text-[12.5px] font-medium text-[#1e293b]">
               {index + 1}. {q.prompt}
-              <span className="ml-2 text-[10.5px] font-normal text-[#94a3b8]">
+              <span className="ml-2 text-[10.5px] font-normal text-[#64748b]">
                 {q.marks} {q.marks === 1 ? t("mark") : t("marks")}
               </span>
             </legend>
@@ -126,7 +126,7 @@ export function QuizAttempt({
         ) : result ? (
           <p className="text-[11.5px] text-red-700">{result.message}</p>
         ) : answered < questions.length ? (
-          <p className="text-[11px] text-[#8a94a3]">
+          <p className="text-[11px] text-[#64748b]">
             {t("Answer every question to submit.")}
           </p>
         ) : null}

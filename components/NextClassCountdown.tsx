@@ -18,7 +18,7 @@ function Unit({ value, label }: { value: number; label: string }) {
       <span className="tabular display text-[30px] font-semibold leading-none tracking-tight sm:text-[34px]">
         {String(value).padStart(2, "0")}
       </span>
-      <span className="mt-1 text-[9px] uppercase tracking-[0.18em] text-white/40">
+      <span className="mt-1 text-[9px] uppercase tracking-[0.18em] text-white/60">
         {label}
       </span>
     </div>
@@ -172,7 +172,7 @@ export function NextClassCountdown({
               style={{ width: `${progress}%` }}
             />
           </div>
-          <p className="mt-1.5 text-[10.5px] text-white/40">
+          <p className="mt-1.5 text-[10.5px] text-white/60">
             {t("{n}% of this session has passed.", {
               n: Math.round(progress),
             })}

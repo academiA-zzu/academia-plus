@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InfoCard } from "@/components/InfoCard";
 import { requireRole } from "@/lib/auth";
 import { StudentShell } from "@/components/StudentShell";
 import { Card, EmptyState } from "@/components/ui";
@@ -78,7 +79,7 @@ export default async function StudentMessagesPage({
                           >
                             {contact.full_name ?? contact.email}
                           </p>
-                          <p className="truncate text-[10.5px] text-[#8a94a3]">
+                          <p className="truncate text-[10.5px] text-[#64748b]">
                             {contact.class_code}
                           </p>
                         </div>
@@ -92,7 +93,7 @@ export default async function StudentMessagesPage({
                         {contact.last_body ?? "No messages yet"}
                       </p>
                       {contact.last_at ? (
-                        <p className="mt-0.5 text-[10px] text-[#94a3b8]">
+                        <p className="mt-0.5 text-[10px] text-[#64748b]">
                           {relativeTime(contact.last_at)}
                         </p>
                       ) : null}
@@ -125,7 +126,7 @@ export default async function StudentMessagesPage({
         </div>
       )}
 
-      <Card title="How this works" className="mt-5">
+      <InfoCard title="How this works" className="mt-5">
         <ul className="space-y-1.5 text-[11.5px] leading-relaxed text-[#64748b]">
           <li>
             · A message goes to one teacher, not the whole class. Class-wide
@@ -140,7 +141,7 @@ export default async function StudentMessagesPage({
             the record stays honest for both sides.
           </li>
         </ul>
-      </Card>
+      </InfoCard>
     </StudentShell>
   );
 }

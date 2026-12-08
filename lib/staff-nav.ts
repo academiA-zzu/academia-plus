@@ -47,6 +47,7 @@ export const adminLinks: StaffLink[] = [
   { href: "/admin/classes", label: "Classes" },
   { href: "/admin/universities", label: "Universities" },
   { href: "/admin/audit", label: "Audit trail" },
+  { href: "/admin/support", label: "Support chat" },
 ];
 
 export const adminGroups: StaffGroup[] = [
@@ -56,6 +57,6 @@ export const adminGroups: StaffGroup[] = [
   },
   {
     label: "Governance",
-    links: ["/admin/universities", "/admin/audit"],
+    links: ["/admin/universities", "/admin/audit", "/admin/support"],
   },
 ];

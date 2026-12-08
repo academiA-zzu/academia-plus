@@ -110,7 +110,7 @@ export default async function FacultyMessagesPage({
                           >
                             {contact.full_name ?? contact.email}
                           </p>
-                          <p className="tabular truncate text-[10.5px] text-[#8a94a3]">
+                          <p className="tabular truncate text-[10.5px] text-[#64748b]">
                             {contact.number ?? contact.email} ·{" "}
                             {contact.class_code}
                           </p>
@@ -125,7 +125,7 @@ export default async function FacultyMessagesPage({
                         {contact.last_body ?? "No messages yet"}
                       </p>
                       {contact.last_at ? (
-                        <p className="mt-0.5 text-[10px] text-[#94a3b8]">
+                        <p className="mt-0.5 text-[10px] text-[#64748b]">
                           {relativeTime(contact.last_at)}
                         </p>
                       ) : null}

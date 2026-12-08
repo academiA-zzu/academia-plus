@@ -78,7 +78,7 @@ export default async function FacultyClassesPage() {
 
                 <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-[#f1f5f9] pt-3">
                   <div>
-                    <dt className="text-[10.5px] uppercase tracking-wider text-[#8a94a3]">
+                    <dt className="text-[10.5px] uppercase tracking-wider text-[#64748b]">
                       Students
                     </dt>
                     <dd className="tabular mt-0.5 text-[17px] font-semibold text-[#0f172a]">
@@ -86,7 +86,7 @@ export default async function FacultyClassesPage() {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[10.5px] uppercase tracking-wider text-[#8a94a3]">
+                    <dt className="text-[10.5px] uppercase tracking-wider text-[#64748b]">
                       Sessions
                     </dt>
                     <dd className="tabular mt-0.5 text-[17px] font-semibold text-[#0f172a]">

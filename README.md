@@ -175,9 +175,36 @@ Course plan, Campus map and Alerts.
   until real data is supplied, and say so on the page.
 - The campus map is scoped to the student's own university. Live location is
   opt-in and stays on the device; no movement history is stored.
+- `/student/profile` holds the student's contact details and identity documents
+  (passport, visa, residence permit). Details read off a document live in the
+  existing `documents` table with `leave_request_id` null, so a passport is
+  never treated as leave evidence, and only the owner or an administrator can
+  open it. Scans are uploaded by the student and served through a one-minute
+  signed URL. A visa's entry deadline is never labelled an expiry.
+- `/student/attendance` charts absences per class from the same
+  `attendance_stats` view as the percentage, so an unmarked session counts as
+  missed and an open session is not counted at all.
+
+`db/seed-kenza-documents.ts` records Kenza's Moroccan passport (NG8049275,
+expires 24 Apr 2029), her Chinese X1 visa (L2863057) and her phone number, all
+transcribed from the document photos she supplied. Her X1 visa has no stay
+expiry: it required a residence permit within 30 days of entry, and that permit
+is not on file yet, so the page says so instead of inventing a date.
 
 `db/student-modules.sql` adds the routine, result, course-plan and building
 tables plus the geofence columns. Run it once in the Supabase SQL Editor.
+
+`db/seed-zzu-course-plan.ts` loads the real Software Engineering programme (36
+courses across 8 semesters, 125 credits) into `course_plan` and puts the
+SE-2024-01 students on that programme. Run it with `npx tsx
+db/seed-zzu-course-plan.ts`; it upserts, so it is safe to repeat. Semesters 1–4
+show as completed and semester 5 as in progress, because that is where the 2024
+cohort is — no marks are written, so Results stays empty until grades exist.
+
+Faculty at Zhengzhou University also pick their **school** on the sign-in
+screen (`lib/zzu-schools.ts`, 38 schools — the source list names International
+Education twice). The choice is kept in a cookie and shown on the faculty
+overview; it grants no extra access.
 
 ## Faculty and administrator areas
 
@@ -189,6 +216,27 @@ for the whole university.
   keep only its SHA-256 hash. The whole check-in window closes after two
   minutes; reloading the console discards the code, and the teacher issues a
   new one.
+  Opening a session notifies only enrolled students, without ever including
+  the code in the alert: the code remains proof that it was shown in the room.
+- The same website is installable as a PWA through `app/manifest.ts`. A native
+  wrapper is possible later, but no native app is part of this release.
+- A floating AcademiA+ support control opens sign-in, EMA and the real GitHub
+  issue tracker. No contact address is invented; account access goes through
+  the administrator who created the account.
+- Optional attendance face check uses on-device face-api.js models to compare
+  one capture with the profile photo. Photos and descriptors never leave the
+  browser; only a match distance is recorded. It is not liveness detection and
+  a mismatch is flagged for teacher review, never silently rejected.
+- Password reset uses Supabase Auth's real email flow: `/forgot-password`
+  requests a one-time 30-minute link and `/reset-password` exchanges its code
+  before applying the same password policy. Sign-in can remember only the email
+  address, never the password. SMTP and the production redirect URL must be
+  configured in Supabase for real delivery.
+- Team support (`/support`, `/admin/support`) gives signed-in users a private
+  live chat with the admin team and a direct project email link. Run
+  `db/final-support.sql` once for its table, RLS, immutable-message trigger and
+  scoped notification helper. The same file enables the faculty Documents
+  column and renewal verification.
 - **Study progress** (`/faculty/progress`) lists every student on the teacher's
   rosters with attendance, approved leave, quiz attempts and a standing. Every
   figure is counted from stored rows — an open session never lowers it, and a

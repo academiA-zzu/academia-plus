@@ -441,7 +441,7 @@ export function SessionConsole({
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.12em] text-[#8a94a3]">
+              <p className="text-[11px] uppercase tracking-[0.12em] text-[#64748b]">
                 {active.classCode}
               </p>
               <p className="mt-0.5 text-[13px] font-medium text-[#334155]">
@@ -616,7 +616,7 @@ export function SessionConsole({
                       <p className="truncate text-[12px] font-medium text-[#1e293b]">
                         {student.full_name ?? student.email}
                       </p>
-                      <p className="tabular text-[10.5px] text-[#8a94a3]">
+                      <p className="tabular text-[10.5px] text-[#64748b]">
                         {student.student_no ?? student.email}
                       </p>
                     </div>
@@ -632,6 +632,16 @@ export function SessionConsole({
                       ) : null}
                       {student.location_state === "outside" ? (
                         <Badge tone="warn">Outside 150 m</Badge>
+                      ) : null}
+                      {student.flags?.includes("face_mismatch") ? (
+                        <Badge tone="bad">
+                          <span title="Photo similarity only — not liveness detection. Ask to see the student and confirm.">
+                            Face check mismatch
+                          </span>
+                        </Badge>
+                      ) : null}
+                      {student.flags?.includes("same_device") ? (
+                        <Badge tone="warn">Same device</Badge>
                       ) : null}
                       {student.status ? (
                         <Badge
@@ -742,7 +752,7 @@ export function SessionConsole({
                 >
                   {busy ? "Opening…" : "Open session"}
                 </button>
-                <p className="text-[11px] text-[#8a94a3]">
+                <p className="text-[11px] text-[#64748b]">
                   The code is generated in this browser and changes every 30
                   seconds.
                 </p>
