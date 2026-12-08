@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { submitLeave } from "./actions";
 import { useT } from "@/components/LocaleProvider";
+import { imageFingerprint } from "@/lib/image-fingerprint";
+import { compressImage } from "@/lib/image-compress";
 
 const field =
   "mt-1 w-full rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[12.5px] text-[#1e293b] outline-none transition focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10";
@@ -15,9 +17,46 @@ export function LeaveForm({
 }) {
   const router = useRouter();
   const t = useT();
+  const fileInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [perceptualHash, setPerceptualHash] = useState("");
+
+  async function chooseFile(file: File | undefined) {
+    setFileName(file?.name ?? null);
+    setPerceptualHash("");
+    setError(null);
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      setError(t("That file is larger than 10 MB. Choose a smaller copy."));
+      return;
+    }
+    const allowed =
+      /^(application\/pdf|image\/jpeg|image\/png)$/i.test(file.type) ||
+      /\.(pdf|jpe?g|png)$/i.test(file.name);
+    if (!allowed) {
+      setError(t("Only PDF, JPEG and PNG files are accepted."));
+      return;
+    }
+
+    const upload = await compressImage(file);
+    if (upload !== file && fileInput.current) {
+      // Replace the file the form will submit with the smaller copy.
+      const transfer = new DataTransfer();
+      transfer.items.add(upload);
+      fileInput.current.files = transfer.files;
+    }
+    setFileName(
+      upload === file
+        ? file.name
+        : `${upload.name} · ${Math.max(1, Math.round(upload.size / 1024))} KB after compression`,
+    );
+
+    const fingerprint = await imageFingerprint(upload);
+    if (fingerprint) setPerceptualHash(fingerprint);
+  }
 
   return (
     <form
@@ -76,8 +115,9 @@ export function LeaveForm({
 
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
-          {t("Evidence (PDF only, max 10 MB)")}
+          {t("Evidence (PDF, JPG or PNG, max 10 MB)")}
         </p>
+        <input type="hidden" name="phash" value={perceptualHash} />
         <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#d9d3c5] bg-[#f8fafc] px-3 py-3 transition hover:border-[#b45309] hover:bg-[#f1f5f9]">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#1d4ed8] shadow-sm">
             <svg
@@ -104,13 +144,12 @@ export function LeaveForm({
             </span>
           </span>
           <input
+            ref={fileInput}
             type="file"
             name="document"
-            accept="application/pdf,.pdf"
+            accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png"
             className="sr-only"
-            onChange={(event) =>
-              setFileName(event.target.files?.[0]?.name ?? null)
-            }
+            onChange={(event) => chooseFile(event.target.files?.[0])}
           />
         </label>
       </div>

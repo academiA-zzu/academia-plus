@@ -1,14 +1,16 @@
 import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, EmptyState, Stat, field, label } from "@/components/ui";
-import { ActionButton, ActionForm } from "@/components/StaffForms";
+import { ActionButton } from "@/components/StaffForms";
 import { facultyGroups, facultyLinks } from "@/lib/staff-nav";
 import { formatStamp, getFacultyClasses } from "@/lib/staff";
 import {
   deleteNoticeForm,
-  publishNotice,
   toggleNoticePinForm,
 } from "../actions";
+import { NoticeComposer } from "./NoticeComposer";
+import { summaryToPoints } from "@/lib/notice-summary";
+import Link from "next/link";
 
 export default async function FacultyNoticesPage() {
   const { supabase, user, profile } = await requireRole("faculty");
@@ -18,7 +20,9 @@ export default async function FacultyNoticesPage() {
   const { data: noticeRows } = classIds.length
     ? await supabase
         .from("notices")
-        .select("id, class_id, title, body, is_pinned, published_at, author_id")
+        .select(
+          "id, class_id, title, body, ai_summary, is_pinned, published_at, author_id",
+        )
         .in("class_id", classIds)
         .order("is_pinned", { ascending: false })
         .order("published_at", { ascending: false })
@@ -30,6 +34,7 @@ export default async function FacultyNoticesPage() {
     class_id: string;
     title: string;
     body: string;
+    ai_summary: string | null;
     is_pinned: boolean;
     published_at: string;
     author_id: string | null;
@@ -114,12 +119,37 @@ export default async function FacultyNoticesPage() {
                         <p className="mt-1 whitespace-pre-line text-[12px] leading-relaxed text-[#475569]">
                           {notice.body}
                         </p>
+                        {notice.ai_summary ? (
+                          <div className="mt-2 rounded-lg border border-[#dbe3ee] bg-[#f8fafc] px-2.5 py-2">
+                            <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
+                              AI-assisted key points · teacher edited
+                            </p>
+                            <ul className="mt-1 space-y-0.5">
+                              {summaryToPoints(notice.ai_summary).map(
+                                (point) => (
+                                  <li
+                                    key={point}
+                                    className="text-[11px] leading-relaxed text-[#475569]"
+                                  >
+                                    • {point}
+                                  </li>
+                                ),
+                              )}
+                            </ul>
+                          </div>
+                        ) : null}
                         <p className="tabular mt-2 text-[10.5px] text-[#64748b]">
                           {classes.find((klass) => klass.id === notice.class_id)
                             ?.code ?? "Class"}{" "}
                           · {formatStamp(notice.published_at)} · {reads} of{" "}
                           {total} read
                         </p>
+                        <Link
+                          href={`/faculty/notices/${notice.id}`}
+                          className="mt-1 inline-block text-[10.5px] font-medium text-[#1d4ed8] underline decoration-[#bfdbfe] underline-offset-2"
+                        >
+                          Who has and has not read it
+                        </Link>
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
                         <ActionButton
@@ -145,68 +175,13 @@ export default async function FacultyNoticesPage() {
 
         <div className="space-y-5">
           <Card title="Publish a notice">
-            {classes.length === 0 ? (
-              <p className="text-[12px] leading-relaxed text-[#64748b]">
-                You need a class before you can publish.
-              </p>
-            ) : (
-              <ActionForm
-                action={publishNotice}
-                label="Publish"
-                pendingLabel="Publishing…"
-              >
-                <label className={label} htmlFor="notice-class">
-                  Class
-                </label>
-                <select
-                  id="notice-class"
-                  name="class_id"
-                  className={field}
-                  required
-                >
-                  {classes.map((klass) => (
-                    <option key={klass.id} value={klass.id}>
-                      {klass.code} — {klass.name}
-                    </option>
-                  ))}
-                </select>
-
-                <label className={`${label} mt-3`} htmlFor="notice-title">
-                  Title
-                </label>
-                <input
-                  id="notice-title"
-                  name="title"
-                  required
-                  minLength={3}
-                  maxLength={120}
-                  placeholder="Midterm room change"
-                  className={field}
-                />
-
-                <label className={`${label} mt-3`} htmlFor="notice-body">
-                  Notice
-                </label>
-                <textarea
-                  id="notice-body"
-                  name="body"
-                  required
-                  minLength={10}
-                  rows={6}
-                  placeholder="Write what changed, when it applies, and what students should do."
-                  className={`${field} resize-y`}
-                />
-
-                <label className="mt-3 flex items-center gap-2 text-[11.5px] text-[#475569]">
-                  <input
-                    type="checkbox"
-                    name="pinned"
-                    className="h-3.5 w-3.5 accent-[#1d4ed8]"
-                  />
-                  Pin to the top of the class list
-                </label>
-              </ActionForm>
-            )}
+            <NoticeComposer
+              classes={classes.map((klass) => ({
+                id: klass.id,
+                code: klass.code,
+                name: klass.name,
+              }))}
+            />
           </Card>
 
           <Card title="Read counts">

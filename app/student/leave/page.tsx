@@ -39,19 +39,35 @@ export default async function LeavePage() {
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
 
-  const [{ data: memberships }, { data: requests }] = await Promise.all([
-    supabase
-      .from("class_members")
-      .select("classes(id, code, name)")
-      .eq("student_id", user.id),
-    supabase
-      .from("leave_requests")
-      .select(
-        "id, type, from_date, to_date, reason, status, review_note, created_at",
-      )
-      .eq("student_id", user.id)
-      .order("created_at", { ascending: false }),
-  ]);
+  const [{ data: memberships }, { data: requests }, { data: attachmentRows }] =
+    await Promise.all([
+      supabase
+        .from("class_members")
+        .select("classes(id, code, name)")
+        .eq("student_id", user.id),
+      supabase
+        .from("leave_requests")
+        .select(
+          "id, type, from_date, to_date, reason, status, review_note, created_at",
+        )
+        .eq("student_id", user.id)
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("documents")
+        .select("id, leave_request_id, file_name, ai_status, ai_extract")
+        .eq("owner_id", user.id)
+        .not("leave_request_id", "is", null),
+    ]);
+
+  const attachments = (attachmentRows ?? []) as {
+    id: string;
+    leave_request_id: string | null;
+    file_name: string;
+    ai_status: string;
+    ai_extract: Record<string, unknown> | null;
+  }[];
+  const attachmentsFor = (leaveId: string) =>
+    attachments.filter((doc) => doc.leave_request_id === leaveId);
 
   const classes = (memberships ?? [])
     .map(
@@ -64,7 +80,7 @@ export default async function LeavePage() {
     )
     .filter((c): c is { id: string; code: string; name: string } => Boolean(c));
 
-  const documents = [
+  const downloadCards = [
     {
       kind: "certificate" as const,
       href: "/student/documents/certificate",
@@ -98,7 +114,7 @@ export default async function LeavePage() {
       )}
     >
       <div className="grid gap-2.5 sm:grid-cols-3">
-        {documents.map((doc) => (
+        {downloadCards.map((doc) => (
           <a
             key={doc.kind}
             href={doc.href}
@@ -132,7 +148,7 @@ export default async function LeavePage() {
                 "Download the official form and fill it in by hand or on screen.",
               ),
               t(
-                "Attach a PDF only — scans or the signed form. Photos are not accepted.",
+                "Attach a PDF, JPEG or PNG — a scan, the signed form or a clear photograph.",
               ),
               t("Submit the request here before the first day of absence."),
               t(
@@ -151,7 +167,7 @@ export default async function LeavePage() {
           </ol>
           <p className="mt-4 rounded-xl border border-[#efe4c8] bg-[#fdf8ec] px-3 py-2.5 text-[11px] leading-relaxed text-[#92400e]">
             {t(
-              "Medical evidence must be a PDF. The file is stored with the request and shared only with the reviewer.",
+              "Medical evidence can be a PDF, JPEG or PNG. The file is stored privately and shared only with the reviewer.",
             )}
           </p>
         </Card>
@@ -187,6 +203,22 @@ export default async function LeavePage() {
                   <p className="mt-1 text-[12px] leading-relaxed text-[#475569]">
                     {r.reason}
                   </p>
+                  {attachmentsFor(r.id).length > 0 ? (
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      {attachmentsFor(r.id).map((doc) => (
+                        <a
+                          key={doc.id}
+                          href={`/student/documents/${doc.id}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-full border border-[#dbe3ee] bg-[#f8fafc] px-2.5 py-1 text-[10.5px] font-medium text-[#1d4ed8] hover:border-[#93c5fd]"
+                        >
+                          {doc.file_name}
+                          {doc.ai_status === "flagged" ? " · review note" : ""}
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
                   {r.review_note ? (
                     <p className="mt-1.5 rounded-lg bg-[#f8fafc] px-2.5 py-1.5 text-[11px] text-[#64748b]">
                       {t("Reviewer:")} {r.review_note}

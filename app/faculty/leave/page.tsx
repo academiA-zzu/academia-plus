@@ -10,6 +10,7 @@ import {
   getLeaveQueue,
 } from "@/lib/staff";
 import { reviewLeave } from "../actions";
+import { reportFromExtract, riskTone } from "@/lib/document-integrity";
 
 const statusTone = {
   pending: "warn",
@@ -31,7 +32,9 @@ export default async function FacultyLeavePage() {
   const { data: documentRows } = leaveIds.length
     ? await supabase
         .from("documents")
-        .select("id, leave_request_id, file_name, mime_type, size_bytes")
+        .select(
+          "id, leave_request_id, file_name, mime_type, size_bytes, sha256, ai_status, ai_extract",
+        )
         .in("leave_request_id", leaveIds)
     : { data: [] as Record<string, unknown>[] };
 
@@ -41,6 +44,9 @@ export default async function FacultyLeavePage() {
     file_name: string;
     mime_type: string | null;
     size_bytes: number | null;
+    sha256: string | null;
+    ai_status: string;
+    ai_extract: Record<string, unknown> | null;
   }[];
   const docsFor = (leaveId: string) =>
     documents.filter((doc) => doc.leave_request_id === leaveId);
@@ -153,6 +159,54 @@ export default async function FacultyLeavePage() {
                         </dd>
                       </div>
                     </dl>
+
+                    {docs.map((doc) => {
+                      const report = reportFromExtract(doc.ai_extract);
+                      if (!report) return null;
+                      return (
+                        <div
+                          key={`check-${doc.id}`}
+                          className="mt-3 rounded-lg border border-[#e5e7eb] bg-[#fbfcfe] px-3 py-2.5"
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge tone={riskTone(report.risk)}>
+                              Pre-check {report.risk}/100
+                            </Badge>
+                            <span className="text-[10.5px] text-[#64748b]">
+                              Deterministic checks only. A human decides.
+                            </span>
+                          </div>
+                          {report.flags.length === 0 ? (
+                            <p className="mt-1.5 text-[11px] leading-relaxed text-[#475569]">
+                              No duplicate, metadata or date warning was raised.
+                              That is not a certificate of authenticity.
+                            </p>
+                          ) : (
+                            <ul className="mt-1.5 space-y-1.5">
+                              {report.flags.map((flag) => (
+                                <li
+                                  key={`${doc.id}-${flag.code}`}
+                                  className="text-[11px] leading-relaxed text-[#475569]"
+                                >
+                                  <span
+                                    className={`font-semibold ${
+                                      flag.severity === "high"
+                                        ? "text-[#b91c1c]"
+                                        : flag.severity === "warn"
+                                          ? "text-[#92400e]"
+                                          : "text-[#1d4ed8]"
+                                    }`}
+                                  >
+                                    {flag.label}.
+                                  </span>{" "}
+                                  {flag.detail}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      );
+                    })}
 
                     <p className="mt-3 whitespace-pre-line rounded-lg bg-[#f8fafc] px-3 py-2.5 text-[12px] leading-relaxed text-[#334155]">
                       {request.reason}

@@ -224,10 +224,11 @@ export async function getLeaveQueue(
   return ((data ?? []) as Record<string, unknown>[])
     .filter((row) => {
       const classId = row.class_id as string | null;
-      if (!classId) return false;
-      // The policy already limits rows to this teacher's classes; the explicit
-      // filter keeps the intent readable and survives a policy change.
-      return classIds.includes(classId) && row.status !== undefined;
+      // A request can be addressed to all of the student's classes (class_id
+      // null). RLS decides whether this teacher may see that student at all;
+      // the explicit filter keeps the intent readable for a non-null class.
+      if (classId !== null && !classIds.includes(classId)) return false;
+      return row.status !== undefined;
     })
     .map((row) => ({
       id: row.id as string,

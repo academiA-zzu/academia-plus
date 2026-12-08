@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { distanceMetres } from "@/lib/student";
 import { isCheckinWindowOpen } from "@/lib/attendance-core";
+import { rateLimitMessage, takeRateLimit } from "@/lib/rate-limit";
 
 export type AttendanceResult = { ok: boolean; message: string };
 
@@ -127,6 +128,21 @@ export async function submitAttendance(input: {
 }): Promise<AttendanceResult> {
   const { supabase, user } = await requireRole("student");
   const code = input.code.trim();
+
+  const limiter = await takeRateLimit(
+    supabase,
+    `checkin:${user.id}`,
+    20,
+    10 * 60,
+  );
+  if (!limiter.allowed) {
+    return {
+      ok: false,
+      message:
+        rateLimitMessage(limiter, "check-in attempts") ??
+        "Too many check-in attempts. Wait a moment and try again.",
+    };
+  }
 
   if (!/^\d{6}$/.test(code)) {
     return { ok: false, message: "Enter the 6-digit code shown in class." };

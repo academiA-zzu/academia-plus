@@ -7,6 +7,7 @@ const read = (file: string) => readFileSync(`${root}${file}`, "utf8");
 
 const schema = read("db/schema.sql");
 const migration = read("db/fahim-attendance-quiz.sql");
+const aiMigration = read("db/kenza-ai-documents.sql");
 
 /**
  * FA-6 asks for index checks, not just arithmetic tests. These assertions pin
@@ -77,5 +78,49 @@ describe("integrity migration", () => {
     );
     expect(view).not.toMatch(/correct_index/);
     expect(view).toMatch(/is_class_member/);
+  });
+});
+
+describe("AI, document and rate-limit migration", () => {
+  it("indexes duplicate checks and the AI log", () => {
+    expect(aiMigration).toMatch(
+      /create index if not exists idx_documents_sha\s+on public\.documents\s*\(sha256\)/i,
+    );
+    expect(aiMigration).toMatch(
+      /create index if not exists idx_ai_kind_time\s+on public\.ai_requests\s*\(kind,\s*created_at desc\)/i,
+    );
+  });
+
+  it("lets a signed-in user write their own AI log row", () => {
+    expect(aiMigration).toMatch(
+      /create policy ai_insert on public\.ai_requests/i,
+    );
+    expect(aiMigration).toMatch(/user_id = auth\.uid\(\) or user_id is null/i);
+  });
+
+  it("lets a teacher verify an activity and open its evidence", () => {
+    expect(aiMigration).toMatch(
+      /create policy activities_faculty_review on public\.activities/i,
+    );
+    expect(aiMigration).toMatch(
+      /create policy documents_activity_faculty on public\.documents/i,
+    );
+  });
+
+  it("checks duplicates without exposing another student's file", () => {
+    expect(aiMigration).toMatch(
+      /create or replace function public\.document_duplicate_count/i,
+    );
+    expect(aiMigration).toMatch(/select count\(\*\)::integer/i);
+  });
+
+  it("creates an atomic rate-limit function", () => {
+    expect(aiMigration).toMatch(
+      /create table if not exists public\.rate_limit_events/i,
+    );
+    expect(aiMigration).toMatch(
+      /create or replace function public\.take_rate_limit/i,
+    );
+    expect(aiMigration).toMatch(/security definer/i);
   });
 });

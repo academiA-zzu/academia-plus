@@ -83,6 +83,11 @@ const modules = [
     line: "Degree requirements",
   },
   {
+    href: "/student/activities",
+    title: "Activities",
+    line: "Verified achievements",
+  },
+  {
     href: "/student/leave",
     title: "Leave & documents",
     line: "PDF forms and certificates",

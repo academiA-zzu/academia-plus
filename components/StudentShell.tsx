@@ -19,6 +19,7 @@ export const studentLinks = [
   { href: "/student/quiz", label: "Quiz & exam" },
   { href: "/student/results", label: "Results" },
   { href: "/student/course-plan", label: "Course plan" },
+  { href: "/student/activities", label: "Activities" },
   { href: "/student/leave", label: "Leave & documents" },
   { href: "/student/ema", label: "EMA support" },
   { href: "/student/map", label: "Campus map" },
@@ -43,6 +44,7 @@ const groups = [
     links: [
       "/student/results",
       "/student/course-plan",
+      "/student/activities",
       "/student/leave",
       "/student/profile",
     ],

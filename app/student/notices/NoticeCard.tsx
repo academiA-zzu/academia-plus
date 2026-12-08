@@ -5,11 +5,13 @@ import { markNoticeRead } from "./actions";
 import { useT } from "@/components/LocaleProvider";
 import { useLocale } from "@/components/LocaleProvider";
 import { dateLocale } from "@/lib/i18n";
+import { summaryToPoints } from "@/lib/notice-summary";
 
 export function NoticeCard({
   id,
   title,
   body,
+  summary,
   publishedAt,
   pinned,
   read,
@@ -18,6 +20,7 @@ export function NoticeCard({
   id: string;
   title: string;
   body: string;
+  summary?: string | null;
   publishedAt: string;
   pinned: boolean;
   read: boolean;
@@ -82,6 +85,24 @@ export function NoticeCard({
       <p className="mt-3 whitespace-pre-wrap text-[12.5px] leading-relaxed text-[#475569]">
         {body}
       </p>
+
+      {summary && summaryToPoints(summary).length > 0 ? (
+        <div className="mt-3 rounded-xl border border-[#dbe3ee] bg-[#f8fafc] px-3 py-2.5">
+          <p className="text-[9.5px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
+            {t("Key points · AI-assisted, teacher reviewed")}
+          </p>
+          <ul className="mt-1 space-y-1">
+            {summaryToPoints(summary).map((point) => (
+              <li
+                key={point}
+                className="text-[11.5px] leading-relaxed text-[#475569]"
+              >
+                • {point}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       {!isRead ? (
         <button

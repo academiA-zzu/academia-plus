@@ -1,6 +1,8 @@
 "use server";
 
 import { requireRole } from "@/lib/auth";
+import { callAi, logAiCall } from "@/lib/ai";
+import { rateLimitMessage, takeRateLimit } from "@/lib/rate-limit";
 import {
   formatChina,
   semesterWeek,
@@ -25,7 +27,14 @@ import {
  */
 export async function askEma(question: string) {
   const { supabase, user, profile } = await requireRole("student");
-  const started = Date.now();
+
+  const limiter = await takeRateLimit(supabase, `ai:ema:${user.id}`, 60, 3600);
+  if (!limiter.allowed) {
+    return (
+      rateLimitMessage(limiter, "EMA questions") ??
+      "Too many questions. Try again later."
+    );
+  }
 
   const [{ data: stats }, { data: leave }, { data: memberships }] =
     await Promise.all([
@@ -53,7 +62,7 @@ export async function askEma(question: string) {
         .from("quizzes")
         .select("id, title, closes_at, total_marks")
         .in("class_id", classIds)
-        .eq("status", "published")
+        .eq("status", "open")
     : { data: [] };
   const { data: attempts } = await supabase
     .from("quiz_attempts")
@@ -132,44 +141,26 @@ Course checklist:
   const downloadGuide = `Student documents available now:
 - Enrolment certificate: /student/documents/certificate (PDF download)
 - Marksheet: /student/documents/marksheet (PDF download)
-- Official leave form: /forms/leave-request.pdf (download, fill, then upload the signed PDF on the Leave page)
+- Official leave form: /forms/leave-request.pdf (download, fill, then upload the signed copy as PDF, JPEG or PNG on the Leave page)
 Course plan page: /student/course-plan
 Routine and calendar: /student/routine
 Guide the student step by step to these pages when they ask how to download a certificate, marksheet or leave form.`;
 
-  const key = process.env.AI_API_KEY;
-  if (key) {
-    try {
-      const base = process.env.AI_BASE_URL || "https://api.deepseek.com";
-      const model = process.env.AI_MODEL || "deepseek-chat";
-      const controller = new AbortController();
-      const timeout = setTimeout(
-        () => controller.abort(),
-        Number(process.env.AI_TIMEOUT_MS ?? 8000),
-      );
+  const effectiveQuestion = question.trim();
+  const systemPrompt =
+    "You are EMA, the campus assistant inside AcademiA+ at Zhengzhou University. You are talking to " +
+    (profile.full_name ?? "a student") +
+    ". Speak warmly and plainly, like a helpful senior student at the department office: short paragraphs, no headings, no tables, no emoji, at most 140 words. Use British English. Answer only from the verified student record and official university information given. You may explain what a date, rule or status means. Never invent numbers, dates, grades, rooms, policies, fees or deadlines. If something is not in the provided information, say you cannot verify it and name the page where the student can check (Attendance, Routine, Notices, Leave, Results, Course plan). Never claim to have performed an action; you can only explain and point to pages.";
 
-      const response = await fetch(`${base}/chat/completions`, {
-        method: "POST",
-        signal: controller.signal,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${key}`,
-        },
-        body: JSON.stringify({
-          model,
-          temperature: 0.25,
-          max_tokens: 320,
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are EMA, the campus assistant inside AcademiA+ at Zhengzhou University. You are talking to " +
-                (profile.full_name ?? "a student") +
-                ". Speak warmly and plainly, like a helpful senior student at the department office: short paragraphs, no headings, no tables, no emoji, at most 140 words. Use British English. Answer only from the verified student record and official university information given. You may explain what a date, rule or status means. Never invent numbers, dates, grades, rooms, policies, fees or deadlines. If something is not in the provided information, say you cannot verify it and name the page where the student can check (Attendance, Routine, Notices, Leave, Results, Course plan). Never claim to have performed an action; you can only explain and point to pages.",
-            },
-            {
-              role: "user",
-              content: `Verified student record:
+  const call = await callAi({
+    kind: "ema",
+    maxTokens: 320,
+    temperature: 0.25,
+    messages: [
+      { role: "system", content: systemPrompt },
+      {
+        role: "user",
+        content: `Verified student record:
 - ${attendance}
 - ${leaveText}
 - Quizzes and exams:
@@ -180,36 +171,17 @@ ${universityContext}
 
 ${downloadGuide}
 
-Student question: ${question}`,
-            },
-          ],
-        }),
-      });
-      clearTimeout(timeout);
-
-      if (response.ok) {
-        const data = await response.json();
-        const text = data?.choices?.[0]?.message?.content?.trim();
-        if (text) {
-          await log("ema", "ok", started, model);
-          return text;
-        }
-      }
-      await log("ema", "error", started, model, `HTTP ${response.status}`);
-    } catch (error) {
-      await log(
-        "ema",
-        "error",
-        started,
-        process.env.AI_MODEL || "deepseek-chat",
-        error instanceof Error ? error.message : "provider failed",
-      );
-    }
+Student question: ${effectiveQuestion}`,
+      },
+    ],
+  });
+  await logAiCall(supabase, user.id, "ema", call);
+  if (call.status === "ok" && call.text) {
+    return call.text;
   }
 
   // Honest fallback: the same verified record, without calling a model.
-  const q = question.toLowerCase().trim();
-  await log("ema", "fallback", started);
+  const q = effectiveQuestion.toLowerCase().trim();
 
   if (/^(hi|hey|hello|good (morning|afternoon|evening))\b/.test(q)) {
     const first = (profile.full_name ?? "there").split(/\s+/)[0];
@@ -234,12 +206,12 @@ Student question: ${question}`,
   if (/attendance|percent|75|present|absent/.test(q)) {
     return stats?.percentage == null
       ? "No attendance has been recorded for you yet, so there is no percentage to report."
-      : `Your attendance is ${Number(stats.percentage).toFixed(2)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions). The threshold is 75%${stats.below_threshold ? ", so you are currently below it. Attend the next sessions or submit a leave request with a PDF" : ""}.`;
+      : `Your attendance is ${Number(stats.percentage).toFixed(2)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions). The threshold is 75%${stats.below_threshold ? ", so you are currently below it. Attend the next sessions or submit a leave request with evidence (PDF, JPEG or PNG)" : ""}.`;
   }
   if (/leave|medical|absent note/.test(q)) {
     return leave
       ? `Your latest leave request (${leave.from_date} to ${leave.to_date}) is ${leave.status}. You can attach or review documents on the Leave page.`
-      : "You have not submitted a leave request yet. Download the official form from /forms/leave-request.pdf, fill it, then upload the signed PDF on the Leave page.";
+      : "You have not submitted a leave request yet. Download the official form from /forms/leave-request.pdf, fill it, then upload the signed copy (PDF, JPEG or PNG) on the Leave page.";
   }
   if (/certificate|marksheet|download|document|transcript/.test(q)) {
     return "Open Leave & documents. “Enrolment certificate” and “Marksheet” download a live PDF immediately; the leave form is /forms/leave-request.pdf, which you fill and upload back on the same page.";
@@ -267,22 +239,4 @@ Student question: ${question}`,
   }
 
   return "I could not verify that from your record. I can help with attendance, today's classes, holidays, quizzes, leave, results and your course plan — or you can check Notices for anything your teacher has published.";
-}
-
-async function log(
-  kind: "ema",
-  status: "ok" | "fallback" | "error",
-  started: number,
-  model?: string,
-  error?: string,
-) {
-  const { createClient } = await import("@/lib/supabase/server");
-  const supabase = await createClient();
-  await supabase.from("ai_requests").insert({
-    kind,
-    model,
-    status,
-    error,
-    latency_ms: Date.now() - started,
-  });
 }

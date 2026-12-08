@@ -34,7 +34,7 @@ export async function syncStudentReminders(supabase: Supabase, userId: string) {
         .from("quizzes")
         .select("id, title, closes_at")
         .in("class_id", classIds)
-        .eq("status", "published")
+        .eq("status", "open")
         .not("closes_at", "is", null)
         .lte("closes_at", soon)
         .gte("closes_at", new Date().toISOString()),

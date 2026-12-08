@@ -463,6 +463,7 @@ export async function publishNotice(formData: FormData): Promise<ActionState> {
   const title = String(formData.get("title") ?? "").trim();
   const body = String(formData.get("body") ?? "").trim();
   const pinned = formData.get("pinned") === "on";
+  const aiSummary = String(formData.get("ai_summary") ?? "").trim();
 
   if (!classId)
     return { ok: false, message: "Choose the class this notice is for." };
@@ -483,6 +484,7 @@ export async function publishNotice(formData: FormData): Promise<ActionState> {
       author_id: user.id,
       title,
       body,
+      ai_summary: aiSummary || null,
       is_pinned: pinned,
     })
     .select("id")
@@ -496,6 +498,7 @@ export async function publishNotice(formData: FormData): Promise<ActionState> {
     class: klass.code,
     title,
     pinned,
+    ai_summary: Boolean(aiSummary),
   });
 
   revalidatePath("/faculty/notices");
@@ -584,6 +587,31 @@ export async function reviewLeave(formData: FormData): Promise<ActionState> {
   if (!data) return { ok: false, message: "That request does not exist." };
   if (data.class_id) {
     await ownedClass(supabase, user.id, data.class_id as string);
+  } else {
+    // A request addressed to "all classes" has no class_id. It is still only
+    // visible to a teacher of that student, and the same rule is applied here.
+    const { data: memberships } = await supabase
+      .from("class_members")
+      .select("class_id")
+      .eq("student_id", data.student_id);
+    const studentClassIds = (memberships ?? []).map(
+      (row) => row.class_id as string,
+    );
+    const { data: owned } = studentClassIds.length
+      ? await supabase
+          .from("classes")
+          .select("id")
+          .eq("faculty_id", user.id)
+          .in("id", studentClassIds)
+          .limit(1)
+          .maybeSingle()
+      : { data: null };
+    if (!owned) {
+      return {
+        ok: false,
+        message: "That student is not in a class you teach.",
+      };
+    }
   }
 
   const { error } = await supabase

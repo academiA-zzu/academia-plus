@@ -160,6 +160,16 @@ rotated the same day.
 
 - `PLAN.md` — delivery plan, feature list, budget, risks
 - `WORK_ASSIGNMENT.md` — every task, its owner, its hours and its acceptance test
+- `docs/user-guide.md` — five-page guide: sign in, take attendance, publish a
+  notice, submit leave, verify an activity
+- `docs/test-matrix.md` — role × screen matrix with pass/fail columns
+- `docs/ai-evaluation.md` — 20 student questions with the answer each one must give
+- `docs/qa-report.md` — final test run, known limits and sign-off
+- `docs/kenza-ai-documents.md` — AI client, notice summary, document pre-check
+- `docs/security-audit.md` — RLS, secrets, signed URLs, rate limits (NK-6)
+- `docs/siam-activities-uploads.md` — leave evidence, activities and private uploads
+- `docs/fahim-attendance-quiz.md` — rotating code, check-in window, quizzes
+- `docs/document-integrity.md` — the honest limits of the document pre-check
 
 ## Student area
 
@@ -184,6 +194,13 @@ Course plan, Campus map and Alerts.
 - `/student/attendance` charts absences per class from the same
   `attendance_stats` view as the percentage, so an unmarked session counts as
   missed and an open session is not counted at all.
+- `/student/activities` records competitions, workshops and departmental events.
+  A record is pending until a teacher verifies it; only then does the verified
+  badge appear on the dashboard. Evidence shares the private upload path and the
+  document pre-check described below.
+- `/student/notices` shows a teacher-reviewed summary of long notices under the
+  original text. A read row is written when the notice is opened, which is what
+  the faculty read-receipt screen counts.
 
 `db/seed-kenza-documents.ts` records Kenza's Moroccan passport (NG8049275,
 expires 24 Apr 2029), her Chinese X1 visa (L2863057) and her phone number, all
@@ -241,6 +258,19 @@ for the whole university.
   rosters with attendance, approved leave, quiz attempts and a standing. Every
   figure is counted from stored rows — an open session never lowers it, and a
   quiz that was never set shows a dash, not a zero.
+- **Notices** (`/faculty/notices`) has a composer with an editable AI-assisted
+  summary. The summary is generated on request, not on page load; the teacher
+  can rewrite every line, and the edited text is what students see. Each notice
+  links to `/faculty/notices/[id]`, which lists exactly who has and has not read
+  it, not only the count.
+- **Activities** (`/faculty/activities`) is the verification queue. A teacher
+  sees the student, the date, the description and a signed-URL link to the
+  evidence, then verifies or leaves it pending. Verification stores the
+  teacher's id and the time and alerts the student.
+- **Leave** evidence is checked before the teacher reads it: SHA-256 duplicate
+  detection, PDF producer/creator forensics, a perceptual hash for images, and a
+  date-range check. The screen shows each reason and a risk score; it never
+  approves or rejects on its own.
 - **Messages** (`/student/messages`, `/faculty/messages`) is a private thread
   between one student and one teacher, one per class. The unread count appears
   in both shells. A message cannot be edited or deleted once sent, and the
@@ -258,3 +288,32 @@ by students only through a projection without the answer key, and `submit_quiz`
 checks the timetable and roster, scores on the server and inserts exactly one
 attempt. Run it once, after `db/schema.sql` and `db/student-modules.sql`. See
 `docs/fahim-attendance-quiz.md` for the demo script.
+
+`db/kenza-ai-documents.sql` adds the AI audit insert policy, the activity
+verification and activity-evidence policies, the “all classes” leave policies,
+`document_duplicate_count(sha256)` and the `rate_limit_events` /
+`take_rate_limit` pair used by EMA, notice summaries, leave, activities and
+check-in. It is idempotent and must run after the two files above.
+
+### Migration order
+
+```
+db/schema.sql
+db/student-modules.sql
+db/fahim-attendance-quiz.sql
+db/kenza-ai-documents.sql
+```
+
+The app degrades honestly if the last file has not run: the rate limiter allows
+the action and marks itself degraded, a duplicate check falls back to the
+student's own history, and the activity/leave screens still work. Run it before
+the demo so the audit trail and cross-student duplicate detection are real.
+
+### AI configuration
+
+`lib/ai.ts` is the only provider client. It reads `AI_API_KEY`, `AI_BASE_URL`,
+`AI_MODEL` and `AI_TIMEOUT_MS` on the server, times out after 8 seconds, retries
+a 429 or 5xx once, and writes an `ai_requests` row for every call. With no key,
+EMA answers from the verified record and the notice composer uses the extractive
+fallback; both label the result as rule-based rather than pretending a model
+answered. The API key is never imported into a client component.

@@ -19,7 +19,9 @@ export default async function NoticesPage() {
   const { data: notices } = classIds.length
     ? await supabase
         .from("notices")
-        .select("id, title, body, published_at, is_pinned, classes(code, name)")
+        .select(
+          "id, title, body, ai_summary, published_at, is_pinned, classes(code, name)",
+        )
         .in("class_id", classIds)
         .order("is_pinned", { ascending: false })
         .order("published_at", { ascending: false })
@@ -65,6 +67,7 @@ export default async function NoticesPage() {
               id={notice.id}
               title={notice.title}
               body={notice.body}
+              summary={notice.ai_summary}
               publishedAt={notice.published_at}
               pinned={notice.is_pinned}
               read={readIds.has(notice.id)}
