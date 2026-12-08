@@ -14,6 +14,10 @@ dist/
 .env.local
 .env.*.local
 
+# personal identity data and database backups — never commit
+db/identity-data.local.json
+backups/
+
 # vercel
 .vercel
 
@@ -39,3 +43,8 @@ next-env.d.ts
 .open-next/
 .wrangler/
 .dev.vars
+
+# personal data and database dumps — never commit these
+db/identity-data.local.json
+backups/
+*.dump

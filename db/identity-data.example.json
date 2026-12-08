@@ -1,0 +1,47 @@
+{
+  "source": "Read from the original documents on <date> by <name>",
+  "students": [
+    {
+      "email": "fahim@zzu.edu.cn",
+      "phone": "<phone number exactly as the student uses it>",
+      "documents": [
+        {
+          "type": "passport",
+          "file_name": "Passport <number> — details recorded",
+          "number": "<passport number>",
+          "country": "<issuing country>",
+          "nationality": "<nationality>",
+          "date_of_birth": "<YYYY-MM-DD>",
+          "issued_on": "<YYYY-MM-DD>",
+          "expires_on": "<YYYY-MM-DD>",
+          "authority": "<issuing authority>"
+        },
+        {
+          "type": "visa",
+          "file_name": "Chinese visa <number> — details recorded",
+          "number": "<visa number>",
+          "category": "<X1 or X2>",
+          "entries": "<entries as printed>",
+          "issued_on": "<YYYY-MM-DD>",
+          "issued_at": "<city>",
+          "enter_before": "<YYYY-MM-DD>",
+          "passport_no": "<passport number>",
+          "notes": "An X1 visa sets an entry deadline, not a stay expiry."
+        },
+        {
+          "type": "residence_permit",
+          "file_name": "Residence permit <number> — details recorded",
+          "number": "<permit number>",
+          "issued_on": "<YYYY-MM-DD>",
+          "expires_on": "<YYYY-MM-DD>",
+          "authority": "<issuing public security bureau>"
+        }
+      ]
+    },
+    {
+      "email": "akib@zzu.edu.cn",
+      "phone": "<phone number>",
+      "documents": []
+    }
+  ]
+}

@@ -166,10 +166,13 @@ rotated the same day.
 - `docs/ai-evaluation.md` — 20 student questions with the answer each one must give
 - `docs/qa-report.md` — final test run, known limits and sign-off
 - `docs/kenza-ai-documents.md` — AI client, notice summary, document pre-check
+- `docs/fahim-proposal-tasks.md` — the five remaining proposal tasks and their evidence
+- `docs/backup-restore.md` — database dump, restore drill and verification
 - `docs/security-audit.md` — RLS, secrets, signed URLs, rate limits (NK-6)
 - `docs/siam-activities-uploads.md` — leave evidence, activities and private uploads
 - `docs/fahim-attendance-quiz.md` — rotating code, check-in window, quizzes
 - `docs/document-integrity.md` — the honest limits of the document pre-check
+- `docs/backup-restore.md` — database backup script and the restore test
 
 ## Student area
 
@@ -312,7 +315,7 @@ the demo so the audit trail and cross-student duplicate detection are real.
 ### AI configuration
 
 `lib/ai.ts` is the only provider client. It reads `AI_API_KEY`, `AI_BASE_URL`,
-`AI_MODEL` and `AI_TIMEOUT_MS` on the server, times out after 8 seconds, retries
+`AI_MODEL` and `AI_TIMEOUT_MS` on the server, times out after 5 seconds, retries
 a 429 or 5xx once, and writes an `ai_requests` row for every call. With no key,
 EMA answers from the verified record and the notice composer uses the extractive
 fallback; both label the result as rule-based rather than pretending a model
