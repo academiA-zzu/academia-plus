@@ -14,7 +14,7 @@ demonstrate it without a working AI key.
 | Rule | Implementation |
 |---|---|
 | Key stays on the server | `process.env.AI_API_KEY`, never imported into a client component |
-| Hard timeout | `AI_TIMEOUT_MS`, default 8 000 ms, abort controller |
+| Hard timeout | `AI_TIMEOUT_MS`, default 5 000 ms, abort controller |
 | One retry | a 429 or 5xx is retried once; other 4xx errors stop |
 | Every call logged | `ai_requests` row with kind, model, tokens, latency, status, error |
 | Honest fallback | no key or provider failure returns `status: "fallback"`; the caller answers from rules |

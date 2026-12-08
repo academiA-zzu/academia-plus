@@ -77,7 +77,7 @@ export async function callAi(options: AiOptions): Promise<AiCall> {
   );
   const timeoutMs = Math.max(
     1000,
-    Number(options.timeoutMs ?? process.env.AI_TIMEOUT_MS ?? 8000),
+    Number(options.timeoutMs ?? process.env.AI_TIMEOUT_MS ?? 5000),
   );
 
   let lastError = "The provider did not answer.";
