@@ -184,6 +184,24 @@ export async function openSession(input: {
     geofence: geofenceStored,
   });
 
+  // Tell only students enrolled in this class that attendance is open.
+  // Never include the rotating code: the code is proof that the teacher showed
+  // it in the room. Sending it to phones would let anyone mark from anywhere.
+  const { data: members } = await supabase
+    .from("class_members")
+    .select("student_id")
+    .eq("class_id", klass.id);
+
+  for (const member of members ?? []) {
+    await supabase.rpc("notify_user", {
+      target_id: member.student_id,
+      kind: "attendance",
+      title: `Attendance open: ${klass.code}`,
+      body: `${base.topic}. Open Attendance, verify your location and enter the code shown by your teacher in the classroom.`,
+      link: "/student/attendance",
+    });
+  }
+
   revalidatePath("/faculty");
   revalidatePath("/faculty/attendance");
   revalidatePath(`/faculty/classes/${klass.id}`);
@@ -192,7 +210,7 @@ export async function openSession(input: {
     ok: true,
     id: created.data.id,
     message: geofenceStored
-      ? "Session open. The code changes every 30 seconds."
+      ? "Session open. Class members were notified without the code; it changes here every 30 seconds."
       : "Session open. This database has no geofence columns yet, so distance is not checked.",
   };
 }

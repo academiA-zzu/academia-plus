@@ -215,6 +215,13 @@ for the whole university.
 - Attendance sessions issue a six-digit code in the browser and keep only its
   SHA-256 hash. Reloading the console discards the code; the teacher issues a
   new one.
+  Opening a session notifies only enrolled students, without ever including
+  the code in the alert: the code remains proof that it was shown in the room.
+- The same website is installable as a PWA through `app/manifest.ts`. A native
+  wrapper is possible later, but no native app is part of this release.
+- A floating AcademiA+ support control opens sign-in, EMA and the real GitHub
+  issue tracker. No contact address is invented; account access goes through
+  the administrator who created the account.
 - **Study progress** (`/faculty/progress`) lists every student on the teacher's
   rosters with attendance, approved leave, quiz attempts and a standing. Every
   figure is counted from stored rows — an open session never lowers it, and a

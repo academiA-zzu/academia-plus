@@ -639,7 +639,9 @@ function CredentialStep({
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
         <h2 className="text-lg font-medium">
-          {t("Sign in as {role}", { role: t(roleLabel).toLowerCase() })}
+          {t("Sign in / Log in as {role}", {
+            role: t(roleLabel).toLowerCase(),
+          })}
         </h2>
         <button
           type="button"
@@ -733,7 +735,7 @@ function CredentialStep({
           type="submit"
           className="mt-5 w-full rounded-lg bg-[#0b4a8f] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#093a72]"
         >
-          {t("Sign in")}
+          {t("Sign in / Log in")}
         </button>
 
         <div className="mt-3">

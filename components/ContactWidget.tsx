@@ -1,0 +1,147 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * Contact and support, available from every page.
+ *
+ * The screenshot reference is a help assistant: a small animated mark at the
+ * edge, opening a quiet support card. No invented email address or phone number
+ * is shown; account problems go to the administrator who created the account,
+ * and technical reports go to the real public repository.
+ */
+export function ContactWidget() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function close(event: MouseEvent) {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={box}
+      className="fixed bottom-5 end-5 z-[1400] sm:bottom-6 sm:end-6"
+    >
+      {open ? (
+        <section
+          role="dialog"
+          aria-label="AcademiA+ contact and support"
+          className="motion-panel mb-3 w-[min(23rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white shadow-[0_28px_65px_-25px_rgba(8,38,66,0.5)]"
+        >
+          <div className="flex items-center gap-3 bg-[#0b1526] px-4 py-4 text-white">
+            <span
+              dir="ltr"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[13px] font-bold text-[#1d4ed8]"
+            >
+              A+
+            </span>
+            <div className="min-w-0 flex-1">
+              <p dir="ltr" className="text-[14px] font-semibold">
+                AcademiA+ Support
+              </p>
+              <p className="text-[11px] text-white/60">
+                Contact, account access and technical help
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close contact panel"
+              className="rounded-md px-2 py-1 text-white/70 hover:bg-white/10 hover:text-white"
+            >
+              ×
+            </button>
+          </div>
+
+          <div className="space-y-1 p-2.5">
+            <Link
+              href="/signin"
+              onClick={() => setOpen(false)}
+              className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
+            >
+              <span className="block text-[12.5px] font-semibold text-[#0f172a]">
+                Sign in / Log in
+              </span>
+              <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
+                Choose your university and role to open your workspace.
+              </span>
+            </Link>
+            <Link
+              href="/student/ema"
+              onClick={() => setOpen(false)}
+              className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
+            >
+              <span className="block text-[12.5px] font-semibold text-[#0f172a]">
+                Ask EMA
+              </span>
+              <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
+                Students can ask about their own attendance, classes and
+                records.
+              </span>
+            </Link>
+            <a
+              href="https://github.com/academiA-zzu/academia-plus/issues"
+              target="_blank"
+              rel="noreferrer"
+              className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
+            >
+              <span className="block text-[12.5px] font-semibold text-[#0f172a]">
+                Report a technical issue
+              </span>
+              <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
+                Open the project issue tracker on GitHub.
+              </span>
+            </a>
+          </div>
+
+          <p className="border-t border-[#eef0f3] px-4 py-3 text-[10.5px] leading-relaxed text-[#64748b]">
+            Cannot access your account? Contact the university administrator who
+            created it. AcademiA+ has no public sign-up.
+          </p>
+        </section>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-label={
+          open ? "Close AcademiA+ support" : "Contact AcademiA+ support"
+        }
+        className="group relative flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1d4ed8] text-white shadow-[0_14px_32px_-12px_rgba(29,78,216,0.75)] transition hover:-translate-y-0.5 hover:bg-[#1e40af]"
+      >
+        <span
+          aria-hidden
+          className="contact-ring absolute inset-0 rounded-2xl border border-[#60a5fa]"
+        />
+        <span
+          aria-hidden
+          className="contact-orbit absolute h-16 w-16 rounded-full"
+        >
+          <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#93c5fd]" />
+        </span>
+        <span
+          dir="ltr"
+          className="relative text-[16px] font-bold tracking-tight"
+        >
+          A+
+        </span>
+        <span className="sr-only">Contact and support</span>
+      </button>
+    </div>
+  );
+}

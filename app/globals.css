@@ -353,3 +353,34 @@ html[dir="rtl"] .mr-auto {
   margin-right: 0;
   margin-left: auto;
 }
+
+/* The contact mark moves gently without distracting from the page. */
+.contact-ring {
+  animation: contact-ring-pulse 3.2s ease-out infinite;
+}
+.contact-orbit {
+  animation: contact-orbit-spin 9s linear infinite;
+}
+@keyframes contact-ring-pulse {
+  0%,
+  35% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+@keyframes contact-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-ring,
+  .contact-orbit {
+    animation: none;
+  }
+}
