@@ -26,6 +26,8 @@ export async function submitAttendance(input: {
   lat: number | null;
   lng: number | null;
   locationState: string;
+  faceState?: "matched" | "mismatch" | "no_reference" | "unavailable";
+  faceDistance?: number | null;
 }): Promise<AttendanceResult> {
   const { supabase, user } = await requireRole("student");
   const code = input.code.trim();
@@ -93,6 +95,9 @@ export async function submitAttendance(input: {
     student_lng: input.lng,
     distance_metres: distance,
     location_state: locationState,
+    note: input.faceState
+      ? `Face similarity: ${input.faceState}${input.faceDistance != null ? ` (distance ${input.faceDistance})` : ""}. This is not liveness detection.`
+      : null,
   });
 
   if (error) {
@@ -124,6 +129,15 @@ export async function submitAttendance(input: {
     return { ok: false, message: error.message };
   }
 
+  if (input.faceState === "mismatch") {
+    await supabase.from("attendance_flags").insert({
+      session_id: session.id,
+      student_id: user.id,
+      flag_type: "face_mismatch",
+      detail: { distance: input.faceDistance, note: "Photo similarity only" },
+    });
+  }
+
   if (locationState === "outside") {
     await supabase.from("attendance_flags").insert({
       session_id: session.id,
@@ -139,9 +153,21 @@ export async function submitAttendance(input: {
   if (locationState === "verified") {
     return {
       ok: true,
-      message: `Present. Location verified inside the classroom.`,
+      message:
+        input.faceState === "matched"
+          ? "Present. Location verified and face similarity matched (not liveness)."
+          : "Present. Location verified inside the classroom.",
     };
   }
+  if (input.faceState === "mismatch") {
+    await supabase.from("attendance_flags").insert({
+      session_id: session.id,
+      student_id: user.id,
+      flag_type: "face_mismatch",
+      detail: { distance: input.faceDistance, note: "Photo similarity only" },
+    });
+  }
+
   if (locationState === "outside") {
     return {
       ok: true,

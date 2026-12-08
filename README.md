@@ -222,6 +222,20 @@ for the whole university.
 - A floating AcademiA+ support control opens sign-in, EMA and the real GitHub
   issue tracker. No contact address is invented; account access goes through
   the administrator who created the account.
+- Optional attendance face check uses on-device face-api.js models to compare
+  one capture with the profile photo. Photos and descriptors never leave the
+  browser; only a match distance is recorded. It is not liveness detection and
+  a mismatch is flagged for teacher review, never silently rejected.
+- Password reset uses Supabase Auth's real email flow: `/forgot-password`
+  requests a one-time 30-minute link and `/reset-password` exchanges its code
+  before applying the same password policy. Sign-in can remember only the email
+  address, never the password. SMTP and the production redirect URL must be
+  configured in Supabase for real delivery.
+- Team support (`/support`, `/admin/support`) gives signed-in users a private
+  live chat with the admin team and a direct project email link. Run
+  `db/final-support.sql` once for its table, RLS, immutable-message trigger and
+  scoped notification helper. The same file enables the faculty Documents
+  column and renewal verification.
 - **Study progress** (`/faculty/progress`) lists every student on the teacher's
   rosters with attendance, approved leave, quiz attempts and a standing. Every
   figure is counted from stored rows — an open session never lowers it, and a

@@ -620,7 +620,15 @@ function CredentialStep({
   // lecture hall or a shared lab machine. A second press restarts the clock.
   const t = useT();
   const [showPassword, setShowPassword] = useState(false);
+  const [email, setEmail] = useState("");
+  const [rememberEmail, setRememberEmail] = useState(true);
   const hideTimer = useRef<number | null>(null);
+
+  // Only the email is remembered. The password is never stored on this device.
+  useEffect(() => {
+    const saved = window.localStorage.getItem("academia_login_email");
+    if (saved) setEmail(saved);
+  }, []);
 
   useEffect(
     () => () => {
@@ -673,7 +681,16 @@ function CredentialStep({
         })}
       </p>
 
-      <form action={signIn}>
+      <form
+        action={signIn}
+        onSubmit={() => {
+          if (rememberEmail) {
+            window.localStorage.setItem("academia_login_email", email);
+          } else {
+            window.localStorage.removeItem("academia_login_email");
+          }
+        }}
+      >
         <input type="hidden" name="university" value={university.slug} />
         <input type="hidden" name="role" value={role} />
         {school ? (
@@ -690,6 +707,8 @@ function CredentialStep({
           type="email"
           autoComplete="username"
           required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
           placeholder={`yourname@${university.domains[0]}`}
           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
         />
@@ -698,6 +717,14 @@ function CredentialStep({
             domains: university.domains.join(" or @"),
           })}
         </p>
+        <label className="mt-2 flex items-center gap-2 text-[12px] text-slate-600">
+          <input
+            type="checkbox"
+            checked={rememberEmail}
+            onChange={(event) => setRememberEmail(event.target.checked)}
+          />
+          {t("Remember my email on this device (never my password)")}
+        </label>
 
         <label className="mt-4 block text-sm font-medium" htmlFor="password">
           {t("Password")}
@@ -738,12 +765,18 @@ function CredentialStep({
           {t("Sign in / Log in")}
         </button>
 
-        <div className="mt-3">
+        <div className="mt-3 flex items-center justify-between gap-3 text-xs">
+          <Link
+            href="/forgot-password"
+            className="text-slate-600 underline hover:text-slate-900"
+          >
+            {t("Forgot password? Reset by email")}
+          </Link>
           <Link
             href={`/login/phone?u=${university.slug}`}
-            className="text-xs text-slate-600 underline hover:text-slate-900"
+            className="text-right text-slate-600 underline hover:text-slate-900"
           >
-            {t("Sign in with a phone number (SMS code)")}
+            {t("Use a phone instead")}
           </Link>
         </div>
 

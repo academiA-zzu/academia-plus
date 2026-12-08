@@ -15,10 +15,12 @@ import {
 } from "@/lib/attendance-adjusted";
 import { InfoCard } from "@/components/InfoCard";
 import { getLocale } from "@/lib/locale";
+import { getContact } from "@/lib/student-records";
 import { dateLocale, translate } from "@/lib/i18n";
 
 export default async function AttendancePage() {
   const { supabase, user, profile } = await requireRole("student");
+  const contact = await getContact(supabase, user.id);
   const locale = await getLocale();
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
@@ -78,7 +80,7 @@ export default async function AttendancePage() {
     >
       <div className="grid gap-4 lg:grid-cols-[1.15fr_1fr]">
         <Card title={t("Mark today's class")}>
-          <AttendanceForm />
+          <AttendanceForm avatarUrl={contact.avatar_url ?? null} />
         </Card>
 
         <div className="space-y-4">

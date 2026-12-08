@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { submitAttendance, type AttendanceResult } from "./actions";
 import { useT } from "@/components/LocaleProvider";
+import { FaceCheck, type FaceResult } from "./FaceCheck";
 
 /**
  * One code, one location reading. The location is requested only when the
  * student presses submit — there is no background tracking, and a denied
  * permission is reported honestly instead of being treated as a fake fix.
  */
-export function AttendanceForm() {
+export function AttendanceForm({ avatarUrl }: { avatarUrl: string | null }) {
   const t = useT();
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,7 +41,7 @@ export function AttendanceForm() {
     }
   }
 
-  async function submit(withLocation: boolean) {
+  async function submit(withLocation: boolean, face?: FaceResult) {
     setBusy(true);
     setResult(null);
 
@@ -55,7 +56,14 @@ export function AttendanceForm() {
       locationState = position.state;
     }
 
-    const response = await submitAttendance({ code, lat, lng, locationState });
+    const response = await submitAttendance({
+      code,
+      lat,
+      lng,
+      locationState,
+      faceState: face?.state,
+      faceDistance: face?.distance,
+    });
     setResult(response);
     setBusy(false);
     if (response.ok) setCode("");
@@ -119,6 +127,12 @@ export function AttendanceForm() {
       >
         {t("Submit without location — the teacher may review it")}
       </button>
+
+      <FaceCheck
+        avatarUrl={avatarUrl}
+        disabled={busy || code.length !== 6}
+        onComplete={(face) => void submit(true, face)}
+      />
 
       <p
         id="code-help"

@@ -81,6 +81,29 @@ export function ContactWidget() {
               </span>
             </Link>
             <Link
+              href="/support"
+              onClick={() => setOpen(false)}
+              className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
+            >
+              <span className="block text-[12.5px] font-semibold text-[#0f172a]">
+                Live chat with Team AcademiA+
+              </span>
+              <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
+                Signed-in users can chat with the project administrator.
+              </span>
+            </Link>
+            <a
+              href="mailto:nakhkhottro@gmail.com?subject=AcademiA%2B%20support&body=Hello%20Team%20AcademiA%2B%2C%0A%0A"
+              className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
+            >
+              <span className="block text-[12.5px] font-semibold text-[#0f172a]">
+                Email Team AcademiA+
+              </span>
+              <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
+                nakhkhottro@gmail.com · opens your email application.
+              </span>
+            </a>
+            <Link
               href="/student/ema"
               onClick={() => setOpen(false)}
               className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
