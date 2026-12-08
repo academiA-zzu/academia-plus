@@ -13,6 +13,8 @@ const kindIcon: Record<string, string> = {
     "M9 12.5l2 2 4-4.5M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6z",
   leave:
     "M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8zM14 3v5h5",
+  support: "M21 11.5a8.4 8.4 0 0 1-9 8.4L3 21l1.1-4.2A8.4 8.4 0 1 1 21 11.5z",
+  document: "M12 9v4m0 4h.01M12 3l9 16H3z",
 };
 
 export default async function NotificationsPage() {

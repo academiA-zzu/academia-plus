@@ -130,6 +130,28 @@ export async function openSession(input: {
     return { ok: false, message: "The code must be six digits." };
   }
 
+  // One live session per class at a time. Two tabs (or a double click) would
+  // otherwise create two open sessions for the same lesson, and once they are
+  // closed both count as "held" in the attendance statistics.
+  const { data: alreadyOpen } = await supabase
+    .from("sessions")
+    .select("id, topic")
+    .eq("class_id", klass.id)
+    .eq("status", "open")
+    .limit(1)
+    .maybeSingle();
+
+  if (alreadyOpen) {
+    return {
+      ok: false,
+      message: `A session is already open for ${klass.code}${
+        (alreadyOpen as { topic?: string | null }).topic
+          ? ` (“${(alreadyOpen as { topic?: string | null }).topic}”)`
+          : ""
+      }. Close it before opening another one.`,
+    };
+  }
+
   const expires = new Date(Date.now() + SESSION_CODE_SECONDS * 1000);
   const base = {
     class_id: klass.id,
@@ -666,6 +688,8 @@ export type SessionStudent = {
   marked_at: string | null;
   /** Present when db/student-modules.sql has been run. */
   location_state: string | null;
+  /** Review reasons recorded for this student in this session. */
+  flags: string[];
 };
 
 export type SessionSnapshot = {
@@ -701,13 +725,28 @@ export async function sessionSnapshot(
   const { supabase, user } = await requireRole("faculty");
   const session = await ownedSession(supabase, user.id, sessionId);
 
-  const [{ data: members }, { data: marked }] = await Promise.all([
+  const [{ data: members }, { data: marked }, flagRows] = await Promise.all([
     supabase
       .from("class_members")
       .select("student_id, profiles(id, full_name, email, student_no)")
       .eq("class_id", session.class_id),
     supabase.from("attendance").select("*").eq("session_id", sessionId),
+    supabase
+      .from("attendance_flags")
+      .select("student_id, flag_type")
+      .eq("session_id", sessionId),
   ]);
+
+  const flagsByStudent = new Map<string, string[]>();
+  for (const row of (flagRows.data ?? []) as {
+    student_id: string | null;
+    flag_type: string;
+  }[]) {
+    if (!row.student_id) continue;
+    const list = flagsByStudent.get(row.student_id) ?? [];
+    if (!list.includes(row.flag_type)) list.push(row.flag_type);
+    flagsByStudent.set(row.student_id, list);
+  }
 
   const byStudent = new Map(
     ((marked ?? []) as Record<string, unknown>[]).map((row) => [
@@ -748,6 +787,7 @@ export async function sessionSnapshot(
         status: (mark?.status as SessionStudent["status"]) ?? null,
         marked_at: (mark?.marked_at as string | null) ?? null,
         location_state: (mark?.location_state as string | null) ?? null,
+        flags: flagsByStudent.get(profile.id) ?? [],
       };
     })
     .sort((a, b) => (a.full_name ?? "").localeCompare(b.full_name ?? ""));
@@ -759,12 +799,9 @@ export async function sessionSnapshot(
       student.status === "excused",
   ).length;
 
-  let flags = 0;
-  const flagResult = await supabase
-    .from("attendance_flags")
-    .select("id", { count: "exact", head: true })
-    .eq("session_id", sessionId);
-  if (!flagResult.error) flags = flagResult.count ?? 0;
+  // Count students, not rows: one student can be flagged for both location
+  // and a face mismatch, and that is still one person to review.
+  const flags = flagsByStudent.size;
 
   return {
     ok: true,

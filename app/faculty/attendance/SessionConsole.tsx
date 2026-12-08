@@ -498,6 +498,16 @@ export function SessionConsole({
                       {student.location_state === "outside" ? (
                         <Badge tone="warn">Outside 150 m</Badge>
                       ) : null}
+                      {student.flags?.includes("face_mismatch") ? (
+                        <Badge tone="bad">
+                          <span title="Photo similarity only — not liveness detection. Ask to see the student and confirm.">
+                            Face check mismatch
+                          </span>
+                        </Badge>
+                      ) : null}
+                      {student.flags?.includes("same_device") ? (
+                        <Badge tone="warn">Same device</Badge>
+                      ) : null}
                       {student.status ? (
                         <Badge
                           tone={

@@ -86,7 +86,8 @@ begin
     values (p_user, 'support', p_title, p_body, '/support');
   else
     insert into public.notifications (user_id, kind, title, body, link)
-    select p.id, 'support', p_title, p_body, '/admin/support'
+    select p.id, 'support', p_title, p_body,
+           '/admin/support?with=' || p_user::text
     from public.profiles p
     where p.role = 'admin'
     order by p.created_at

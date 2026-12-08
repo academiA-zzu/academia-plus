@@ -27,6 +27,9 @@ export function FaceCheck({
 }) {
   const [open, setOpen] = useState(false);
   const [consent, setConsent] = useState(false);
+  // Consent alone must not swap the panel: the camera has to be requested by
+  // an explicit press, otherwise the dialog jumps to a dead preview.
+  const [started, setStarted] = useState(false);
   const [status, setStatus] = useState(
     "Models load only when you open this check.",
   );
@@ -43,7 +46,12 @@ export function FaceCheck({
 
   async function prepare() {
     if (!avatarUrl) {
+      setBusy(true);
+      setStatus("There is no profile photo to compare with. Teacher review.");
+      setOpen(false);
+      setStarted(false);
       onComplete({ state: "no_reference", distance: null });
+      setBusy(false);
       return;
     }
     setBusy(true);
@@ -76,10 +84,25 @@ export function FaceCheck({
       reference.current = detected.descriptor;
 
       setStatus("Starting the camera…");
-      stream.current = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: 640, height: 480 },
-        audio: false,
-      });
+      // If the permission prompt is ignored the promise never settles, so the
+      // dialog would sit on this line for ever. Give it 20 seconds.
+      stream.current = await Promise.race([
+        navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "user", width: 640, height: 480 },
+          audio: false,
+        }),
+        new Promise<never>((_, reject) =>
+          window.setTimeout(
+            () =>
+              reject(
+                new Error(
+                  "The camera did not answer. Allow camera access for this site and try again.",
+                ),
+              ),
+            20000,
+          ),
+        ),
+      ]);
       if (video.current) {
         video.current.srcObject = stream.current;
         await video.current.play();
@@ -125,6 +148,7 @@ export function FaceCheck({
       const matched = distance < 0.5;
       stopCamera();
       setOpen(false);
+      setStarted(false);
       onComplete({
         state: matched ? "matched" : "mismatch",
         distance: Math.round(distance * 1000) / 1000,
@@ -142,7 +166,12 @@ export function FaceCheck({
       <button
         type="button"
         disabled={disabled}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setStatus("Models load only when you open this check.");
+          setStarted(false);
+          setConsent(false);
+          setOpen(true);
+        }}
         className="mt-2 w-full rounded-xl border border-[#bfdbfe] bg-[#eff6ff] px-4 py-2.5 text-[11.5px] font-medium text-[#1d4ed8] transition hover:bg-[#dbeafe] disabled:opacity-45"
       >
         Submit with face check + location
@@ -172,6 +201,8 @@ export function FaceCheck({
                 onClick={() => {
                   stopCamera();
                   setOpen(false);
+                  setStarted(false);
+                  setStatus("Models load only when you open this check.");
                 }}
                 className="rounded-md px-2 py-1 text-[#64748b] hover:bg-[#f1f5f9]"
               >
@@ -179,7 +210,7 @@ export function FaceCheck({
               </button>
             </div>
 
-            {!consent ? (
+            {!started ? (
               <div className="mt-4 rounded-xl border border-[#e5e7eb] bg-[#f8fafc] p-3.5">
                 <label className="flex items-start gap-2.5 text-[12px] leading-relaxed text-[#475569]">
                   <input
@@ -197,7 +228,10 @@ export function FaceCheck({
                 <button
                   type="button"
                   disabled={!consent || busy}
-                  onClick={() => void prepare()}
+                  onClick={() => {
+                    setStarted(true);
+                    void prepare();
+                  }}
                   className="mt-3 w-full rounded-lg bg-[#1d4ed8] px-3 py-2 text-[12px] font-medium text-white disabled:opacity-45"
                 >
                   {busy ? "Preparing…" : "Start face check"}

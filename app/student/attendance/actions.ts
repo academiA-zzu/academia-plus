@@ -159,15 +159,6 @@ export async function submitAttendance(input: {
           : "Present. Location verified inside the classroom.",
     };
   }
-  if (input.faceState === "mismatch") {
-    await supabase.from("attendance_flags").insert({
-      session_id: session.id,
-      student_id: user.id,
-      flag_type: "face_mismatch",
-      detail: { distance: input.faceDistance, note: "Photo similarity only" },
-    });
-  }
-
   if (locationState === "outside") {
     return {
       ok: true,

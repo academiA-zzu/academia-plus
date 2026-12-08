@@ -59,9 +59,10 @@ export default async function AdminSupportPage({
       <div className="grid items-start gap-4 lg:grid-cols-[280px_1fr]">
         <Card title="Conversations">
           {error || people.size === 0 ? (
-            <EmptyState title="No support messages yet">
-              Run db/support-chat.sql if this table is new. Messages will appear
-              here after someone uses Contact Team AcademiA+.
+            <EmptyState title="No conversations yet">
+              Messages appear here as soon as a signed-in student or teacher
+              writes from Contact Team AcademiA+. If this is a new database, run
+              db/final-support.sql once to create the table.
             </EmptyState>
           ) : (
             <ul className="space-y-1.5">
@@ -99,18 +100,28 @@ export default async function AdminSupportPage({
         </Card>
 
         <div>
+          {people.size === 0 ? (
+            <Card title="Conversation">
+              <p className="text-[12px] leading-relaxed text-[#475569]">
+                Pick a person on the left to read their thread and reply.
+                Replies notify them straight away.
+              </p>
+            </Card>
+          ) : null}
           {selected ? (
             <p className="mb-3 text-[12px] text-[#475569]">
               Chat with <b>{selected.profiles?.full_name}</b> ·{" "}
               {selected.profiles?.student_no}
             </p>
           ) : null}
-          <SupportChat
-            ownerId={selectedId}
-            initialMessages={snapshot.ok ? snapshot.messages : []}
-            initialSelfId={user.id}
-            admin
-          />
+          {selected ? (
+            <SupportChat
+              ownerId={selectedId}
+              initialMessages={snapshot.ok ? snapshot.messages : []}
+              initialSelfId={user.id}
+              admin
+            />
+          ) : null}
         </div>
       </div>
     </StaffShell>

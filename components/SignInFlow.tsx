@@ -627,8 +627,13 @@ function CredentialStep({
   // Only the email is remembered. The password is never stored on this device.
   useEffect(() => {
     const saved = window.localStorage.getItem("academia_login_email");
-    if (saved) setEmail(saved);
-  }, []);
+    // A remembered address from another university's sign-in would only bounce
+    // off the domain check, so it is not filled in here.
+    const belongs = university.domains.some((domain) =>
+      saved?.toLowerCase().endsWith(`@${domain}`),
+    );
+    if (saved && belongs) setEmail(saved);
+  }, [university.domains]);
 
   useEffect(
     () => () => {

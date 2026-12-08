@@ -67,7 +67,15 @@ export async function sendSupportMessage(formData: FormData) {
     sender_id: user.id,
     body,
   });
-  if (error) return { error: error.message };
+  if (error) {
+    if (/schema cache|does not exist|relation/i.test(error.message)) {
+      return {
+        error:
+          "Team chat is not switched on for this database yet. Ask the administrator to run db/final-support.sql, then send again.",
+      };
+    }
+    return { error: error.message };
+  }
 
   await supabase.rpc("support_notify", {
     p_user: ownerId,
