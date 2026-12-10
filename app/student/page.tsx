@@ -10,6 +10,7 @@ import { NavIcon, moduleIcon } from "@/components/module-icons";
 import { EmaMark } from "@/components/EmaMark";
 import { NextClassCountdown } from "@/components/NextClassCountdown";
 import { AttendanceRing } from "@/components/AttendanceRing";
+import { formatPercent } from "@/lib/percent";
 import {
   chinaNow,
   nextClass,
@@ -251,7 +252,7 @@ export default async function StudentPage() {
                   })}
                 </p>
                 <p className="mt-0.5 text-[11.5px] text-[#64748b]">
-                  {t("Exact {pct}% · threshold 75%", { pct: pct.toFixed(2) })}
+                  {t("Exact {pct}% · threshold 75%", { pct: formatPercent(pct) })}
                 </p>
                 <div className="mt-2">
                   {below ? (

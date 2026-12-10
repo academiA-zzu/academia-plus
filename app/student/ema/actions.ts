@@ -1,6 +1,7 @@
 "use server";
 
 import { requireRole } from "@/lib/auth";
+import { formatPercent } from "@/lib/percent";
 import {
   formatChina,
   semesterWeek,
@@ -64,7 +65,7 @@ export async function askEma(question: string) {
   const attendance =
     stats?.percentage == null
       ? "No attendance recorded yet."
-      : `Attendance ${Number(stats.percentage).toFixed(2)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions), threshold 75%.`;
+      : `Attendance ${formatPercent(stats.percentage)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions), threshold 75%.`;
   const leaveText = leave
     ? `Latest leave ${leave.from_date} to ${leave.to_date}: ${leave.status}.`
     : "No leave requests.";
@@ -234,7 +235,7 @@ Student question: ${question}`,
   if (/attendance|percent|75|present|absent/.test(q)) {
     return stats?.percentage == null
       ? "No attendance has been recorded for you yet, so there is no percentage to report."
-      : `Your attendance is ${Number(stats.percentage).toFixed(2)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions). The threshold is 75%${stats.below_threshold ? ", so you are currently below it. Attend the next sessions or submit a leave request with a PDF" : ""}.`;
+      : `Your attendance is ${formatPercent(stats.percentage)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions). The threshold is 75%${stats.below_threshold ? ", so you are currently below it. Attend the next sessions or submit a leave request with a PDF" : ""}.`;
   }
   if (/leave|medical|absent note/.test(q)) {
     return leave

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { submitAttendance, type AttendanceResult } from "./actions";
 import { useT } from "@/components/LocaleProvider";
+import { FACE_CHECK_ENABLED } from "@/lib/features";
 import { FaceCheck, type FaceResult } from "./FaceCheck";
 
 /**
@@ -128,11 +129,15 @@ export function AttendanceForm({ avatarUrl }: { avatarUrl: string | null }) {
         {t("Submit without location — the teacher may review it")}
       </button>
 
-      <FaceCheck
-        avatarUrl={avatarUrl}
-        disabled={busy || code.length !== 6}
-        onComplete={(face) => void submit(true, face)}
-      />
+      {/* Face similarity is out of scope for release 1.0 (SRS v6.0). The
+          component stays in place and works again when the flag is turned on. */}
+      {FACE_CHECK_ENABLED ? (
+        <FaceCheck
+          avatarUrl={avatarUrl}
+          disabled={busy || code.length !== 6}
+          onComplete={(face) => void submit(true, face)}
+        />
+      ) : null}
 
       <p
         id="code-help"

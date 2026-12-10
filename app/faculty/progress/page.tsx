@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
+import { formatPercent } from "@/lib/percent";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, EmptyState, Stat } from "@/components/ui";
 import { facultyGroups, facultyLinks } from "@/lib/staff-nav";
@@ -241,6 +242,14 @@ export default async function FacultyProgressPage({
     "faculty_document_status",
   );
   const documentsReady = !documentError;
+  if (documentError) {
+    // Users never see this: the column simply shows "—". Keep the detail in
+    // the server log for whoever installs db/document-sharing.sql.
+    console.warn(
+      "faculty_document_status is unavailable, so the Documents column is blank. Run db/document-sharing.sql in the Supabase SQL editor to enable it.",
+      documentError.message,
+    );
+  }
   const documentByStudent = new Map<
     string,
     {
@@ -361,7 +370,8 @@ export default async function FacultyProgressPage({
         bodyClassName="overflow-x-auto"
         action={
           <span className="text-[11px] text-[#64748b]">
-            Class average {average === null ? "—" : `${average} %`}
+            Class average{" "}
+            {average === null ? "—" : `${formatPercent(average)} %`}
           </span>
         }
       >
@@ -462,7 +472,7 @@ export default async function FacultyProgressPage({
                         <span className="tabular w-11 text-[12px] font-semibold text-[#1e293b]">
                           {row.percentage === null
                             ? "—"
-                            : `${row.percentage} %`}
+                            : `${formatPercent(row.percentage)} %`}
                         </span>
                         <span className="h-1.5 w-10 overflow-hidden rounded-full bg-[#f1f5f9] sm:w-16">
                           <span
@@ -537,10 +547,7 @@ export default async function FacultyProgressPage({
                     </td>
                     <td className="hidden py-2.5 pr-3 lg:table-cell">
                       {!documentsReady ? (
-                        <span
-                          className="text-[11px] text-[#64748b]"
-                          title="Run db/document-sharing.sql to enable this column"
-                        >
+                        <span className="text-[11px] text-[#64748b]">
                           —
                         </span>
                       ) : row.document ? (
@@ -599,19 +606,13 @@ export default async function FacultyProgressPage({
         )}
       </Card>
 
-      {!documentsReady ? (
-        <p className="mt-3 text-[11px] leading-relaxed text-[#64748b]">
-          Document expiry needs the scoped helper in db/document-sharing.sql.
-          Run it once in the Supabase SQL editor; attendance and everything else
-          on this page works without it.
-        </p>
-      ) : null}
-
       <Card title="How the standing is worked out" className="mt-5">
         <ul className="space-y-1.5 text-[11.5px] leading-relaxed text-[#64748b]">
           <li>
-            · Attendance is present + late ÷ sessions held. A session counts as
-            held once it is closed, so an open session never lowers the figure.
+            · Attendance is attended sessions ÷ sessions held. A session counts
+            as held once it is closed, so an open session never lowers the
+            figure. How a Late mark counts is still waiting for the
+            university&apos;s rule.
           </li>
           <li>
             · <strong className="font-medium text-[#334155]">At risk</strong> is
