@@ -14,7 +14,7 @@ not a green live run.
 | Check | Command | Result |
 |---|---|---|
 | Type check | `npm run typecheck` | **PASS** — 0 errors |
-| Unit tests | `npm test` | **PASS** — 67 tests, 6 files |
+| Unit tests | `npm test` | **PASS** — 69 tests, 6 files |
 | Production build | `npm run build` | **PASS** — every route compiles |
 | Migration text assertions | `tests/migration.test.ts` | **PASS** — indexes, policies, security-definer functions |
 | Upload rules | `tests/uploads.test.ts` | **PASS** — type, size, magic bytes, safe names |
@@ -108,7 +108,35 @@ notices, messages, progress, admin people/classes/audit.
 
 ---
 
-## 5. Sign-off
+## 5. Live browser run — 13 December 2026
+
+Executed by the agent in the OpenCode browser against `localhost:3000` connected
+to the **live** Supabase project, signed in as `fahim@zzu.edu.cn`.
+
+| Flow | Result | Evidence |
+|---|---|---|
+| Dashboard loads with real attendance (100.00 %, 4 of 4) | PASS | `evidence/01-dashboard.jpeg` |
+| Notice opens and is marked Read | PASS | `evidence/04-notice-read.jpeg` |
+| Activity submitted, shows Pending with a success message | PASS | `evidence/02-activity-pending.jpeg` |
+| EMA “what is my attendance?” answers 100.00 % (4 of 4), matching the dashboard | PASS (fallback, no AI key) | `evidence/03-ema-attendance.jpeg` |
+| Quiz page | No open quiz exists, so the empty state shows correctly; submission needs a teacher to open one | — |
+| Leave evidence upload | **FAIL — `new row violates row-level security policy` on the storage object** | error captured in the network response |
+| Identity scan upload (older feature) | **FAIL with the same storage error**, proving the cause is bucket configuration, not the new code | — |
+
+### Defect found and fixed by this run
+
+The `documents` bucket had **no object policies**, so every upload failed,
+including the pre-existing identity scan. `db/kenza-ai-documents.sql` section 9
+now creates the bucket if needed and adds owner/teacher/admin object policies,
+and `lib/uploads.ts` stores files as `<auth.uid()>/<area>/<timestamp>-<name>` to
+match them. `leave_student_delete` and the student **Withdraw** button were added
+in the same change so a pending request can be cancelled.
+
+**Release gate:** apply `db/kenza-ai-documents.sql` on the live project, then
+repeat the leave upload. Until then, file upload is the only blocked flow found
+in this run.
+
+## 6. Sign-off
 
 | Gate | Status |
 |---|---|

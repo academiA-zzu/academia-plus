@@ -48,3 +48,6 @@ next-env.d.ts
 db/identity-data.local.json
 backups/
 *.dump
+
+# local test evidence and screenshots
+evidence/
