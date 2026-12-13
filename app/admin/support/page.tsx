@@ -61,8 +61,8 @@ export default async function AdminSupportPage({
           {error || people.size === 0 ? (
             <EmptyState title="No conversations yet">
               Messages appear here as soon as a signed-in student or teacher
-              writes from Contact Team AcademiA+. If this is a new database, run
-              db/final-support.sql once to create the table.
+              writes from Contact Team AcademiA+. If nobody can write yet, the
+              support inbox has not been enabled for this university.
             </EmptyState>
           ) : (
             <ul className="space-y-1.5">
