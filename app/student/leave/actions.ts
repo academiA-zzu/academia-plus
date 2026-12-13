@@ -185,3 +185,47 @@ export async function submitLeave(formData: FormData) {
   revalidatePath("/student");
   revalidatePath("/faculty/leave");
 }
+
+/**
+ * Withdraws a pending leave request and deletes its evidence file.
+ *
+ * Requires the `leave_student_delete` policy in db/kenza-ai-documents.sql:
+ * only the owner, and only while the request is still pending. A decided
+ * request stays on the record.
+ */
+export async function cancelLeave(formData: FormData) {
+  const { supabase, user } = await requireRole("student");
+  const id = String(formData.get("id") ?? "");
+
+  const { data: leave } = await supabase
+    .from("leave_requests")
+    .select("id, student_id, status")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (!leave || leave.student_id !== user.id) {
+    return { ok: false, message: "That request does not exist." };
+  }
+  if (leave.status !== "pending") {
+    return { ok: false, message: "Only a pending request can be withdrawn." };
+  }
+
+  const { data: documents } = await supabase
+    .from("documents")
+    .select("id, file_path")
+    .eq("leave_request_id", id)
+    .eq("owner_id", user.id);
+
+  const { error } = await supabase.from("leave_requests").delete().eq("id", id);
+  if (error) return { ok: false, message: error.message };
+
+  // Document rows cascade away with the request; the stored bytes do not.
+  for (const document of documents ?? []) {
+    if (document.file_path) await removePrivate(supabase, document.file_path);
+  }
+
+  revalidatePath("/student/leave");
+  revalidatePath("/student");
+  revalidatePath("/faculty/leave");
+  return { ok: true, message: "Request withdrawn." };
+}

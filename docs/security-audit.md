@@ -96,9 +96,11 @@ Only `.env.example` names and documentation references should appear.
 - A copied URL stops working after 60 seconds.
 
 A manual check is still required in Supabase → Storage → `documents`:
-the bucket must be **Private**, and the storage policies in `README.md` must
-allow a user to read/write their own folder. If uploads fail with an RLS error,
-do not make the bucket public; add the policy.
+the bucket must be **Private**. The object policies themselves are now in
+`db/kenza-ai-documents.sql` section 9 (owner folder, teacher evidence read,
+admin all), so applying that migration is enough — no policy needs to be clicked
+together by hand. If uploads fail with an RLS error, do not make the bucket
+public; apply the migration.
 
 ---
 
@@ -140,7 +142,7 @@ readable message when the limit is reached.
 |---|---|---|
 | Proxy attendance | Not solvable in software | rotating code, 2-minute window, one row, device/IP log, teacher live list |
 | Public demo password | Accepted for the course demo | rotate after submission; never use for real student data |
-| Storage policies are manual | Documented | README → Storage; bucket must stay private |
+| Storage policies | Manual dashboard setting | Covered by `db/kenza-ai-documents.sql` §9 |
 | Admin can bypass `main` protection | Platform limitation | reserved for emergencies; every feature goes through a PR |
 | AI provider sees notice text | Policy question | no student identity documents are sent; EMA sends only the student's own verified facts |
 | PDF text extraction | Not implemented | the report says `name_not_verified` and the teacher checks manually |

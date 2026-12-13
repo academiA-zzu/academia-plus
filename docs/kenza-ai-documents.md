@@ -131,7 +131,11 @@ The last file is idempotent. It adds:
 - `leave_read_all_classes` and `leave_review_all_classes`;
 - `notifications_teacher_insert`;
 - `document_duplicate_count(text)`;
-- `rate_limit_events` and `take_rate_limit(text, integer, integer)`.
+- `rate_limit_events` and `take_rate_limit(text, integer, integer)`;
+- `leave_student_delete` so a pending request can be withdrawn;
+- storage policies for the private `documents` bucket (owner folder, teacher
+  evidence read, admin all) — added after a live browser test on 13 December
+  2026 proved every upload failed with an RLS error.
 
 ---
 

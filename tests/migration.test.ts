@@ -123,4 +123,22 @@ describe("AI, document and rate-limit migration", () => {
     );
     expect(aiMigration).toMatch(/security definer/i);
   });
+
+  it("lets a student withdraw a pending leave request", () => {
+    expect(aiMigration).toMatch(
+      /create policy leave_student_delete on public\.leave_requests/i,
+    );
+    expect(aiMigration).toMatch(/for delete using \(student_id = auth\.uid\(\)/i);
+  });
+
+  it("adds storage policies instead of leaving uploads to a manual step", () => {
+    expect(aiMigration).toMatch(/insert into storage\.buckets/i);
+    expect(aiMigration).toMatch(
+      /create policy documents_owner_insert on storage\.objects/i,
+    );
+    expect(aiMigration).toMatch(
+      /create policy documents_faculty_read on storage\.objects/i,
+    );
+    expect(aiMigration).toMatch(/storage\.foldername\(name\)\)\[1\]/i);
+  });
 });

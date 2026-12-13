@@ -6,6 +6,8 @@ import {
   StudentShell,
 } from "@/components/StudentShell";
 import { LeaveForm } from "./LeaveForm";
+import { ActionButton } from "@/components/StaffForms";
+import { cancelLeave } from "./actions";
 import { getLocale } from "@/lib/locale";
 import { translate } from "@/lib/i18n";
 
@@ -223,6 +225,18 @@ export default async function LeavePage() {
                     <p className="mt-1.5 rounded-lg bg-[#f8fafc] px-2.5 py-1.5 text-[11px] text-[#64748b]">
                       {t("Reviewer:")} {r.review_note}
                     </p>
+                  ) : null}
+                  {r.status === "pending" ? (
+                    <div className="mt-1.5">
+                      <ActionButton
+                        action={cancelLeave}
+                        label="Withdraw"
+                        pendingLabel="Withdrawing…"
+                        tone="quiet"
+                        confirm="Withdraw this leave request and delete its evidence?"
+                        hidden={{ id: r.id }}
+                      />
+                    </div>
                   ) : null}
                 </li>
               ))}

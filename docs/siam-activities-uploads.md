@@ -69,7 +69,8 @@ teacher's name on the record is the human decision.
 ## 3. Private file upload
 
 - Bucket: `documents`, **private**.
-- Path: `leave/<user-id>/…` or `activity/<user-id>/…`.
+- Path: `<user-id>/leave/…` or `<user-id>/activity/…` — the first folder is the
+  owner's auth uid, which is what the storage policy checks.
 - File names are sanitised; the client name is never used as the path.
 - `upsert` is false, so two students can never overwrite each other.
 - SHA-256 is stored in `documents.sha256`; the index is added by
@@ -79,12 +80,14 @@ teacher's name on the record is the human decision.
 - Opening a file always goes through a route that creates a 60-second signed
   URL after RLS has allowed the row.
 
-### Storage setup (manual, once)
+### Storage setup (SQL, included in the migration)
 
-1. Supabase → Storage → New bucket → `documents` → **Private**.
-2. Add the policies in `README.md` → Storage so a signed-in user can read and
-   write their own folder.
-3. Never make the bucket public. A copied URL must expire after one minute.
+`db/kenza-ai-documents.sql` section 9 creates the private `documents` bucket if
+needed and adds the object policies: owner read/write inside their own
+`<auth.uid()>/…` folder, teacher read for evidence of students on their rosters,
+and administrator full access. Run that file once; no dashboard clicking is
+required. Never make the bucket public — a copied URL must expire after one
+minute.
 
 ---
 

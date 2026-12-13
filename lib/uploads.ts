@@ -79,7 +79,9 @@ export function storagePath(
   fileName: string,
 ) {
   const stamp = Date.now();
-  return `${area}/${userId}/${stamp}-${safeFileName(fileName)}`;
+  // The bucket policy keys on the first folder being the owner's auth.uid(),
+  // the same layout the identity-scan upload already uses.
+  return `${userId}/${area}/${stamp}-${safeFileName(fileName)}`;
 }
 
 /**

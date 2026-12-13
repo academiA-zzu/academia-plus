@@ -258,6 +258,12 @@ create policy documents_leave_all_classes on public.documents
     )
   );
 
+-- A student may withdraw their own request while it is still pending. The
+-- app pairs this with cancelLeave(), which also removes the stored evidence.
+drop policy if exists leave_student_delete on public.leave_requests;
+create policy leave_student_delete on public.leave_requests
+  for delete using (student_id = auth.uid() and status = 'pending');
+
 -- ---------------------------------------------------------------------
 --  8. NOTIFICATIONS: a teacher may alert their own student
 --     The base policy only allowed a person to write to themselves, so the
@@ -277,11 +283,82 @@ create policy notifications_teacher_insert on public.notifications
   );
 
 -- ---------------------------------------------------------------------
---  9. STORAGE REMINDER (dashboard, not SQL)
+--  9. STORAGE POLICIES for the private `documents` bucket
+--     A browser test on 13 Dec 2026 proved that uploading any file failed
+--     with "new row violates row-level security policy" — including the older
+--     identity-scan upload. The bucket existed but had no object policies.
+--     These rules fix it without making anything public.
+--
+--     Layout: <auth.uid()>/<leave|activity|identity>/<timestamp>-<filename>
 -- ---------------------------------------------------------------------
+insert into storage.buckets (id, name, public)
+values ('documents', 'documents', false)
+on conflict (id) do nothing;
+
+-- Owner: full control of their own folder only.
+drop policy if exists documents_owner_insert on storage.objects;
+create policy documents_owner_insert on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'documents'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists documents_owner_read on storage.objects;
+create policy documents_owner_read on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'documents'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists documents_owner_update on storage.objects;
+create policy documents_owner_update on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'documents'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  )
+  with check (
+    bucket_id = 'documents'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+drop policy if exists documents_owner_delete on storage.objects;
+create policy documents_owner_delete on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'documents'
+    and (storage.foldername(name))[1] = auth.uid()::text
+  );
+
+-- Teacher: read the evidence of a student on one of their rosters. Signed URLs
+-- are created with the teacher's own session, so without this policy the file
+-- opens for the student but fails for the reviewer.
+drop policy if exists documents_faculty_read on storage.objects;
+create policy documents_faculty_read on storage.objects
+  for select to authenticated
+  using (
+    bucket_id = 'documents'
+    and exists (
+      select 1
+      from public.documents d
+      join public.class_members m on m.student_id = d.owner_id
+      join public.classes c on c.id = m.class_id
+      where d.file_path = storage.objects.name
+        and c.faculty_id = auth.uid()
+    )
+  );
+
+-- Administrator: full access, consistent with the table policies.
+drop policy if exists documents_admin_all on storage.objects;
+create policy documents_admin_all on storage.objects
+  for all to authenticated
+  using (bucket_id = 'documents' and public.is_admin())
+  with check (bucket_id = 'documents' and public.is_admin());
+
 -- The bucket must stay private. Students upload to their own folder, and the
 -- app opens files only through /student/documents/[id] or
 -- /faculty/documents/[id], which create a signed URL with a 60-second life.
---
--- If uploads return "new row violates row-level security policy", add the
--- storage policies in README.md → Storage. Do not make the bucket public.
+-- If uploads still fail after this file has run, check in the dashboard that
+-- no broader policy contradicts these, and never make the bucket public.
