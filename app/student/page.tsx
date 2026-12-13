@@ -355,14 +355,16 @@ export default async function StudentPage() {
                   <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
                     {visa
                       ? `${visa.extract.category ?? t("Visa")} · ${visa.extract.number ?? ""}`
-                      : t("Not on file")}
+                      : permit
+                        ? t("Residence permit on file")
+                        : t("Not on file")}
                   </p>
                   <p className="mt-0.5 text-[11.5px] text-[#64748b]">
-                    {visa
-                      ? permit
-                        ? t("Residence permit on file")
-                        : t("Residence permit not on file")
-                      : t("Add your visa details and scan")}
+                    {permit
+                      ? `${permit.extract.number ?? t("Permit")} · ${t("valid until")} ${permit.extract.expires_on ?? "—"}`
+                      : visa
+                        ? t("Residence permit not on file")
+                        : t("Add your visa or residence permit")}
                   </p>
                 </div>
                 <div>

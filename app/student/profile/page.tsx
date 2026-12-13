@@ -168,7 +168,9 @@ export default async function ProfilePage() {
   const missing: string[] = [];
   if (!contact.phone) missing.push("Phone number");
   if (!passport) missing.push("Passport details");
-  if (!visa) missing.push("Visa details");
+  // A residence permit is the stay authorisation: once it is on file, a visa
+  // adds history, not a requirement. Do not list the visa as missing then.
+  if (!visa && !permit) missing.push("Visa or residence permit");
   if (!permit) missing.push("Residence permit");
   for (const doc of documents) {
     if (!doc.file_path) missing.push(`${kindLabel(doc.extract.type)} scan`);
@@ -270,6 +272,16 @@ export default async function ProfilePage() {
 
           {visa ? (
             <DocumentCard document={visa} />
+          ) : permit ? (
+            <Card title="Visa">
+              <p className="text-[12px] leading-relaxed text-[#475569]">
+                Covered by your residence permit below. The permit is the stay
+                authorisation now — the visa only set the original entry
+                deadline. Add the visa as well if you want the full history on
+                file.
+              </p>
+              <ScanUpload kind="visa" hasScan={false} />
+            </Card>
           ) : (
             <Card title="Visa">
               <EmptyState title="No visa on file">
