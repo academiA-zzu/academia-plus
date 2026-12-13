@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { submitLeave } from "./actions";
 import { useT } from "@/components/LocaleProvider";
@@ -15,17 +15,28 @@ export function LeaveForm({
 }) {
   const router = useRouter();
   const t = useT();
+  const form = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
 
   return (
     <form
+      ref={form}
       action={async (formData) => {
         setBusy(true);
         setError(null);
+        setDone(null);
         try {
           await submitLeave(formData);
+          // A submitted request is not an editable draft: clearing the form
+          // stops the same PDF being sent twice by a second click.
+          form.current?.reset();
+          setFileName(null);
+          setDone(
+            t("Request submitted. Your teacher will review it under “Your requests”."),
+          );
           router.refresh();
         } catch (e) {
           setError(e instanceof Error ? e.message : t("Could not submit."));
@@ -137,6 +148,14 @@ export function LeaveForm({
       {error ? (
         <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11.5px] text-red-700">
           {error}
+        </p>
+      ) : null}
+      {done ? (
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11.5px] text-emerald-800"
+        >
+          {done}
         </p>
       ) : null}
     </form>
