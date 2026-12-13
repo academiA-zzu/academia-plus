@@ -71,7 +71,7 @@ export async function sendSupportMessage(formData: FormData) {
     if (/schema cache|does not exist|relation/i.test(error.message)) {
       return {
         error:
-          "Team chat is not switched on for this database yet. Ask the administrator to run db/final-support.sql, then send again.",
+          "Team chat is not switched on for this university yet. Ask the administrator to enable it, then send again.",
       };
     }
     return { error: error.message };

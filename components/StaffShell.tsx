@@ -259,7 +259,6 @@ export function StaffShell({
                 )}
               </p>
             </div>
-            <LanguageSwitcher />
           </div>
         </footer>
       </main>

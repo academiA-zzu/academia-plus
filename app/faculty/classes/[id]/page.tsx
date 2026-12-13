@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
+import { formatPercent } from "@/lib/percent";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, EmptyState, Stat, field, label } from "@/components/ui";
 import { ActionButton, ActionForm } from "@/components/StaffForms";
@@ -116,7 +117,9 @@ export default async function FacultyClassPage({
         <Stat label="Sessions held" value={held} hint="Closed sessions" />
         <Stat
           label="Class average"
-          value={classAverage === null ? "—" : `${classAverage} %`}
+          value={
+            classAverage === null ? "—" : `${formatPercent(classAverage)} %`
+          }
           tone={
             classAverage !== null && classAverage < ATTENDANCE_THRESHOLD
               ? "warn"
@@ -210,7 +213,9 @@ export default async function FacultyClassPage({
                               student.below ? "text-red-700" : "text-[#334155]"
                             }`}
                           >
-                            {student.percentage === null ? "—" : `${rate} %`}
+                            {student.percentage === null
+                              ? "—"
+                              : `${formatPercent(rate)} %`}
                           </span>
                         </div>
                         {student.below && recover > 0 ? (

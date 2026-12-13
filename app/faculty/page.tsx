@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { requireRole } from "@/lib/auth";
+import { formatPercent } from "@/lib/percent";
 import { findSchool } from "@/lib/zzu-schools";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat, EmptyState } from "@/components/ui";
@@ -244,7 +245,7 @@ export default async function FacultyPage() {
                       </span>
                     </span>
                     <span className="tabular shrink-0 text-[12px] font-semibold text-red-700">
-                      {student.percentage ?? 0} %
+                      {formatPercent(student.percentage)} %
                     </span>
                   </li>
                 ))}

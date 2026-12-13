@@ -49,6 +49,23 @@ export async function submitLeave(formData: FormData) {
     throw new Error("Write a short reason (at least 5 characters).");
   }
 
+  // A second click on a slow connection used to file the same request twice.
+  // If it is already waiting for review, say so instead of adding another.
+  const { data: pending } = await supabase
+    .from("leave_requests")
+    .select("id")
+    .eq("student_id", user.id)
+    .eq("from_date", from)
+    .eq("to_date", to)
+    .eq("status", "pending")
+    .limit(1);
+
+  if (pending && pending.length > 0) {
+    throw new Error(
+      "You already have a pending request for these dates. Check “Your requests” below, or choose different dates.",
+    );
+  }
+
   const { data: leave, error } = await supabase
     .from("leave_requests")
     .insert({

@@ -291,7 +291,6 @@ export function StudentShell({
                 )}
               </p>
             </div>
-            <LanguageSwitcher />
           </div>
         </footer>
       </main>
