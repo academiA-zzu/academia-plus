@@ -149,7 +149,7 @@ export function LeaveForm({
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[12px] font-medium text-[#334155]">
-              {fileName ?? t("Choose a PDF")}
+              {fileName ?? t("Choose a PDF or a photo")}
             </span>
             <span className="block text-[10.5px] text-[#64748b]">
               {t("Signed form, medical note or official letter")}
