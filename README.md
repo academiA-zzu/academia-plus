@@ -173,6 +173,10 @@ rotated the same day.
 - `docs/fahim-attendance-quiz.md` — rotating code, check-in window, quizzes
 - `docs/document-integrity.md` — the honest limits of the document pre-check
 - `docs/backup-restore.md` — database backup script and the restore test
+- `docs/erd.md` — Mermaid ER diagram of the deployed tables (for Akib)
+- `docs/test-plan.md` — QA test plan, scope, data, schedule (for Kenza)
+- `docs/economic-feasibility.md` — ROI/payback worksheet for NK to fill
+- `docs/report-chapters.md` — report chapters ready for Overleaf (for Siam)
 
 ## Student area
 
