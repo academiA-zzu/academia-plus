@@ -141,7 +141,7 @@ in this run.
 | Gate | Status |
 |---|---|
 | `npm run typecheck` | PASS |
-| `npm test` | PASS (62) |
+| `npm test` | PASS (69) |
 | `npm run build` | PASS |
 | Migration files present and idempotent | PASS |
 | Live role test (student → `/faculty`) | Pending live credentials |
