@@ -25,6 +25,7 @@ type SeedDocument = {
 type SeedStudent = {
   email: string;
   phone?: string;
+  student_no?: string;
   documents: SeedDocument[];
 };
 
@@ -72,14 +73,18 @@ async function seed(student: SeedStudent) {
   const [profile] = (await profileRes.json()) as { id: string }[];
   if (!profile) throw new Error(`${student.email} was not found`);
 
-  if (student.phone) {
+  const patch: Record<string, string> = {};
+  if (student.phone) patch.phone = student.phone;
+  if (student.student_no) patch.student_no = student.student_no;
+
+  if (Object.keys(patch).length > 0) {
     const update = await fetch(`${url}/rest/v1/profiles?id=eq.${profile.id}`, {
       method: "PATCH",
       headers,
-      body: JSON.stringify({ phone: student.phone }),
+      body: JSON.stringify(patch),
     });
     if (!update.ok) {
-      throw new Error(`phone: ${update.status} ${await update.text()}`);
+      throw new Error(`profile: ${update.status} ${await update.text()}`);
     }
   }
 
@@ -118,7 +123,7 @@ async function seed(student: SeedStudent) {
   }
 
   console.log(
-    `${student.email}: phone saved, ${documents.length} identity documents recorded`,
+    `${student.email}: profile updated, ${documents.length} identity documents recorded`,
   );
 }
 

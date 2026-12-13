@@ -3,6 +3,7 @@
   "students": [
     {
       "email": "fahim@zzu.edu.cn",
+      "student_no": "<student id from the university card>",
       "phone": "<phone number exactly as the student uses it>",
       "documents": [
         {
