@@ -19,6 +19,14 @@ proposal allocates to the back-end and AI developer.
 ## Commands
 
 ```powershell
+# Everything below, in the right order, once .env.local and the identity JSON
+# are filled in:
+.\scripts\finish-setup.ps1
+```
+
+Or run each step separately:
+
+```powershell
 # 1 + 2 — identity records (no real document details in the repository)
 Copy-Item db/identity-data.example.json db/identity-data.local.json
 # edit the local file with the real passport, visa and permit details

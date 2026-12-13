@@ -53,7 +53,13 @@ const headers = {
 };
 
 const file = resolve("db/identity-data.local.json");
-const payload = JSON.parse(readFileSync(file, "utf8")) as {
+const raw = readFileSync(file, "utf8");
+if (/REPLACE_|FILL_/.test(raw)) {
+  throw new Error(
+    "db/identity-data.local.json still contains FILL_/REPLACE_ placeholders. Fill every field from the real documents first; nothing is invented here.",
+  );
+}
+const payload = JSON.parse(raw) as {
   source: string;
   students: SeedStudent[];
 };
@@ -86,8 +92,10 @@ async function seed(student: SeedStudent) {
     ai_extract: { ...extract, source: payload.source },
   }));
 
+  // Replace only details-only identity rows (empty file_path). A scan the
+  // student uploaded from the profile page keeps its row.
   const existing = await fetch(
-    `${url}/rest/v1/documents?select=id&owner_id=eq.${profile.id}&leave_request_id=is.null`,
+    `${url}/rest/v1/documents?select=id&owner_id=eq.${profile.id}&leave_request_id=is.null&file_path=eq.`,
     { headers },
   );
   const old = (await existing.json()) as { id: string }[];
