@@ -115,7 +115,9 @@ export default async function StudentPage() {
     { data: notices },
     { data: memberships },
     { data: leave },
-    { data: unread },
+    // A `head: true` count query returns the number in `count`, never in `data`,
+    // so reading `data` here reported zero unread alerts however many there were.
+    { count: unreadAlerts },
   ] = await Promise.all([
     supabase
       .from("attendance_stats")
@@ -410,7 +412,7 @@ export default async function StudentPage() {
           },
           {
             label: t("Unread alerts"),
-            value: String(unread?.length ?? 0),
+            value: String(unreadAlerts ?? 0),
             note: t("needing attention"),
             href: "/student/notifications",
           },
