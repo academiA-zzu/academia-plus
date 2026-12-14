@@ -13,7 +13,23 @@ import { useEffect, useRef, useState } from "react";
  */
 export function ContactWidget() {
   const [open, setOpen] = useState(false);
+  const [tucked, setTucked] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+
+  // Reading down the page, the mark steps out of the corner so it never sits on
+  // top of the numbers being read; the first upward scroll brings it back. This
+  // is what the Arabic report saw as the button covering a row (DEF-06).
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const now = window.scrollY;
+      if (now > last + 8 && now > 220) setTucked(true);
+      else if (now < last - 8) setTucked(false);
+      last = now;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -34,7 +50,8 @@ export function ContactWidget() {
   return (
     <div
       ref={box}
-      className="fixed bottom-5 end-5 z-[1400] sm:bottom-6 sm:end-6"
+      className="fixed bottom-5 end-5 z-[1400] transition-transform duration-300 sm:bottom-6 sm:end-6"
+      style={tucked && !open ? { transform: "translateY(190%)" } : undefined}
     >
       {open ? (
         <section

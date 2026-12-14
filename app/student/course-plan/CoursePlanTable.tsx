@@ -114,10 +114,15 @@ export function CoursePlanTable({ courses }: { courses: CoursePlanEntry[] }) {
                     {t("Semester {n}", { n: semester })}
                   </h3>
                   <span className="text-[11px] text-[#64748b]">
-                    {t("{n} courses · {c} credits", {
-                      n: rows.length,
-                      c: coursePlanCredits(rows),
-                    })}
+                    {t(
+                      rows.length === 1
+                        ? "{n} course · {c} credits"
+                        : "{n} courses · {c} credits",
+                      {
+                        n: rows.length,
+                        c: coursePlanCredits(rows),
+                      },
+                    )}
                   </span>
                 </div>
                 <span

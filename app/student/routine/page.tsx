@@ -102,7 +102,11 @@ export default async function RoutinePage() {
         </EmptyState>
       )}
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+      {/* `grid-cols-1` (and the explicit minmax zeros in the wide layout) is what
+          keeps this column from growing to the longest course name: without it
+          the single auto column takes the card's min-content — the un-truncated
+          nowrap text — and the page scrolls sideways at 390 px. */}
+      <div className="mt-4 grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <Card
           title={t("This week")}
           action={<Badge tone="info">{t("Week {n}", { n: week })}</Badge>}

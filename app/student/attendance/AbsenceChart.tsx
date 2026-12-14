@@ -6,6 +6,11 @@ export type AbsenceRow = {
   excused?: number;
 };
 
+export type Translate = (
+  source: string,
+  vars?: Record<string, string | number>,
+) => string;
+
 /**
  * Absences by class, drawn from the student's own attendance rows.
  *
@@ -13,8 +18,17 @@ export type AbsenceRow = {
  * matter more than the axis, and there is nothing to download on a phone.
  * "Missed" counts absent only — an excused absence is shown separately in the
  * history, not punished here.
+ *
+ * Every count is wrapped in <bdi> so that in Arabic the number stays with its
+ * own word instead of being reordered across the "·" separator.
  */
-export function AbsenceChart({ rows }: { rows: AbsenceRow[] }) {
+export function AbsenceChart({
+  rows,
+  t,
+}: {
+  rows: AbsenceRow[];
+  t: Translate;
+}) {
   const widest = Math.max(
     1,
     ...rows.map((r) => r.attended + r.missed + (r.excused ?? 0)),
@@ -26,6 +40,8 @@ export function AbsenceChart({ rows }: { rows: AbsenceRow[] }) {
         const total = row.attended + row.missed;
         const missedWidth = (row.missed / widest) * 100;
         const attendedWidth = (row.attended / widest) * 100;
+        const missedText = t("{m} missed", { m: row.missed });
+        const attendedText = t("{a} attended", { a: row.attended });
 
         return (
           <div key={row.label}>
@@ -34,32 +50,36 @@ export function AbsenceChart({ rows }: { rows: AbsenceRow[] }) {
                 {row.label}
               </p>
               <p className="shrink-0 text-[11px] text-[#64748b]">
-                <span
+                <bdi
                   className={
                     row.missed > 0 ? "font-semibold text-[#b91c1c]" : ""
                   }
                 >
-                  {row.missed} missed
-                </span>
-                <span className="text-[#64748b]"> · </span>
-                {row.attended} attended
+                  {missedText}
+                </bdi>
+                <span aria-hidden="true"> · </span>
+                <bdi>{attendedText}</bdi>
               </p>
             </div>
             <div className="mt-1.5 flex h-2.5 overflow-hidden rounded-full bg-[#eef1f5]">
               <div
                 className="h-full bg-[#1d4ed8]"
                 style={{ width: `${attendedWidth}%` }}
-                title={`${row.attended} attended`}
+                title={attendedText}
               />
               <div
                 className="h-full bg-[#ef4444]"
                 style={{ width: `${missedWidth}%` }}
-                title={`${row.missed} missed`}
+                title={missedText}
               />
             </div>
             <p className="mt-1 text-[10px] text-[#64748b]">
-              {total} sessions held
-              {row.excused ? ` · ${row.excused} excused by approved leave` : ""}
+              {t(total === 1 ? "{n} session held" : "{n} sessions held", {
+                n: total,
+              })}
+              {row.excused
+                ? ` · ${t("{n} excused by approved leave", { n: row.excused })}`
+                : ""}
             </p>
           </div>
         );
@@ -67,10 +87,10 @@ export function AbsenceChart({ rows }: { rows: AbsenceRow[] }) {
 
       <div className="flex items-center gap-4 pt-1 text-[10.5px] text-[#64748b]">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" /> Attended
+          <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" /> {t("Attended")}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#ef4444]" /> Missed
+          <span className="h-2 w-2 rounded-full bg-[#ef4444]" /> {t("Missed")}
         </span>
       </div>
     </div>

@@ -187,7 +187,7 @@ export default async function AttendancePage() {
       {chartRows.length > 0 ? (
         <div className="mt-4">
           <Card title={t("Absences by class")}>
-            <AbsenceChart rows={chartRows} />
+            <AbsenceChart rows={chartRows} t={t} />
             <p className="mt-3 text-[10.5px] leading-relaxed text-[#64748b]">
               {t(
                 "Counted per class from closed sessions only: attended is blue, missed is red — including a session you never marked. A session still open is not counted yet.",

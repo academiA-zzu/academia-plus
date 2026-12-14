@@ -132,7 +132,7 @@ export default async function QuizPage() {
           </div>
         </Card>
       ) : (
-        <div className="grid gap-4 xl:grid-cols-[1.3fr_1fr]">
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <div className="space-y-4">
             {openQuiz && (questions?.length ?? 0) > 0 ? (
               <Card

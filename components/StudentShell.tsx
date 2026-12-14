@@ -248,7 +248,9 @@ export function StudentShell({
         </nav>
       </div>
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
+      {/* pb-24 keeps the last line of every page clear of the floating support
+          button, which sits at the bottom-end corner in both directions. */}
+      <main className="mx-auto w-full max-w-[1180px] px-4 py-6 pb-24 sm:px-7 lg:px-9 lg:py-8 lg:pb-24">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="display text-[24px] font-semibold leading-tight tracking-tight text-[#0f172a] sm:text-[28px]">
