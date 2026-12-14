@@ -61,13 +61,14 @@ session may read or write. Hiding a button is never treated as a security
 mechanism: a student who types `/faculty` or `/admin` is redirected before any
 query runs.
 
-The schema holds 23 tables plus the `attendance_stats` view and the
+The schema holds 23 business tables plus `rate_limit_events` and `support_messages`
+(25 `create table` statements in the migrations), plus the `attendance_stats` view and the
 `quiz_questions_public` projection. The full entity relationship diagram is in
 `docs/erd.md`.
 
 Pure domain rules are separated from the interface in `lib/attendance-core.ts`,
 `lib/quiz-core.ts`, `lib/document-integrity.ts`, `lib/notice-summary.ts` and
-`lib/uploads.ts`, so the server actions, the screens and the 67 unit tests share
+`lib/uploads.ts`, so the server actions, the screens and the 69 unit tests share
 one implementation.
 
 ## 4. Implementation notes by module
@@ -113,9 +114,12 @@ verified record.
 
 ## 5. Security and privacy
 
-Row Level Security is enabled on every table, and the eighteen-check harness
-(`db/rls-harness.mjs`) proves isolation with real user sessions, including
-positive controls so an empty table cannot make the report look green.
+Row Level Security is enabled on every table. The eighteen-check harness
+(`db/rls-harness.mjs`) is designed to test isolation with real user sessions,
+including positive controls so an empty table cannot make the report look green.
+**[RLS result: pending. The audit is task NK-6 on 16 December and needs the
+service_role key. Write the pass/fail count here only after `docs/rls-report.md`
+exists.]**
 
 Identity documents are owner-only; leave and activity evidence is readable only
 by the teacher of the student's class. Storage files are served through
@@ -130,7 +134,7 @@ a Postgres counter function, so a serverless cold start cannot reset them.
 
 ## 6. Testing
 
-Sixty-seven unit tests cover attendance arithmetic including the exact 75 %
+Sixty-nine unit tests cover attendance arithmetic including the exact 75 %
 boundary, quiz scoring and single-attempt rules, upload validation and magic-byte
 checks, document metadata and duplicate flags, and notice summary extraction.
 `npm run typecheck` and `npm run build` are clean.
@@ -140,16 +144,28 @@ pass/fail columns is `docs/test-matrix.md`, and EMA quality is scored against 20
 questions with known answers in `docs/ai-evaluation.md`, run once with the AI key
 and once without it. Results are logged in `docs/qa-report.md`.
 
+Status at the time of writing: typecheck, 69 unit tests and the production build
+pass on `main` (re-run on 14 December 2026). The live browser run of 13 December
+passed dashboard, notice, activity and EMA, and **failed** leave-evidence and
+identity-scan upload because the `documents` bucket had no object policies; the fix
+in `db/kenza-ai-documents.sql` has since been applied on the live project. On 14
+December the Project Manager re-tested leave evidence: a PDF uploaded end to end
+(storage object and `documents` row). The identity-scan re-test is **pending**. The
+AI provider check (`scripts/check-ai.mjs`) passed in 306 ms and the application
+logged an `ai_requests` row with status ok (839 ms); the 20-question EMA score is
+**pending**. The role permission test and signed-URL expiry are **pending**. Final counts are inserted from Kenza's `docs/qa-report.md`.
+
 ## 7. Project management
 
 Work was split as one vertical per person across 240 hours: NK on auth, roles,
-deployment and integration; Fahim on the attendance engine, quizzes and AI
-services; Siam on notices, forms, uploads and documentation; Kenza on AI services
-and quality assurance; Akib on the design system and dashboards.
+deployment and integration; Fahim on the attendance engine and quizzes; Siam on
+notices, forms, uploads and documentation; Kenza on AI services and quality
+assurance; Akib on the design system and dashboards.
 
-`main` is protected: every change arrives through a pull request reviewed by
-someone who is not the author, and the repository is public so the history,
-issues and reviews can be inspected. Remaining work after the revised proposal
+Review by someone who is not the author is the rule in the work assignment. The
+14 December merge of the attendance branch was pushed to `main` by the Project
+Manager after a manual review of both conflicts. The repository is public so the
+history and issues can be inspected. Remaining work after the revised proposal
 was allocated with named deliverables and evidence, tracked in
 `docs/fahim-proposal-tasks.md`.
 

@@ -3,36 +3,46 @@
 **Owner:** Siam · **Task:** SI-6
 
 A five-page guide for someone who has never opened the system. Each page is one
-job. The demo account is `fahim@zzu.edu.cn` with the password published in the
-project brief; never use a real student's credentials in a demonstration.
+job. Screenshots marked **[SHOT n.n]** are taken by Siam on the live site; none are
+invented. For a demonstration ask the team lead for a demo account and its password; never
+use a real student's credentials, and never write a password in this file (the
+repository is public).
 
 ---
 
 ## 1. Sign in
+
+**[SHOT 1.1]** · **[SHOT 1.2]** (screenshots to add)
 
 1. Open the live address. The welcome screen shows only the wordmark.
 2. Click the wordmark to reach `/signin`.
 3. On the left, choose **Zhengzhou University**.
 4. On the right, choose **Student**, **Faculty** or **Administrator**. This button
    is a shortcut, not a permission: the server reads the role from the database.
-5. Enter the email and password, then press **Sign in**.
-6. You land on the dashboard for your role. A guest who opens `/student`,
+5. Faculty only: choose your school (for example School of International Education).
+6. Enter your university email (`@zzu.edu.cn`) and password. **Show** lets you check
+   what you typed. Press **Sign in / Log in**.
+7. You land on the dashboard for your role. A guest who opens `/student`,
    `/faculty` or `/admin` without signing in is sent back to `/signin`.
 
 If the password is wrong, the form says so without revealing whether the email
-exists. **Forgot password** sends a one-time, 30-minute Supabase link; the link
-must be configured in Supabase → Authentication → URL configuration before a
-real email arrives.
+exists. **Forgot password** sends a one-time Supabase link; its expiry is set in
+Supabase → Authentication (60 minutes by default), and the redirect URL must be
+configured there before a real email arrives.
 
 ---
 
 ## 2. Take attendance (faculty)
 
+**[SHOT 2.1]** · **[SHOT 2.2]** (screenshots to add)
+
 1. Sign in and open **Attendance**.
-2. Choose the class and the scheduled slot, then **Open session**.
+2. In **Start a session** choose the class and type a topic. The location tickbox is
+   optional: it saves this device's location as the classroom point, and students
+   more than 150 m away are marked for review, never rejected. Press **Open session**.
 3. A six-digit code appears. It rotates every 30 seconds and the whole window
    closes after two minutes.
-4. Read the current code aloud. Students type it on their own page.
+4. Read the current code aloud, or show it on the screen. Students type it on their own page.
 5. Watch the live list. A present student appears with a time; a student who was
    flagged appears with the reason (same device or outside the room).
 6. At the end of the window press **Close session**. The list freezes, and the
@@ -44,13 +54,16 @@ The check-in code is generated on the server and only a hash is stored. A
 screenshot of the code stops working after 30 seconds. A second check-in by the
 same student is refused by the unique constraint.
 
-**Student side:** open **Attendance**, type the code, allow the optional location
-check, then press **Check in**. One reading is stored. The page shows the
-percentage and turns red below 75 %.
+**Student side:** open **Attendance**, type the six-digit code, allow the location
+request, then press **Submit with my location**. If location is blocked, **Submit
+without location** is available, but the teacher may review that check-in. One check-in is stored. The page
+shows the percentage and turns red below 75 %.
 
 ---
 
 ## 3. Publish a notice (faculty)
+
+**[SHOT 3.1]** · **[SHOT 3.2]** (screenshots to add)
 
 1. Open **Notices**.
 2. Choose the class, write a title and the notice.
@@ -59,11 +72,12 @@ percentage and turns red below 75 %.
    extractor when it is not; both are labelled honestly.
 4. Read every point. Rewrite or delete anything that is wrong. The edited text
    is what students will see.
-5. Tick **Pin** if it should stay at the top.
+5. Tick **Pin to the top of the class list** if it should stay at the top.
 6. Press **Publish**.
 
 Students see the notice newest first, pinned items on top, with the key points
-under the full text. Opening a notice writes a read row.
+under the full text. Pressing **Mark as read** under a notice writes a read row
+and the badge changes from **Unread** to **Read**.
 
 To see who has not read it, open the notice from the faculty list and press
 **Who has and has not read it**. The next page lists unread students by name and
@@ -75,6 +89,8 @@ automatically.
 
 ## 4. Submit leave (student) and review it (faculty)
 
+**[SHOT 4.1]** · **[SHOT 4.2]** (screenshots to add)
+
 **Student**
 
 1. Open **Leave & documents**.
@@ -83,7 +99,10 @@ automatically.
 3. Write a short reason.
 4. Attach the evidence — PDF, JPEG or PNG, up to 10 MB. A scan or a clear
    photograph is accepted. The file is checked again on the server.
-5. Press **Submit**. The request shows as **Pending**.
+5. Press **Submit leave request**. The form clears, a green confirmation appears and
+   the request shows as **Pending**. Do not press the button twice: a second request
+   for the same dates is refused with a message, and a pending request can be
+   cancelled with **Withdraw**.
 
 The file is stored in the private `documents` bucket. A SHA-256 hash and a
 deterministic pre-check are stored with it. Opening the file creates a signed
@@ -97,13 +116,16 @@ URL that expires in 60 seconds.
    the requested range, a screenshot-like file name, or missing metadata.
 3. Read the reasons. A clean report is not a certificate of authenticity, and a
    flag is not proof of fraud.
-4. Choose **Approve**, **Decline** or **Ask for more**, and add a note.
+4. In **Decision** choose **Approve**, **Decline** or **Ask for more**, write the
+   note (required unless you approve) and press **Save decision**.
 5. The student sees the decision and the note on the same page, and receives an
    in-app notification.
 
 ---
 
 ## 5. Verify an activity (faculty) and see it on the dashboard (student)
+
+**[SHOT 5.1]** · **[SHOT 5.2]** (screenshots to add)
 
 **Student**
 
@@ -142,3 +164,14 @@ dashboard card counts it. A verified activity cannot be deleted by the student.
 | Leave review, document pre-check | `/faculty/leave` |
 | Activity verification | `/faculty/activities` |
 | Users, classes, audit log | `/admin` |
+
+---
+
+## Test of this guide (SO4)
+
+SO4 says a person who has never seen the system can take attendance using only
+this guide. Record the trial here after it is done; do not write a result before:
+
+| Tester (not a team member) | Date | Task given | Finished without help? | Time |
+|---|---|---|---|---|
+| _pending_ | _pending_ | Open a session and take attendance | _pending_ | _pending_ |
