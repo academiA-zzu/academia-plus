@@ -55,13 +55,18 @@ page says so plainly when it is missing.
 The sign-in field now reads **Email or student / staff ID**.
 
 - With an email, nothing changes: the university domain rule applies.
-- With a roll number, `login_email_for_id()` in `db/account-control.sql` resolves
-  the account email, and the **same domain rule is applied to the resolved
-  address**, so an ID from another campus cannot enter through this university's
-  form.
+- With a roll number, the sign-in action resolves the account email through the
+  **service-role client on the server** (student number first, then staff number),
+  and the **same domain rule is applied to the resolved address**, so an ID from
+  another campus cannot enter through this university's form. `login_email_for_id()`
+  exists in `db/account-control.sql` for signed-in administrator tooling but is
+  **not granted to anonymous callers**: roll numbers are sequential, so a public
+  lookup would turn them into a list of student email addresses.
 - The error message is generic ("ID/email or password is incorrect") for an
   unknown ID and for a wrong password, so the form does not reveal which accounts
   exist.
+- Attempts are counted in Postgres (10 per identifier per 15 minutes) before the
+  lookup or the password check, so the sequential IDs cannot be brute-forced.
 
 ## 4. What a student can and cannot change
 

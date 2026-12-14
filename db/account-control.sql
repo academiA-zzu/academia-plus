@@ -3,8 +3,9 @@
 --  Sign in with a student/staff ID, and keep administrator-owned profile
 --  fields (name, roll number, role, email, status) read-only for students.
 --
---  Run after db/schema.sql, db/student-modules.sql,
---  db/fahim-attendance-quiz.sql and db/kenza-ai-documents.sql.
+--  Run after every other migration: db/schema.sql, db/student-modules.sql,
+--  db/messaging.sql, db/fahim-attendance-quiz.sql, db/kenza-ai-documents.sql,
+--  db/final-support.sql (and db/support-chat.sql where it is used).
 --  Idempotent: safe to run twice.
 -- =====================================================================
 
@@ -36,7 +37,11 @@ as $$
 $$;
 
 revoke all on function public.login_email_for_id(text) from public;
-grant execute on function public.login_email_for_id(text) to anon, authenticated;
+-- Not granted to anon: roll numbers are sequential, so a public lookup would
+-- turn them into a list of student email addresses. The sign-in action resolves
+-- an ID through the service-role client on the server instead. Signed-in
+-- callers (administrators) may still use the function.
+grant execute on function public.login_email_for_id(text) to authenticated;
 
 -- ---------------------------------------------------------------------
 --  2. ADMINISTRATOR-OWNED PROFILE FIELDS

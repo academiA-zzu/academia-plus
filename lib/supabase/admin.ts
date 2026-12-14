@@ -1,4 +1,5 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import "server-only";
 
 /**
  * Service-role client for the two jobs that must create Auth users:

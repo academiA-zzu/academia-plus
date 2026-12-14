@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { rateLimitMessage, takeRateLimit } from "@/lib/rate-limit";
 import { domainList, emailBelongsTo, findUniversity } from "@/lib/universities";
 import { findSchool } from "@/lib/zzu-schools";
 
@@ -64,17 +66,74 @@ export async function signIn(formData: FormData) {
   }
 
   const supabase = await createClient();
+  const admin = createAdminClient();
+
+  // Sign-in is the only unauthenticated write path, and roll numbers are
+  // sequential, so attempts are counted per identifier before any lookup or
+  // password check happens. The counter lives in Postgres, so a cold start does
+  // not reset it. When the limiter is degraded (migration missing) the caller is
+  // let through rather than locked out of the demonstration.
+  const limiter = await takeRateLimit(
+    admin ?? supabase,
+    `login:${identifier}`,
+    10,
+    900,
+  );
+  if (!limiter.allowed) {
+    back(
+      rateLimitMessage(limiter, "signing in") ??
+        "Too many attempts. Try again in a few minutes.",
+      university.slug,
+      role,
+      next,
+      school,
+    );
+  }
 
   // A student signs in with the roll number the administrator issued. Resolve
   // it to the account email first; the university domain rule below is applied
   // to that resolved address, so an ID from another campus still cannot enter.
+  //
+  // The lookup runs through the service-role client, not through a public
+  // database function: with the publishable key anyone could otherwise turn the
+  // sequential roll numbers into a list of student email addresses.
   let email = identifier;
   if (!identifier.includes("@")) {
-    const { data: resolved, error: lookupError } = await supabase.rpc(
-      "login_email_for_id",
-      { p_id: identifier },
-    );
-    if (lookupError || !resolved) {
+    if (!admin) {
+      back(
+        "ID sign-in is not configured on this server. Use your university email address.",
+        university.slug,
+        role,
+        next,
+        school,
+      );
+    }
+
+    let resolved: string | null = null;
+    for (const column of ["student_no", "staff_no"] as const) {
+      const { data, error } = await admin
+        .from("profiles")
+        .select("email")
+        .eq(column, identifier)
+        .eq("is_active", true)
+        .limit(1)
+        .maybeSingle();
+      if (error) {
+        back(
+          "ID sign-in is not available right now. Use your university email address.",
+          university.slug,
+          role,
+          next,
+          school,
+        );
+      }
+      if (data?.email) {
+        resolved = data.email as string;
+        break;
+      }
+    }
+
+    if (!resolved) {
       back(
         "ID or password is incorrect.",
         university.slug,
@@ -83,7 +142,7 @@ export async function signIn(formData: FormData) {
         school,
       );
     }
-    email = String(resolved).toLowerCase();
+    email = resolved.toLowerCase();
   }
 
   // Layer one is enforced here, not only in the interface: an address from

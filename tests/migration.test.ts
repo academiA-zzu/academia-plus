@@ -150,7 +150,11 @@ describe("account control migration", () => {
       /create or replace function public\.login_email_for_id/i,
     );
     expect(accountMigration).toMatch(/student_no = trim\(p_id\) or staff_no = trim\(p_id\)/i);
-    expect(accountMigration).toMatch(/grant execute on function public\.login_email_for_id\(text\) to anon, authenticated/i);
+    expect(accountMigration).toMatch(/grant execute on function public\.login_email_for_id\(text\) to authenticated/i);
+  });
+
+  it("does not expose the ID lookup to anonymous callers", () => {
+    expect(accountMigration).not.toMatch(/login_email_for_id\(text\) to anon/i);
   });
 
   it("locks administrator-owned profile fields for non-admins", () => {

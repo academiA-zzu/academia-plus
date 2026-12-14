@@ -60,6 +60,27 @@ export async function registerPerson(
     };
   }
 
+  // An administrator registers people for their own university only. Without
+  // this check a Zhengzhou administrator could issue an account on a Henan
+  // address while the profile still claimed Zhengzhou, which is exactly the
+  // kind of mismatch a registrar must not be able to create.
+  const adminUniversity = universities.find(
+    (entry) => entry.name === profile.university,
+  );
+  if (!adminUniversity) {
+    return {
+      ok: false,
+      message:
+        "Your administrator account has no university set. Ask the platform administrator to fix it before registering anyone.",
+    };
+  }
+  if (adminUniversity.slug !== university.slug) {
+    return {
+      ok: false,
+      message: `That address belongs to ${university.name}. You can register ${adminUniversity.name} accounts only.`,
+    };
+  }
+
   const created = await createAccount({
     email,
     password,
@@ -68,7 +89,7 @@ export async function registerPerson(
     idNumber,
     phone: phone || null,
     department: department || null,
-    university: profile.university ?? university.name,
+    university: adminUniversity.name,
   });
 
   if (!created.ok) return { ok: false, message: created.message };
