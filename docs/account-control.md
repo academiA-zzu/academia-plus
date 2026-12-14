@@ -119,3 +119,22 @@ ADMIN_SETUP_KEY=...             # required for /setup on a public deployment
 3. The student changes their photo successfully, but a direct attempt to update
    `full_name` or `student_no` fails with the trigger's message.
 4. The audit log shows the registration with the administrator as the actor.
+
+## Checking the database side without a dashboard
+
+`node scripts/check-account-control.mjs` proves the parts that live in Postgres
+and cannot be seen in the interface:
+
+| Check | What a pass means |
+|---|---|
+| ID lookup exists | `db/account-control.sql` has been applied |
+| ID lookup is not public | an anonymous caller gets `401`/`403`, never an email |
+| Roll number resolves | the sign-in action's service-role lookup finds `kenza@zzu.edu.cn` |
+| Phone editable | a student may still update their own phone |
+| Name, roll number, role locked | each update leaves the column unchanged |
+| Profile restored | the run leaves the demonstration data exactly as it was |
+
+It needs `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (for the lookup and the
+restore) and never prints it. Before the migration is applied it reports the
+migration as missing and fails the three guard checks — that is the honest
+result, not a broken script.
