@@ -18,7 +18,9 @@ export function LeaveForm({
   const router = useRouter();
   const t = useT();
   const fileInput = useRef<HTMLInputElement>(null);
+  const form = useRef<HTMLFormElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [fileName, setFileName] = useState<string | null>(null);
   const [perceptualHash, setPerceptualHash] = useState("");
@@ -60,11 +62,21 @@ export function LeaveForm({
 
   return (
     <form
+      ref={form}
       action={async (formData) => {
         setBusy(true);
         setError(null);
+        setDone(null);
         try {
           await submitLeave(formData);
+          // A submitted request is not an editable draft: clearing the form
+          // stops the same PDF being sent twice by a second click.
+          form.current?.reset();
+          setFileName(null);
+          setPerceptualHash("");
+          setDone(
+            t("Request submitted. Your teacher will review it under “Your requests”."),
+          );
           router.refresh();
         } catch (e) {
           setError(e instanceof Error ? e.message : t("Could not submit."));
@@ -137,7 +149,7 @@ export function LeaveForm({
           </span>
           <span className="min-w-0">
             <span className="block truncate text-[12px] font-medium text-[#334155]">
-              {fileName ?? t("Choose a PDF")}
+              {fileName ?? t("Choose a PDF or a photo")}
             </span>
             <span className="block text-[10.5px] text-[#64748b]">
               {t("Signed form, medical note or official letter")}
@@ -176,6 +188,14 @@ export function LeaveForm({
       {error ? (
         <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[11.5px] text-red-700">
           {error}
+        </p>
+      ) : null}
+      {done ? (
+        <p
+          role="status"
+          className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11.5px] text-emerald-800"
+        >
+          {done}
         </p>
       ) : null}
     </form>

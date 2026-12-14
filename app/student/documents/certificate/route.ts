@@ -1,5 +1,6 @@
 import { requireRole } from "@/lib/auth";
 import { pdfResponse } from "@/lib/pdf";
+import { formatPercent } from "@/lib/percent";
 
 /** Live enrolment certificate, generated from the signed-in student's record. */
 export async function GET() {
@@ -28,7 +29,7 @@ export async function GET() {
       "is an active student account on AcademiA+.",
       "",
       stats?.percentage != null
-        ? `Attendance record: ${Number(stats.percentage).toFixed(2)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions)`
+        ? `Attendance record: ${formatPercent(stats.percentage)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions)`
         : "Attendance record: no sessions recorded yet.",
       "",
       `Issued on: ${new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Shanghai" })}`,

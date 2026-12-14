@@ -1,9 +1,40 @@
 # Security hardening — NK-6 evidence
 
 **Owner:** NK · **Support:** Kenza (rate limits, document policies) · **Date:** 8 December 2026
+**Proof run:** 14 December 2026, on `main` (first section below)
 
 This is the audit trail for NK-6. It lists what was checked, how it was checked,
 and what is still a manual step in the Supabase dashboard.
+
+---
+
+## 0. Proof run — 14 December 2026
+
+Everything in this section was executed against the live project
+(`nnlkzsbygmdiovgmfmxx`) with three real accounts and the publishable key only.
+No service-role key was used: these are checks a client can repeat.
+
+| Check | Command | Result |
+|---|---|---|
+| Isolation attacks (22 scenarios) | `node db/rls-harness.mjs --out docs/rls-report.md` | **17 passed, 0 failed, 5 skipped** — the skips need a second class and a second teacher |
+| Coverage: every table, every role | `node scripts/rls-table-sweep.mjs --out docs/rls-sweep.md` | **22 passed, 0 failed**, 3 shared tables currently empty, 25 tables |
+| Signed URL expiry | `node scripts/check-signed-url.mjs` | **PASS** — public URL 400; signed URL 200 with 71 085 bytes; after 68 s 400 `InvalidJWT … exp claim`; test object removed |
+| Rate limit | `take_rate_limit('nk6-proof-…', 2, 60)` three times as the student | allowed (`remaining 1`) → allowed (`remaining 0`) → **blocked, `retry_after_seconds 60`** |
+| `rate_limit_events` readable? | REST as anonymous, as student | `200 []` — RLS returns no rows to anyone; only the function writes |
+| Secret scan | `git grep` working tree + `git log -p --all` for `sk-…`, `sb_secret_…`, JWTs | **no match**; `.env.local` is ignored by `.gitignore:14` |
+| Student types a staff URL | headless Chrome as the student, then `/faculty` and `/admin` | both land on `/student`; screenshot `docs/test-evidence/student-faculty-denied-2026-12-14.png` |
+| Audit trail readable, not writable | `/admin/audit` as the admin, plus a REST read | 15 entries from 5 tables, no edit or delete control; screenshot `docs/test-evidence/audit-log-2026-12-14.png` |
+
+What the five skipped harness checks need (not a bug, a missing fixture): a second
+class that the demo student is **not** enrolled in, and a student who is on **no**
+roster of the demo teacher. With one class in the project, those four "class they
+did not join" checks and the "document of a student they do not teach" check
+cannot be executed; the sweep above covers the same tables from the other side.
+
+With this run the only open item in NK-6 is the independent repeat by a second
+person (Kenza, KE-7). Two demo fixtures would turn the five skips into passes:
+a second class without the demo student, and a second teacher with one student
+who is on nobody else's roster.
 
 ---
 
@@ -95,12 +126,14 @@ Only `.env.example` names and documentation references should appear.
 - No page renders `file_path` or a public storage URL.
 - A copied URL stops working after 60 seconds.
 
-A manual check is still required in Supabase → Storage → `documents`:
-the bucket must be **Private**. The object policies themselves are now in
+A manual check is still worth doing in Supabase → Storage → `documents`: the bucket
+must be **Private**. The object policies themselves are now in
 `db/kenza-ai-documents.sql` section 9 (owner folder, teacher evidence read,
 admin all), so applying that migration is enough — no policy needs to be clicked
 together by hand. If uploads fail with an RLS error, do not make the bucket
-public; apply the migration.
+public; apply the migration. The 14 December run proves the result from the
+outside: an unsigned public URL returns 400, while a signed URL works for 60
+seconds and then fails with `InvalidJWT`.
 
 ---
 
@@ -151,12 +184,13 @@ readable message when the limit is reached.
 
 ## 7. Sign-off checklist
 
-- [x] RLS enabled on all 17 tables and the new rate-limit table.
+- [x] RLS enabled on all 25 tables; 22 isolation scenarios and a full-table sweep run on 14 Dec.
 - [x] Student cannot reach `/faculty` or `/admin` (server redirect).
 - [x] Faculty queries are limited to own classes by policy, not only by the UI.
-- [x] `documents` bucket private and served through 60-second signed URLs.
-- [x] No service-role key in the repository.
-- [x] AI and check-in endpoints rate limited.
+- [x] `documents` bucket private and served through 60-second signed URLs — proven live on 14 Dec.
+- [x] No service-role key in the repository (working tree and full history scanned 14 Dec).
+- [x] AI and check-in endpoints rate limited — limiter exercised live on 14 Dec.
 - [x] Audit log append-only.
-- [ ] Storage policies verified in the live Supabase project (manual).
-- [ ] Live URL permission test repeated by a second person (QA).
+- [x] Storage policies verified in the live Supabase project: upload into the owner's folder
+      succeeded, unsigned public URL refused, signed URL expired on time.
+- [ ] Live URL permission test repeated by a second person (Kenza, KE-7).

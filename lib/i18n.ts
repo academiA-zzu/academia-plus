@@ -1325,6 +1325,12 @@ const phrases: Record<string, Translation> = {
     ar: "اختر ملف PDF",
     fr: "Choisir un PDF",
   },
+  "Choose a PDF or a photo": {
+    zh: "选择 PDF 或照片",
+    bn: "PDF বা ছবি বাছুন",
+    ar: "اختر ملف PDF أو صورة",
+    fr: "Choisir un PDF ou une photo",
+  },
   "Signed form, medical note or official letter": {
     zh: "签字表格、医疗证明或公函",
     bn: "সাইন করা ফর্ম, মেডিকেল নোট বা সরকারি চিঠি",

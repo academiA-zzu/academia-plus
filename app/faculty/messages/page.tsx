@@ -71,12 +71,10 @@ export default async function FacultyMessagesPage({
       {!ready ? (
         <Card title="Messaging is not switched on yet" className="mt-5">
           <p className="text-[12.5px] leading-relaxed text-[#475569]">
-            The messages table is missing. Run{" "}
-            <code className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[11.5px]">
-              db/messaging.sql
-            </code>{" "}
-            in the Supabase SQL editor, then reload this page. Progress and
-            every other screen keep working meanwhile.
+            Messaging has not been enabled for this university yet.
+            Everything else on your account works, including attendance and
+            progress. If it is still missing tomorrow, tell the university
+            administrator.
           </p>
         </Card>
       ) : contacts.length === 0 ? (

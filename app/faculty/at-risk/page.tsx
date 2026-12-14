@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
+import { formatPercent } from "@/lib/percent";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, EmptyState, Stat } from "@/components/ui";
 import { facultyGroups, facultyLinks } from "@/lib/staff-nav";
@@ -136,7 +137,7 @@ export default async function FacultyAtRiskPage() {
                         </td>
                         <td className="py-2.5 pr-3">
                           <span className="tabular text-[12px] font-semibold text-red-700">
-                            {student.percentage ?? 0} %
+                            {formatPercent(student.percentage)} %
                           </span>
                         </td>
                         <td className="py-2.5 pr-3">

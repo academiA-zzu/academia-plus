@@ -5,6 +5,7 @@
 "use client";
 
 import { useT } from "@/components/LocaleProvider";
+import { formatPercent } from "@/lib/percent";
 
 export function AttendanceRing({
   percentage,
@@ -28,7 +29,7 @@ export function AttendanceRing({
       className="relative shrink-0"
       style={{ width: size, height: size }}
       role="img"
-      aria-label={`${t("Attendance")} ${percentage.toFixed(2)} %`}
+      aria-label={`${t("Attendance")} ${formatPercent(percentage)} %`}
     >
       <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
         <circle
@@ -57,7 +58,7 @@ export function AttendanceRing({
             below ? "text-red-600" : "text-[#0f172a]"
           }`}
         >
-          {percentage.toFixed(1)}
+          {formatPercent(percentage)}
           <span className="text-[11px]">%</span>
         </span>
         {label ? (

@@ -9,7 +9,7 @@ export type MessageResult = { ok: boolean; message: string };
 const MISSING = {
   ok: false,
   message:
-    "Messaging is not switched on yet. Run db/messaging.sql in the Supabase SQL editor, then reload.",
+    "Messaging is not switched on yet. Ask the university administrator to enable it, then try again.",
 } as const;
 
 function revalidateThreads() {

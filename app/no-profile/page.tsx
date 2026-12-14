@@ -6,19 +6,16 @@ export default function NoProfilePage() {
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-amber-50 p-6">
         <h1 className="text-lg font-semibold text-amber-900">
-          Signed in, but no profile found
+          Signed in, but no student or staff record found
         </h1>
         <p className="mt-2 text-sm text-amber-800">
-          Your account exists but has no row in <code>public.profiles</code>.
-          This usually means the seed has not been run, or the trigger that
-          creates a profile on sign-up failed.
+          Your account exists, but the university has not attached a student or
+          staff record to it yet. Teaching, attendance and your own pages open
+          once that record is added.
         </p>
         <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm text-amber-800">
-          <li>Open Supabase → SQL Editor</li>
-          <li>
-            Run <code>db/seed.sql</code>
-          </li>
-          <li>Sign out and sign in again</li>
+          <li>Send your student ID and university email to the administrator.</li>
+          <li>Sign out and sign in again once they confirm it is added.</li>
         </ol>
         <div className="mt-5 flex items-center gap-3">
           <form action={signOut}>

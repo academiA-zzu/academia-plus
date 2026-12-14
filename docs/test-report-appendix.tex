@@ -1,0 +1,96 @@
+% Test-report appendix for AcademiA+ (WBS 1.4.2.4)
+% Source: docs/qa-report.md on main (dc28c97), checked 14 Dec 2026.
+% Rows marked "Pending" stay pending until Kenza's final log arrives.
+\section*{Appendix A: Test Report}
+\addcontentsline{toc}{section}{Appendix A: Test Report}
+
+\subsection*{A.1 Test plan}
+The test plan (scope, test data, pass criteria, defect rules and schedule) is
+\texttt{docs/test-plan.md}; the role-by-screen matrix is \texttt{docs/test-matrix.md};
+EMA quality is scored on 20 questions in \texttt{docs/ai-evaluation.md}.
+
+\subsection*{A.2 Automated results}
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+Check & Result & Date \\
+\midrule
+Type check (\texttt{npm run typecheck}) & Pass, 0 errors & 14 Dec 2026 \\
+Unit tests (\texttt{npm test}) & Pass, 69 tests in 6 files & 14 Dec 2026 \\
+Production build & Pass (QA report; PM re-run) & 8 and 14 Dec 2026 \\
+\bottomrule
+\end{tabular}
+\caption{Automated checks on the \texttt{main} branch.}
+\label{tab:auto-tests}
+\end{table}
+
+\subsection*{A.3 Live execution log}
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}p{7.2cm}ll@{}}
+\toprule
+Flow (live Supabase) & Result & Note \\
+\midrule
+Dashboard shows attendance 100.0\% (4 of 4) & Pass & \\
+Notice opens and is marked read & Pass & \\
+Activity submitted, shows Pending & Pass & \\
+EMA ``what is my attendance?'' matches dashboard & Pass & live model, 839\,ms \\
+Quiz page empty state & Pass & no open quiz \\
+Leave evidence upload (13 Dec) & \textbf{Fail} & storage policy \\
+Leave evidence upload (re-test, 14 Dec) & Pass & storage object and row \\
+Identity scan upload (13 Dec) & \textbf{Fail} & storage policy \\
+Identity scan re-test & Pending & fix applied \\
+AI provider check (\texttt{check-ai.mjs}) & Pass & 306\,ms; logged ok, 839\,ms \\
+\bottomrule
+\end{tabular}
+\caption{Live runs: 13 December 2026 and the 14 December re-test.}
+\label{tab:live-run}
+\end{table}
+
+The 14 December leave upload is kept as a record: the leave request, the
+\texttt{documents} row and the storage object are listed in
+\texttt{docs/test-evidence/leave-upload-2026-12-14.md}, with a screenshot of the
+cleared form and the confirmation, and of the pending request card.
+
+\subsection*{A.4 Defects}
+Thirteen defects were recorded in the 8 December cycle and marked fixed
+(Table~\ref{tab:defects}); the storage-policy defect from the live run is fixed and applied
+on the live project; the leave upload re-test passed on 14 December and the identity
+scan re-test is pending.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}llp{6cm}@{}}
+\toprule
+Severity & Count & Status \\
+\midrule
+High & 5 & Fixed \\
+Medium & 6 & Fixed \\
+Low & 2 & Fixed \\
+Storage object policy (live run) & 1 & Fixed; leave re-test Pass, identity scan pending \\
+\bottomrule
+\end{tabular}
+\caption{Defects by severity (source: QA report, sections 2 and 5).}
+\label{tab:defects}
+\end{table}
+
+\subsection*{A.5 Pending items}
+\begin{table}[htbp]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Status \\
+\midrule
+18-check RLS report & Pending (NK-6, 16 Dec; needs service\_role key) \\
+Identity scan re-test & Pending \\
+Student opening \texttt{/faculty} is denied (live) & Pending \\
+Signed URL stops working after 60 seconds & Pending \\
+AI evaluation, 20-question score & Pending \\
+390\,px mobile pass & Pending \\
+Final counts and re-test results & Pending (Kenza, due 19 Dec) \\
+\bottomrule
+\end{tabular}
+\caption{Items not yet evidenced; none is reported as passed.}
+\label{tab:pending}
+\end{table}
