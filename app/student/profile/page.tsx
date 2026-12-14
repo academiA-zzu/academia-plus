@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
+import { AvatarUpload } from "./AvatarUpload";
 import {
   Badge,
   Card,
@@ -165,6 +166,18 @@ export default async function ProfilePage() {
   const permit = documents.find((d) => d.extract.type === "residence_permit");
   const others = documents.filter((d) => d.extract.type === "other");
 
+  // The photo lives in the private bucket, so it is shown through a short-lived
+  // signed URL rather than a permanent public link.
+  let avatarSignedUrl: string | null = null;
+  if (contact.avatar_url?.startsWith("http")) {
+    avatarSignedUrl = contact.avatar_url;
+  } else if (contact.avatar_url) {
+    const { data } = await supabase.storage
+      .from("documents")
+      .createSignedUrl(contact.avatar_url, 300);
+    avatarSignedUrl = data?.signedUrl ?? null;
+  }
+
   const missing: string[] = [];
   if (!contact.phone) missing.push("Phone number");
   if (!passport) missing.push("Passport details");
@@ -184,10 +197,10 @@ export default async function ProfilePage() {
       subtitle="Your contact details, passport and visa. Every student in your class sees this same page; only the records differ."
     >
       <div className="mb-4 flex items-center gap-4 rounded-xl border border-[#e5e7eb] bg-white p-5">
-        {contact.avatar_url ? (
+        {avatarSignedUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={contact.avatar_url}
+            src={avatarSignedUrl}
             alt={contact.full_name ?? "Profile photo"}
             className="h-20 w-20 shrink-0 rounded-full border border-[#e5e7eb] object-cover"
           />
@@ -209,6 +222,7 @@ export default async function ProfilePage() {
               : ""}
             {contact.student_no}
           </p>
+          <AvatarUpload />
         </div>
       </div>
 

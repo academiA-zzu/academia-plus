@@ -681,7 +681,7 @@ function CredentialStep({
       ) : null}
 
       <p className="mt-1 text-sm text-slate-600">
-        {t("Use the {name} email address registered for you.", {
+        {t("Use the {name} account your administrator registered for you.", {
           name: university.name,
         })}
       </p>
@@ -704,23 +704,23 @@ function CredentialStep({
         {next ? <input type="hidden" name="next" value={next} /> : null}
 
         <label className="mt-4 block text-sm font-medium" htmlFor="email">
-          {t("Email Address")}
+          {t("Email or student / staff ID")}
         </label>
         <input
           id="email"
           name="email"
-          type="email"
+          type="text"
           autoComplete="username"
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          placeholder={`yourname@${university.domains[0]}`}
+          placeholder={`yourname@${university.domains[0]} or your roll number`}
           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
         />
         <p className="mt-1 text-xs text-slate-500">
-          {t("Only @{domains} addresses belong to this university.", {
-            domains: university.domains.join(" or @"),
-          })}
+          {t(
+            "Your account is created by the administrator. Sign in with your university email or the roll number they gave you.",
+          )}
         </p>
         <label className="mt-2 flex items-center gap-2 text-[12px] text-slate-600">
           <input
@@ -789,6 +789,12 @@ function CredentialStep({
           {t(
             "First time here? Sign in with the password your administrator gave you, then change it from Change password in the header. There is no public sign-up — accounts are created by the university.",
           )}
+        </p>
+        <p className="mt-2 text-center text-xs text-slate-500">
+          {t("Setting up a university for the first time?")}{" "}
+          <Link href="/setup" className="font-medium text-[#0b4a8f] underline">
+            {t("Create the first administrator")}
+          </Link>
         </p>
       </form>
     </>

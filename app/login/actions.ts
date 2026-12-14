@@ -29,7 +29,7 @@ function back(
 }
 
 export async function signIn(formData: FormData) {
-  const email = String(formData.get("email") ?? "")
+  const identifier = String(formData.get("email") ?? "")
     .trim()
     .toLowerCase();
   const password = String(formData.get("password") ?? "");
@@ -53,14 +53,37 @@ export async function signIn(formData: FormData) {
     );
   }
 
-  if (!email || !password) {
+  if (!identifier || !password) {
     back(
-      "Enter both your email and your password.",
+      "Enter both your ID or email and your password.",
       university.slug,
       role,
       next,
       school,
     );
+  }
+
+  const supabase = await createClient();
+
+  // A student signs in with the roll number the administrator issued. Resolve
+  // it to the account email first; the university domain rule below is applied
+  // to that resolved address, so an ID from another campus still cannot enter.
+  let email = identifier;
+  if (!identifier.includes("@")) {
+    const { data: resolved, error: lookupError } = await supabase.rpc(
+      "login_email_for_id",
+      { p_id: identifier },
+    );
+    if (lookupError || !resolved) {
+      back(
+        "ID or password is incorrect.",
+        university.slug,
+        role,
+        next,
+        school,
+      );
+    }
+    email = String(resolved).toLowerCase();
   }
 
   // Layer one is enforced here, not only in the interface: an address from
@@ -74,15 +97,13 @@ export async function signIn(formData: FormData) {
     );
   }
 
-  const supabase = await createClient();
-
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
     // Same message for a wrong password and an unknown account: telling them
     // apart would let someone discover which accounts exist.
     back(
-      "Email or password is incorrect.",
+      "ID/email or password is incorrect.",
       university.slug,
       role,
       next,
