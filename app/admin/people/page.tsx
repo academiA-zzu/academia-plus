@@ -1,4 +1,5 @@
 import { requireRole } from "@/lib/auth";
+import Link from "next/link";
 import { StaffShell } from "@/components/StaffShell";
 import { Card, Stat } from "@/components/ui";
 import { adminGroups, adminLinks } from "@/lib/staff-nav";
@@ -47,7 +48,17 @@ export default async function AdminPeoplePage() {
       </div>
 
       <div className="mt-5">
-        <Card title="All accounts">
+        <Card
+          title="All accounts"
+          action={
+            <Link
+              href="/admin/register"
+              className="rounded-lg bg-[#1d4ed8] px-3 py-1.5 text-[11.5px] font-medium text-white hover:bg-[#1e40af]"
+            >
+              + Register student
+            </Link>
+          }
+        >
           {error ? (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] text-amber-900">
               Could not load people: {error.message}

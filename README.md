@@ -56,6 +56,22 @@ The password field has a **Show** button. It reveals the typed password for thre
 and then hides it again on its own, so a typo can be checked without leaving the password
 readable on a shared machine. Pressing Show again restarts the three seconds.
 
+### Accounts are issued by the university, not self-registered
+
+There is no student sign-up. `/setup` bootstraps a university's **first**
+administrator and then refuses to run again; after that the administrator
+registers every student and teacher from **People → Register** with their name,
+roll number and university email, and hands over the credentials. Sign-in accepts
+**either the university email or the roll number** — the ID is resolved to the
+account email server-side and the same domain rule is applied to it.
+
+A student can change their **profile photo** and phone number, but their name,
+roll number, role, email, department and active flag belong to the registrar and
+are blocked by the `guard_profile_fields` trigger in `db/account-control.sql`.
+Creating accounts needs `SUPABASE_SERVICE_ROLE_KEY` on the server; on a public
+deployment the bootstrap page also requires `ADMIN_SETUP_KEY`. See
+`docs/account-control.md`.
+
 Adding a university is one entry in `lib/universities.ts` plus its accounts in Supabase —
 no page changes. Ten universities are listed, and `db/create-university-students.mjs`
 seeds two demo students for nine of them (password `AcademiA#2026`). Zhengzhou
@@ -177,6 +193,7 @@ rotated the same day.
 - `docs/test-plan.md` — QA test plan, scope, data, schedule (for Kenza)
 - `docs/economic-feasibility.md` — ROI/payback worksheet for NK to fill
 - `docs/report-chapters.md` — report chapters ready for Overleaf (for Siam)
+- `docs/account-control.md` — registrar-issued accounts, ID sign-in, field locks
 
 ## Student area
 
@@ -309,6 +326,7 @@ db/schema.sql
 db/student-modules.sql
 db/fahim-attendance-quiz.sql
 db/kenza-ai-documents.sql
+db/account-control.sql
 ```
 
 The app degrades honestly if the last file has not run: the rate limiter allows

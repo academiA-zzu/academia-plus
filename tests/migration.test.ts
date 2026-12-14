@@ -8,6 +8,7 @@ const read = (file: string) => readFileSync(`${root}${file}`, "utf8");
 const schema = read("db/schema.sql");
 const migration = read("db/fahim-attendance-quiz.sql");
 const aiMigration = read("db/kenza-ai-documents.sql");
+const accountMigration = read("db/account-control.sql");
 
 /**
  * FA-6 asks for index checks, not just arithmetic tests. These assertions pin
@@ -140,5 +141,30 @@ describe("AI, document and rate-limit migration", () => {
       /create policy documents_faculty_read on storage\.objects/i,
     );
     expect(aiMigration).toMatch(/storage\.foldername\(name\)\)\[1\]/i);
+  });
+});
+
+describe("account control migration", () => {
+  it("resolves a roll number to an email without exposing other fields", () => {
+    expect(accountMigration).toMatch(
+      /create or replace function public\.login_email_for_id/i,
+    );
+    expect(accountMigration).toMatch(/student_no = trim\(p_id\) or staff_no = trim\(p_id\)/i);
+    expect(accountMigration).toMatch(/grant execute on function public\.login_email_for_id\(text\) to authenticated/i);
+  });
+
+  it("does not expose the ID lookup to anonymous callers", () => {
+    expect(accountMigration).not.toMatch(/login_email_for_id\(text\) to anon/i);
+  });
+
+  it("locks administrator-owned profile fields for non-admins", () => {
+    expect(accountMigration).toMatch(/create or replace function public\.guard_profile_fields/i);
+    expect(accountMigration).toMatch(/new\.student_no is distinct from old\.student_no/i);
+    expect(accountMigration).toMatch(/new\.role\s+is distinct from old\.role/i);
+    expect(accountMigration).toMatch(/create trigger trg_profiles_guard_fields/i);
+  });
+
+  it("still lets the service key and seeds update profiles", () => {
+    expect(accountMigration).toMatch(/auth\.uid\(\) is null or public\.is_admin\(\)/i);
   });
 });

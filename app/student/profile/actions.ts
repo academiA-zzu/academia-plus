@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
+import { prepareUpload, storagePath, uploadPrivate } from "@/lib/uploads";
 
 const KINDS = new Set(["passport", "visa", "residence_permit", "other"]);
 const TYPES = new Set(["application/pdf", "image/jpeg", "image/png"]);
@@ -113,6 +114,51 @@ export async function uploadIdentityScan(formData: FormData) {
       link: "/faculty/progress",
     });
   }
+
+  revalidatePath("/student/profile");
+  revalidatePath("/student");
+  return { ok: true };
+}
+
+/**
+ * Changes the student's own profile photo.
+ *
+ * This is the one profile field a student may edit besides their phone number.
+ * Name, roll number, role, email and account status stay with the registrar and
+ * are blocked in Postgres by guard_profile_fields (db/account-control.sql).
+ */
+export async function uploadAvatar(formData: FormData) {
+  const { supabase, user } = await requireRole("student");
+
+  const raw = formData.get("file");
+  if (!(raw instanceof File) || raw.size === 0) {
+    return { error: "Choose a photo first." };
+  }
+  if (!/^image\/(jpeg|png)$/i.test(raw.type)) {
+    return { error: "Use a JPG or PNG photo." };
+  }
+  if (raw.size > 5 * 1024 * 1024) {
+    return { error: "Keep the photo under 5 MB." };
+  }
+
+  const prepared = await prepareUpload(raw);
+  if (prepared.error || !prepared.upload) {
+    return { error: prepared.error ?? "Could not read that photo." };
+  }
+  if (prepared.upload.kind !== "image") {
+    return { error: "Use a JPG or PNG photo." };
+  }
+
+  const path = storagePath("profile", user.id, prepared.upload.fileName);
+  const uploadError = await uploadPrivate(supabase, path, prepared.upload);
+  if (uploadError) return { error: uploadError };
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ avatar_url: path, updated_at: new Date().toISOString() })
+    .eq("id", user.id);
+
+  if (error) return { error: error.message };
 
   revalidatePath("/student/profile");
   revalidatePath("/student");

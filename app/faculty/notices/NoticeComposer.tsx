@@ -87,7 +87,7 @@ export function NoticeComposer({ classes }: { classes: ClassOption[] }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form onSubmit={submit} method="post" className="space-y-3">
       <label className={label} htmlFor="notice-class">
         Class
       </label>
