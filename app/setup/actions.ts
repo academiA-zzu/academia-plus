@@ -47,6 +47,16 @@ export async function bootstrapAdmin(
   if (configuredKey && setupKey !== configuredKey) {
     return { ok: false, message: "The institution setup key is not correct." };
   }
+  // On a public deployment the bootstrap must never be an open door: without a
+  // setup key it only runs on a developer machine. Set ADMIN_SETUP_KEY before
+  // handing the URL to a university.
+  if (!configuredKey && process.env.NODE_ENV === "production") {
+    return {
+      ok: false,
+      message:
+        "First-administrator setup is locked on this deployment. Ask the development team for the institution setup key (ADMIN_SETUP_KEY).",
+    };
+  }
 
   const admin = createAdminClient();
   if (!admin) {
@@ -59,14 +69,35 @@ export async function bootstrapAdmin(
 
   // Any existing administrator for this university closes the bootstrap. A null
   // university counts too: older admin rows predate the university column.
-  const { data: existing } = await admin
-    .from("profiles")
-    .select("id, email")
-    .eq("role", "admin")
-    .or(`university.eq.${university.name},university.is.null`)
-    .limit(1);
+  // Two explicit queries rather than an `or(...)` string: university names
+  // contain spaces, which PostgREST does not parse reliably inside `or`.
+  const [forUniversity, legacy] = await Promise.all([
+    admin
+      .from("profiles")
+      .select("id")
+      .eq("role", "admin")
+      .eq("university", university.name)
+      .limit(1),
+    admin
+      .from("profiles")
+      .select("id")
+      .eq("role", "admin")
+      .is("university", null)
+      .limit(1),
+  ]);
 
-  if (existing && existing.length > 0) {
+  if (forUniversity.error || legacy.error) {
+    // Fail closed. A schema that is not migrated yet must not look like "no
+    // administrator exists", or the bootstrap would reopen by accident.
+    return {
+      ok: false,
+      message: `Could not check existing administrators: ${
+        forUniversity.error?.message ?? legacy.error?.message
+      }. Run db/account-control.sql first.`,
+    };
+  }
+
+  if ((forUniversity.data?.length ?? 0) > 0 || (legacy.data?.length ?? 0) > 0) {
     return {
       ok: false,
       message:

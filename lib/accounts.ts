@@ -35,6 +35,24 @@ export async function createAccount(input: NewAccount): Promise<AccountResult> {
   }
 
   const email = input.email.trim().toLowerCase();
+
+  // Check the roll/staff number before creating anything: a duplicate should
+  // not cost an Auth user that then has to be deleted again.
+  if (input.idNumber) {
+    const column = input.role === "student" ? "student_no" : "staff_no";
+    const { data: clash } = await admin
+      .from("profiles")
+      .select("id")
+      .eq(column, input.idNumber)
+      .limit(1);
+    if (clash && clash.length > 0) {
+      return {
+        ok: false,
+        message: `That ${input.role === "student" ? "roll number" : "staff number"} is already registered to another account.`,
+      };
+    }
+  }
+
   const { data, error } = await admin.auth.admin.createUser({
     email,
     password: input.password,
@@ -70,7 +88,11 @@ export async function createAccount(input: NewAccount): Promise<AccountResult> {
     // Do not leave an Auth user with no profile: the app would strand them on
     // /no-profile with no way to fix it themselves.
     await admin.auth.admin.deleteUser(userId);
-    return { ok: false, message: profileError.message };
+    const message =
+      profileError.code === "23505"
+        ? "That roll number, staff number or email is already in use."
+        : profileError.message;
+    return { ok: false, message };
   }
 
   return { ok: true, userId };

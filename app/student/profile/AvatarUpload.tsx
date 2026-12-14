@@ -14,6 +14,7 @@ export function AvatarUpload() {
   return (
     <form
       className="mt-3"
+      method="post"
       onSubmit={async (event) => {
         event.preventDefault();
         setBusy(true);

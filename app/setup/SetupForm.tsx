@@ -40,7 +40,7 @@ export function SetupForm({ universities }: { universities: UniversityOption[] }
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 space-y-4">
+    <form onSubmit={submit} method="post" className="mt-6 space-y-4">
       <div>
         <label className="text-sm font-medium" htmlFor="setup-university">
           University

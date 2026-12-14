@@ -18,9 +18,10 @@ bootstrap page: **Institution setup → Create the first administrator**.
   official university email and a password.
 - It **refuses to run once an administrator exists** for that university (a null
   `university` also counts, because older admin rows predate that column).
-- Optionally set `ADMIN_SETUP_KEY` in the environment: the form must then present
-  the same key, so a public handover URL does not leave an open admin sign-up on
-  the internet.
+- **On a public deployment it also requires `ADMIN_SETUP_KEY`.** Without that
+  key the bootstrap only runs on a developer machine (`NODE_ENV !==
+  "production"`). This stops a handover URL from exposing an open administrator
+  sign-up to the internet. The key is checked before anything is created.
 - The new administrator signs in and registers everyone else.
 
 There is **no student sign-up** anywhere in the product.
@@ -102,7 +103,7 @@ Environment variables:
 
 ```
 SUPABASE_SERVICE_ROLE_KEY=...   # required for /setup and /admin/register
-ADMIN_SETUP_KEY=...             # optional gate for the bootstrap page
+ADMIN_SETUP_KEY=...             # required for /setup on a public deployment
 ```
 
 ## Evidence to show in the viva

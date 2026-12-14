@@ -68,8 +68,8 @@ account email server-side and the same domain rule is applied to it.
 A student can change their **profile photo** and phone number, but their name,
 roll number, role, email, department and active flag belong to the registrar and
 are blocked by the `guard_profile_fields` trigger in `db/account-control.sql`.
-Creating accounts needs `SUPABASE_SERVICE_ROLE_KEY` on the server; the bootstrap
-page can additionally be gated with `ADMIN_SETUP_KEY`. See
+Creating accounts needs `SUPABASE_SERVICE_ROLE_KEY` on the server; on a public
+deployment the bootstrap page also requires `ADMIN_SETUP_KEY`. See
 `docs/account-control.md`.
 
 Adding a university is one entry in `lib/universities.ts` plus its accounts in Supabase —

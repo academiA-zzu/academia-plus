@@ -48,6 +48,11 @@ Test files:
 | 11 | Medium | 10 MB uploads were rejected by the default 1 MB server-action limit | `next.config.ts` body limit 12 MB | Fixed |
 | 12 | Low | Notice composer reset the form through a stale event target | Kept the form element in a local variable | Fixed |
 | 13 | Low | Activity form did not refresh or clear after a successful save | `router.refresh()` and state reset | Fixed |
+| 14 | High | Bootstrap admin check used PostgREST `or()` with a university name containing spaces, so the existing-admin check could fail and reopen setup | Two explicit queries, and the check now **fails closed** on any database error | Fixed |
+| 15 | High | `/setup` could create an administrator on a public URL with no gate | `ADMIN_SETUP_KEY` is now required in production; keyless bootstrap only works on a developer machine | Fixed |
+| 16 | Medium | A duplicate roll number created an Auth user before the profile insert failed | Uniqueness is checked first; `23505` is mapped to a readable message | Fixed |
+| 17 | High | Client forms without `method` submitted as GET when JavaScript had not hydrated yet, putting the **password in the URL** | `method="post"` added to the setup, registrar, notice-composer and avatar forms; verified in the browser | Fixed |
+| 18 | Medium | Running `npm run build` while the dev server was up left stale `.next` chunks, so hydration failed with 404s | Restart the dev server after a production build; not a code defect | Documented |
 
 ---
 

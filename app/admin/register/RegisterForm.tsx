@@ -39,7 +39,7 @@ export function RegisterForm({ classes }: { classes: ClassOption[] }) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3">
+    <form onSubmit={submit} method="post" className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className={label} htmlFor="register-role">
