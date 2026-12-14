@@ -22,12 +22,19 @@ No service-role key was used: these are checks a client can repeat.
 | Rate limit | `take_rate_limit('nk6-proof-…', 2, 60)` three times as the student | allowed (`remaining 1`) → allowed (`remaining 0`) → **blocked, `retry_after_seconds 60`** |
 | `rate_limit_events` readable? | REST as anonymous, as student | `200 []` — RLS returns no rows to anyone; only the function writes |
 | Secret scan | `git grep` working tree + `git log -p --all` for `sk-…`, `sb_secret_…`, JWTs | **no match**; `.env.local` is ignored by `.gitignore:14` |
+| Student types a staff URL | headless Chrome as the student, then `/faculty` and `/admin` | both land on `/student`; screenshot `docs/test-evidence/student-faculty-denied-2026-12-14.png` |
+| Audit trail readable, not writable | `/admin/audit` as the admin, plus a REST read | 15 entries from 5 tables, no edit or delete control; screenshot `docs/test-evidence/audit-log-2026-12-14.png` |
 
 What the five skipped harness checks need (not a bug, a missing fixture): a second
 class that the demo student is **not** enrolled in, and a student who is on **no**
 roster of the demo teacher. With one class in the project, those four "class they
 did not join" checks and the "document of a student they do not teach" check
 cannot be executed; the sweep above covers the same tables from the other side.
+
+With this run the only open item in NK-6 is the independent repeat by a second
+person (Kenza, KE-7). Two demo fixtures would turn the five skips into passes:
+a second class without the demo student, and a second teacher with one student
+who is on nobody else's roster.
 
 ---
 

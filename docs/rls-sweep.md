@@ -1,6 +1,6 @@
 # Row Level Security sweep — every table
 
-Date: 2026-12-14T10:24:07.802Z
+Date: 2026-12-14T11:37:30.230Z
 Project: https://nnlkzsbygmdiovgmfmxx.supabase.co
 
 Each table was read through the REST API with three identities: no key, the
