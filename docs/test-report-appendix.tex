@@ -1,5 +1,6 @@
 % Test-report appendix for AcademiA+ (WBS 1.4.2.4)
-% Source: docs/qa-report.md on main (dc28c97), checked 14 Dec 2026.
+% Source: main (819f884), checked 15 Dec 2026; docs/rls-report.md, docs/rls-sweep.md,
+% docs/security-audit.md and docs/test-evidence/ for the rows marked Pass.
 % Rows marked "Pending" stay pending until Kenza's final log arrives.
 \section*{Appendix A: Test Report}
 \addcontentsline{toc}{section}{Appendix A: Test Report}
@@ -16,8 +17,8 @@ EMA quality is scored on 20 questions in \texttt{docs/ai-evaluation.md}.
 \toprule
 Check & Result & Date \\
 \midrule
-Type check (\texttt{npm run typecheck}) & Pass, 0 errors & 14 Dec 2026 \\
-Unit tests (\texttt{npm test}) & Pass, 69 tests in 6 files & 14 Dec 2026 \\
+Type check (\texttt{npm run typecheck}) & Pass, 0 errors & 15 Dec 2026 \\
+Unit tests (\texttt{npm test}) & Pass, 78 tests in 7 files & 15 Dec 2026 \\
 Production build & Pass (QA report; PM re-run) & 8 and 14 Dec 2026 \\
 \bottomrule
 \end{tabular}
@@ -57,7 +58,12 @@ cleared form and the confirmation, and of the pending request card.
 Thirteen defects were recorded in the 8 December cycle and marked fixed
 (Table~\ref{tab:defects}); the storage-policy defect from the live run is fixed and applied
 on the live project; the leave upload re-test passed on 14 December and the identity
-scan re-test is pending.
+scan re-test is pending. The 15 December commit fixes four findings from the first
+live QA run: DEF-04 (the routine page scrolled sideways at 390\,px), DEF-05
+(labels that stayed English), DEF-06 (Arabic word order and the floating button)
+and observation OBS-02 (``1 courses''). Each is measured before and after in
+\texttt{docs/test-evidence/mobile-and-rtl-2026-12-15.md}; their severities are not
+added to Table~\ref{tab:defects} until Kenza's final report is in.
 
 \begin{table}[htbp]
 \centering
@@ -75,22 +81,31 @@ Storage object policy (live run) & 1 & Fixed; leave re-test Pass, identity scan 
 \label{tab:defects}
 \end{table}
 
-\subsection*{A.5 Pending items}
+\subsection*{A.5 Checks completed after the draft, and pending items}
 \begin{table}[htbp]
 \centering
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}p{5.2cm}p{1.9cm}p{5.4cm}@{}}
 \toprule
-Item & Status \\
+Item & Result & Evidence \\
 \midrule
-18-check RLS report & Pending (NK-6, 16 Dec; needs service\_role key) \\
-Identity scan re-test & Pending \\
-Student opening \texttt{/faculty} is denied (live) & Pending \\
-Signed URL stops working after 60 seconds & Pending \\
-AI evaluation, 20-question score & Pending \\
-390\,px mobile pass & Pending \\
-Final counts and re-test results & Pending (Kenza, due 19 Dec) \\
+Isolation harness, 22 scenarios & Pass, 14 Dec & 17 passed, 0 failed, 5 skipped
+(\texttt{docs/rls-report.md}); three real accounts, publishable key only \\
+Table-by-table RLS sweep, 25 tables & Pass, 14 Dec & 22 passed, 0 failed, 3 shared
+tables empty (\texttt{docs/rls-sweep.md}) \\
+Student opens \texttt{/faculty} and \texttt{/admin} & Pass, 14 Dec & both return to
+\texttt{/student} (\texttt{test-evidence/student-faculty-denied-2026-12-14.png}) \\
+Signed URL after its lifetime & Pass, 14 Dec & public 400; signed 200 with
+71\,085 bytes; 400 after 68\,s (\texttt{scripts/check-signed-url.mjs}) \\
+390\,px sweep, 14 student pages & Pass, 15 Dec & routine 501 to 390\,px; every
+page 390\,px (\texttt{test-evidence/mobile-and-rtl-2026-12-15.md}) \\
+Identity scan re-test & Pending & fix applied; needs a live upload \\
+AI evaluation, 20-question score & Pending & \texttt{docs/ai-evaluation.md} not
+yet scored \\
+Final defect counts and re-test results & Pending & Kenza's \texttt{docs/qa-report.md},
+due 19 Dec \\
 \bottomrule
 \end{tabular}
-\caption{Items not yet evidenced; none is reported as passed.}
+\caption{Checks completed after the first draft, and the items still not
+evidenced. No row is marked Pass without the file that shows it.}
 \label{tab:pending}
 \end{table}
