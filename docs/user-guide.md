@@ -124,7 +124,13 @@ automatically.
 
 ## 4. Submit leave (student) and review it (faculty)
 
-**[07-leave-form.jpg — still to take: the student leave form with the file attached]**
+![The student leave form, filled in with a medical request and the evidence file attached](user-guide/07-leave-form.jpg)
+
+*Figure 4.1 — Leave. The type, the class, the from/to dates, the reason and the attached evidence, before the request is sent.*
+
+![The same page after Submit: the green confirmation and the request listed as Pending, with the evidence and a Withdraw button](user-guide/07b-leave-submitted.jpg)
+
+*Figure 4.2 — Leave. The confirmation after Submit and the request in “Your requests” as Pending, carrying the attached file name and a Withdraw button.*
 
 **Student**
 
@@ -147,7 +153,7 @@ URL that expires in 60 seconds.
 
 ![The leave review page: three requests waiting, each with the dates, the reason and a Decision box](user-guide/08-leave-review.jpg)
 
-*Figure 4.2 — Leave. The waiting requests carry the dates, the class or “No
+*Figure 4.3 — Leave. The waiting requests carry the dates, the class or “No
 class”, the reason and a decision box; the decided list is at the bottom.*
 
 1. Open **Leave**. Pending requests are at the top.
@@ -165,7 +171,10 @@ class”, the reason and a decision box; the decided list is at the bottom.*
 
 ## 5. Verify an activity (faculty) and see it on the dashboard (student)
 
-**[09-activity-form.jpg — still to take: the student activity form]**
+![The student activity form: title, category, date, role, description and the evidence file](user-guide/09-activity-form.jpg)
+
+*Figure 5.1 — Activities. One record with its evidence, filled in but not yet added; a teacher
+verifies the record after it is sent.*
 
 **Student**
 
