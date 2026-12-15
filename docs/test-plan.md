@@ -35,7 +35,7 @@ result, a date and a tester — never when it is reported as "working".
 
 | Level | Tool | When it runs |
 |---|---|---|
-| Unit | `npm test` — 78 tests in 7 files across attendance, quiz, uploads, summary, integrity, i18n, migrations | before every commit |
+| Unit | `npm test` — 83 tests in 7 files across attendance, quiz, uploads, summary, integrity, i18n, migrations | before every commit |
 | Type check | `npm run typecheck` | before every commit |
 | Build | `npm run build` | before every pull request |
 | Security | `node db/rls-harness.mjs` — 18 checks with real user sessions | after every migration |

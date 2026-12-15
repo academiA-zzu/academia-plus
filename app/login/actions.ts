@@ -31,9 +31,13 @@ function back(
 }
 
 export async function signIn(formData: FormData) {
-  const identifier = String(formData.get("email") ?? "")
-    .trim()
-    .toLowerCase();
+  // The address is case-insensitive; a staff number is not. Keep the typed
+  // value for the ID lookup and use the lower-cased copy for the e-mail path
+  // and for the rate-limit bucket, so "ZZU-SE-001" still finds the profile the
+  // administrator issued (it was being lower-cased before the lookup and could
+  // never match).
+  const typed = String(formData.get("email") ?? "").trim();
+  const identifier = typed.toLowerCase();
   const password = String(formData.get("password") ?? "");
   const universitySlug = String(formData.get("university") ?? "");
   const role = String(formData.get("role") ?? "");
@@ -110,11 +114,14 @@ export async function signIn(formData: FormData) {
     }
 
     let resolved: string | null = null;
+    // Case-insensitive match, with the LIKE wildcards escaped so an underscore
+    // or percent sign in an ID is read as a character and not as a pattern.
+    const idPattern = typed.replace(/[\\%_]/g, (char) => `\\${char}`);
     for (const column of ["student_no", "staff_no"] as const) {
       const { data, error } = await admin
         .from("profiles")
         .select("email")
-        .eq(column, identifier)
+        .ilike(column, idPattern)
         .eq("is_active", true)
         .limit(1)
         .maybeSingle();

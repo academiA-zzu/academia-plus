@@ -55,3 +55,23 @@ proven:
 
 Still pending, and left as pending: identity-scan re-test, the 20-question EMA
 score, the ERD export, and Kenza's final counts.
+
+---
+
+## Later the same day — 83 tests
+
+Five tests were added after the measurement above, for
+`absencesAllowed()` in `lib/attendance-core.ts` (how many sessions a student may
+still miss before dropping under 75 %). The suite is now **83 tests in 7 files**,
+still failing nothing:
+
+```
+$ npx vitest run
+ Test Files  7 passed (7)
+      Tests  83 passed (83)
+```
+
+Every document that quoted 78 was updated again in the same commit
+(`qa-report.md`, `test-matrix.md`, `test-plan.md`, `siam-activities-uploads.md`,
+`report-chapters.md` §4, §6, `test-report-appendix.tex` A.2). The measurement of
+78 above is left as it was taken on the morning of 15 December.

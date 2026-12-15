@@ -68,7 +68,7 @@ The schema holds 23 business tables plus `rate_limit_events` and `support_messag
 
 Pure domain rules are separated from the interface in `lib/attendance-core.ts`,
 `lib/quiz-core.ts`, `lib/document-integrity.ts`, `lib/notice-summary.ts` and
-`lib/uploads.ts`, so the server actions, the screens and the 78 unit tests share
+`lib/uploads.ts`, so the server actions, the screens and the 83 unit tests share
 one implementation.
 
 ## 4. Implementation notes by module
@@ -118,11 +118,14 @@ Row Level Security is enabled on every table. The twenty-two-check harness
 (`db/rls-harness.mjs`) tests isolation with real user sessions, including
 positive controls so an empty table cannot make the report look green. It was
 run on 15 December 2026 with three real accounts (`kenza@`, `fahim@`, `siam@`)
-and the publishable key only — no `service_role` key is involved: **17 passed,
-0 failed, 5 skipped, 22 checks** (`docs/rls-report.md`). The five skips need a
-second class and a student outside the teacher's roster, which this project does
-not have yet. A separate sweep read all 25 tables with four identities: 22
-passed, 0 failed (`docs/rls-sweep.md`).
+and the publishable key only — no `service_role` key is involved: **22 passed,
+0 failed, 0 skipped, 22 checks** (`docs/rls-report.md`). The five checks that
+used to skip now run against a planted second class (`db/rls-fixture.mjs`): a
+second teacher, one student who is in that class only, a notice, a session, a
+quiz and one document, so "a class they did not join" and "a student they do
+not teach" compare two real rows instead of an empty table. A separate sweep
+read all 25 tables with four identities: 22 passed, 0 failed
+(`docs/rls-sweep.md`).
 
 Identity documents are owner-only; leave and activity evidence is readable only
 by the teacher of the student's class. Storage files are served through
@@ -137,9 +140,10 @@ a Postgres counter function, so a serverless cold start cannot reset them.
 
 ## 6. Testing
 
-Sixty-nine unit tests cover attendance arithmetic including the exact 75 %
-boundary, quiz scoring and single-attempt rules, upload validation and magic-byte
-checks, document metadata and duplicate flags, and notice summary extraction.
+Eighty-three unit tests cover attendance arithmetic including the exact 75 %
+boundary and the absences a student can still afford, quiz scoring and
+single-attempt rules, upload validation and magic-byte checks, document metadata
+and duplicate flags, and notice summary extraction.
 `npm run typecheck` and `npm run build` are clean.
 
 The execution plan is `docs/test-plan.md`, the role-by-screen matrix with
@@ -147,7 +151,7 @@ pass/fail columns is `docs/test-matrix.md`, and EMA quality is scored against 20
 questions with known answers in `docs/ai-evaluation.md`, run once with the AI key
 and once without it. Results are logged in `docs/qa-report.md`.
 
-Status at the time of writing: typecheck, 78 unit tests in 7 files and the
+Status at the time of writing: typecheck, 83 unit tests in 7 files and the
 production build pass on `main` (re-run on 15 December 2026). The live browser
 run of 13 December
 passed dashboard, notice, activity and EMA, and **failed** leave-evidence and
@@ -156,8 +160,14 @@ in `db/kenza-ai-documents.sql` has since been applied on the live project. On 14
 December the Project Manager re-tested leave evidence: a PDF uploaded end to end
 (storage object and `documents` row). The identity-scan re-test is **pending**. The
 AI provider check (`scripts/check-ai.mjs`) passed in 306 ms and the application
-logged an `ai_requests` row with status ok (839 ms); the 20-question EMA score is
-**pending**. The role permission test and signed-URL expiry are **pending**. Final counts are inserted from Kenza's `docs/qa-report.md`.
+logged an `ai_requests` row with status ok (839 ms). The 20-question EMA set was
+run twice on 15 December: **20/20 with the key** and **20/20 without it**
+(`docs/test-evidence/ema-eval-2026-12-15.md`). The live attendance code (ST-04)
+was executed end to end on the local build with the real database and the session
+was then removed (`docs/test-evidence/st04-live-code-2026-12-15.md`); the signed
+code still has to be typed on the deployed domain, which this network cannot
+reach. The role permission test and signed-URL expiry are **pending**. Final
+counts are inserted from Kenza's `docs/qa-report.md`.
 
 ## 7. Project management
 

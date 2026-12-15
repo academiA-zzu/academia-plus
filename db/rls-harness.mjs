@@ -106,7 +106,18 @@ async function main() {
       .select("student_id, classes!inner(faculty_id)")
       .eq("classes.faculty_id", faculty.id);
     const taught = new Set((roster ?? []).map((row) => row.student_id));
-    foreignStudentId = [a.id, b.id].find((id) => !taught.has(id)) ?? null;
+
+    // The check needs a student outside this teacher's roster who actually
+    // holds a file. Choosing from every document owner, not only from the two
+    // sign-in accounts, keeps the check honest: a student with no document
+    // would let it pass on an empty table. db/rls-fixture.mjs supplies that
+    // student; without the fixture this is null and the check skips.
+    const { data: documentRows } = await admin
+      .from("documents")
+      .select("owner_id");
+    const owners = [...new Set((documentRows ?? []).map((row) => row.owner_id))];
+    foreignStudentId =
+      owners.find((id) => !taught.has(id) && id !== faculty.id && id !== a.id) ?? null;
   }
 
   const others = [

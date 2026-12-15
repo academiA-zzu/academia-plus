@@ -112,12 +112,13 @@ begin
     end if;
   end loop;
 
-  -- 5. one open session, so the code screen can be demonstrated ---------
-  insert into public.sessions (class_id, topic, session_date, status, created_by,
-                               code_hash, code_expires_at)
-  values (v_class, 'Live demo session', current_date, 'open', v_siam,
-          encode(digest('123456', 'sha256'), 'hex'), now() + interval '2 minutes')
-  returning id into v_session;
+  -- 5. no pre-opened session -------------------------------------------
+  -- A session seeded as 'open' has a code that expired two minutes after the
+  -- seed ran, and the console refuses to open a new one while any session is
+  -- open: the demonstration could not start a session at all. The live code is
+  -- generated in the teacher's browser when they press "Open session", so the
+  -- seed leaves this out. Four closed lectures still give the 50 / 100 / 75 %
+  -- baselines.
 
   -- 6. a notice with one read receipt -----------------------------------
   insert into public.notices (class_id, author_id, title, body, is_pinned)

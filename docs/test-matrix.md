@@ -62,7 +62,10 @@ the URL by hand as a student and confirm a redirect, not a page.
 | Second check-in | unique constraint refuses | PASS (unit) | |
 | Same device, two students | `same_device` flag visible to teacher | PASS (unit) | |
 | Outside geofence | flagged, not silently accepted | PASS (unit) | |
-| Open session | excluded from the percentage until closed | PASS (unit) | |
+| Open session | excluded from the percentage until closed | PASS (unit) | PASS — 15 Dec, session removed afterwards |
+| Live code accepted end to end | student types the code, row stored, teacher's roster shows present | MANUAL | PASS — 15 Dec, `docs/test-evidence/st04-live-code-2026-12-15.md` |
+| Code screen on the teacher's side | six digits, rotation countdown, close button | MANUAL | PASS — 15 Dec, screenshot in the same file |
+| Baseline after the test | 50.00 / 100.00 / 75.00 % unchanged | MANUAL | PASS — session and attendance rows deleted, `attendance_stats` re-read |
 
 ---
 
@@ -129,12 +132,12 @@ the URL by hand as a student and confirm a redirect, not a page.
 
 | Case | Expected | Automated | Live |
 |---|---|---|---|
-| “What is my attendance?” | exact stored percentage | PASS (unit) | |
-| Unanswerable question | honest fallback, no invented fact | PASS (unit) | |
-| No API key | rule-based answer, `fallback` logged | PASS (unit) | |
-| Provider timeout | caller gets a fallback within the budget | PASS (unit) | |
+| “What is my attendance?” | exact stored percentage | PASS (unit) | PASS — 20/20 set, row 1 |
+| Unanswerable question | honest fallback, no invented fact | PASS (unit) | PASS — rows 2, 4 and 12 |
+| No API key | rule-based answer, `fallback` logged | PASS (unit) | PASS — 20/20 with the key line removed |
+| Provider timeout | caller gets a fallback within the budget | PASS (unit) | PASS — every answer arrived in 4–15 s |
 | Rate limit exceeded | readable “try later” message | PASS (unit) | |
-| AI log row | inserted for every call | MANUAL | |
+| AI log row | inserted for every call | MANUAL | PASS — `ai_requests` rows written for the key-on run |
 
 ---
 
@@ -167,7 +170,7 @@ the URL by hand as a student and confirm a redirect, not a page.
 
 ## 10. Sign-off
 
-- Automated suite: `npm test` — 78 tests, 7 files, PASS (re-run 15 Dec 2026).
+- Automated suite: `npm test` — 83 tests, 7 files, PASS (re-run 15 Dec 2026).
 - Type check: `npm run typecheck` — PASS.
 - Production build: `npm run build` — all routes compile, PASS.
 - Live run: pending the Supabase project and a second tester. Record the date,

@@ -1,10 +1,10 @@
 # Row Level Security report
 
-Date: 2026-12-14T11:36:34.749Z
+Date: 2026-12-15T03:48:06.625Z
 Project: https://nnlkzsbygmdiovgmfmxx.supabase.co
 Student A: kenza@zzu.edu.cn · Student B: fahim@zzu.edu.cn · Faculty: siam@zzu.edu.cn
 
-17 passed · 0 failed · 5 skipped · 22 checks
+22 passed · 0 failed · 0 skipped · 22 checks
 
 | # | Check | Result | Detail |
 |---|---|---|---|
@@ -20,14 +20,14 @@ Student A: kenza@zzu.edu.cn · Student B: fahim@zzu.edu.cn · Faculty: siam@zzu.
 | 10 | student cannot read audit_log | PASS | 0 row(s) visible |
 | 11 | student cannot read rate_limit_events | PASS | 0 row(s) visible |
 | 12 | student cannot read another student's messages | PASS | 0 row(s) visible |
-| 13 | student cannot read classes of a class they did not join | SKIP | only one class exists in this project |
-| 14 | student cannot read notices of a class they did not join | SKIP | only one class exists in this project |
-| 15 | student cannot read sessions of a class they did not join | SKIP | only one class exists in this project |
-| 16 | student cannot read quizzes of a class they did not join | SKIP | only one class exists in this project |
-| 17 | student cannot promote themselves to admin | PASS | update refused (42501); role=student |
+| 13 | student cannot read classes of a class they did not join | PASS | 0 row(s) visible |
+| 14 | student cannot read notices of a class they did not join | PASS | 0 row(s) visible |
+| 15 | student cannot read sessions of a class they did not join | PASS | 0 row(s) visible |
+| 16 | student cannot read quizzes of a class they did not join | PASS | 0 row(s) visible |
+| 17 | student cannot promote themselves to admin | PASS | update refused (P0001); role=student |
 | 18 | positive control: student reads their own profile | PASS | 1 row |
 | 19 | positive control: student reads their own attendance | PASS | 3 own row(s) visible |
-| 20 | faculty cannot read a document of a student they do not teach | SKIP | both demo students are on this teacher's roster |
+| 20 | faculty cannot read a document of a student they do not teach | PASS | 0 row(s) visible |
 | 21 | faculty cannot read another teacher's classes | PASS | 0 foreign class(es) visible |
 | 22 | positive control: faculty reads their own classes | PASS | 1 class(es) |
 

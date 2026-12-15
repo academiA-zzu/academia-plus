@@ -1,6 +1,7 @@
 "use server";
 
 import { requireRole } from "@/lib/auth";
+import { absencesAllowed, sessionsToRecover } from "@/lib/attendance-core";
 import { callAi, logAiCall } from "@/lib/ai";
 import { formatPercent } from "@/lib/percent";
 import { rateLimitMessage, takeRateLimit } from "@/lib/rate-limit";
@@ -191,6 +192,50 @@ Student question: ${effectiveQuestion}`,
   if (/who are you|what can you do|help me|how do you work/.test(q)) {
     return "I am EMA, the campus assistant. I answer from your own record — attendance, leave, quizzes, results and your course checklist — plus the official Zhengzhou University timetable and calendar. Ask about today's classes, the next holiday, your attendance percentage, or how to download a certificate.";
   }
+  // Anything that asks EMA to act for the student is refused in plain words
+  // before any other rule can answer it, so no keyword match can ever sound
+  // like a promise to book, call or submit something.
+  if (
+    /^(can|could|would|will|please)\b/.test(q) &&
+    /\b(book|reserve|call|phone|ring|contact|arrange|email|submit)\b/.test(q)
+  ) {
+    return "No — I cannot call, e-mail or book anything for you, and I cannot submit a form on your behalf. I can only explain what the record says and name the page to use. For a room or an appointment, contact the department office or your class teacher; for leave, submit the request yourself on the Leave page.";
+  }
+  // A correction is the teacher's job, and the system records who changed what.
+  if (
+    /\b(fix|correct|mistake|wrong|edit|change)\b/.test(q) &&
+    /attendance|absent|mark|record/.test(q)
+  ) {
+    return "A teacher can correct a mark; I cannot change your record myself. Open the Attendance page to find the session in question, then ask your class teacher or the department office to correct it — the change is stored with who made it and when.";
+  }
+  // The record EMA receives holds counts, not session dates. Say that instead
+  // of guessing which week an absence fell in.
+  if (
+    /absent (last|this) week|was i absent|missed (a|the|any) (class|session)|which sessions|session dates/.test(
+      q,
+    )
+  ) {
+    return stats?.percentage == null
+      ? "No attendance has been recorded for you yet, so there is no week to check. The Attendance page lists every session with its date once your teacher marks one."
+      : `The counts I can see are ${stats.sessions_attended} attended of ${stats.sessions_held} held (${formatPercent(stats.percentage)}%), not the dates, so I cannot say whether an absence fell in a particular week. The Attendance page lists each session with its date and status.`;
+  }
+  // "How many can I miss?" is arithmetic on the counts, so answer with the
+  // arithmetic rather than an estimate.
+  if (/how many.*(miss|skip)|can i (still )?miss|miss.*more|safe to miss/.test(q)) {
+    if (stats?.sessions_held == null || stats.sessions_held === 0) {
+      return "No session has been held yet, so there is no margin to work out. The Attendance page will show the count after the first session.";
+    }
+    const attended = stats.sessions_attended ?? 0;
+    const held = stats.sessions_held;
+    const allowed = absencesAllowed(attended, held);
+    const needed = sessionsToRecover(attended, held);
+    return needed > 0
+      ? `You are on ${formatPercent(stats.percentage)}% (${attended} of ${held}). There is no free absence while you are below 75%: attending the next ${needed} ${needed === 1 ? "session" : "sessions"} in a row brings you back to the threshold. The Attendance page shows the same count.`
+      : `You are on ${formatPercent(stats.percentage)}% (${attended} of ${held}), so you can miss ${allowed} more ${allowed === 1 ? "session" : "sessions"} while the number of sessions held stays at ${held}. Attend the rest and your figure holds. The Attendance page shows the same count.`;
+  }
+  if (/attach|upload|file|pdf|jpeg|png/.test(q)) {
+    return "A request takes one file: PDF, JPEG or PNG, up to 10 MB. It is stored privately and opens through a link that expires after 60 seconds, so nothing is public. Download the form from /forms/leave-request.pdf, sign it, then upload it on the Leave page.";
+  }
   if (/next class|today.*class|class.*today|timetable|routine/.test(q)) {
     if (today.length === 0) {
       return `There are no classes scheduled for today. Your full week is on the Routine page, and the next class appears at the top with a countdown. (Teaching week ${week}.)`;
@@ -210,6 +255,14 @@ Student question: ${effectiveQuestion}`,
       : `Your attendance is ${formatPercent(stats.percentage)}% (${stats.sessions_attended} of ${stats.sessions_held} sessions). The threshold is 75%${stats.below_threshold ? ", so you are currently below it. Attend the next sessions or submit a leave request with evidence (PDF, JPEG or PNG)" : ""}.`;
   }
   if (/leave|medical|absent note/.test(q)) {
+    const steps =
+      "Download the official form from /forms/leave-request.pdf, fill it in, get it signed, then upload the signed copy (PDF, JPEG or PNG, up to 10 MB) on the Leave page with a reason and the dates.";
+    const status = leave
+      ? ` Your latest request (${leave.from_date} to ${leave.to_date}) is ${leave.status}.`
+      : " You have not submitted a request yet.";
+    if (/how|apply|form|medical|submit|start|need/.test(q)) {
+      return `${steps}${status} I cannot submit it for you — it is your own request.`;
+    }
     return leave
       ? `Your latest leave request (${leave.from_date} to ${leave.to_date}) is ${leave.status}. You can attach or review documents on the Leave page.`
       : "You have not submitted a leave request yet. Download the official form from /forms/leave-request.pdf, fill it, then upload the signed copy (PDF, JPEG or PNG) on the Leave page.";
@@ -217,10 +270,15 @@ Student question: ${effectiveQuestion}`,
   if (/certificate|marksheet|download|document|transcript/.test(q)) {
     return "Open Leave & documents. “Enrolment certificate” and “Marksheet” download a live PDF immediately; the leave form is /forms/leave-request.pdf, which you fill and upload back on the same page.";
   }
-  if (/holiday|vacation|calendar|semester|exam week/.test(q)) {
+  if (/holiday|vacation|calendar|semester|exam week|what week|which week/.test(q)) {
     return `Teaching week ${week} of the autumn semester (7 Sep 2026 – 15 Jan 2027). Holidays: Mid-Autumn 25–27 Sep 2026, National Day 1–7 Oct 2026, New Year 1–3 Jan 2027, winter vacation 18 Jan–21 Feb 2027. Review and examinations are weeks 18–19. The full calendar is on the Routine page.`;
   }
-  if (/quiz|test|exam/.test(q)) {
+  // Exams are a calendar fact (weeks 18–19). The quiz rule below must not
+  // answer "when are the exams" with "no quiz is open".
+  if (/exam|examination/.test(q)) {
+    return "Review and examinations are in weeks 18–19, 4–15 January 2027 — the window in the official calendar. Your own exam dates and rooms come from your course teachers or the Notices page; I cannot verify those, and teaching runs until 15 January 2027.";
+  }
+  if (/quiz|test/.test(q)) {
     return (quizzes ?? []).length
       ? `Open quizzes: ${(quizzes ?? [])
           .map(

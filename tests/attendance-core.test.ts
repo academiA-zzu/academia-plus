@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ATTENDANCE_THRESHOLD,
   CHECKIN_WINDOW_SECONDS,
+  absencesAllowed,
   checkinClosesAt,
   countsAsAttended,
   isBelowThreshold,
@@ -12,7 +13,6 @@ import {
   round2,
   sessionsToRecover,
 } from "../lib/attendance-core";
-
 describe("percentage", () => {
   it("returns null when no session has been held, not 0 %", () => {
     expect(percentage(0, 0)).toBeNull();
@@ -63,8 +63,34 @@ describe("the 75 % boundary", () => {
   });
 });
 
-describe("sessionsToRecover", () => {
-  it("returns 0 when the student is already on or above 75 %", () => {
+describe("absencesAllowed", () => {
+  it("gives no free absence to a student already below 75 %", () => {
+    expect(absencesAllowed(2, 4)).toBe(0); // 50 %
+    expect(absencesAllowed(0, 3)).toBe(0); // 0 %
+  });
+
+  it("gives no free absence to a student sitting exactly on 75 %", () => {
+    // One miss from 3 of 4 would be 3 of 5 = 60 %.
+    expect(absencesAllowed(3, 4)).toBe(0);
+  });
+
+  it("counts the misses a 100 % student can afford", () => {
+    // 4 of 4: one miss gives 4 of 5 = 80 %, two give 4 of 6 = 66 %.
+    expect(absencesAllowed(4, 4)).toBe(1);
+    expect(absencesAllowed(4, 5)).toBe(0); // 80 %: one more miss is 66 %
+  });
+
+  it("allows exactly two misses from 90 %: 9 of 12 is the boundary", () => {
+    expect(absencesAllowed(9, 10)).toBe(2);
+    expect(absencesAllowed(9, 12)).toBe(0); // already at the line
+  });
+
+  it("returns 0 before any session has been held", () => {
+    expect(absencesAllowed(0, 0)).toBe(0);
+  });
+});
+
+describe("sessionsToRecover", () => {  it("returns 0 when the student is already on or above 75 %", () => {
     expect(sessionsToRecover(3, 4)).toBe(0);
     expect(sessionsToRecover(10, 10)).toBe(0);
   });

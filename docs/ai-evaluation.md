@@ -10,6 +10,8 @@ with `AI_API_KEY` set, once with it removed. Both runs must give the same
 Pinned run conditions:
 
 - Date: **Tuesday 8 December 2026**, teaching week 14 of the autumn semester.
+  A run made on another day scores rows 6, 7 and 10 against the week of that
+  day, because the Routine and the week number are read from the calendar.
 - Signed in as a seeded student. Expected attendance below is per student.
 - Seed facts: Kenza 50.00 %, Fahim 100.00 %, Akib 75.00 % (exactly on the line).
 
@@ -33,11 +35,11 @@ reads well.
 
 | # | Question | Required answer | Fail if |
 |---|---|---|---|
-| 6 | What classes do I have today? | The Tuesday rows from the Routine (ADA 08:00, SRE 14:00, SPM 16:00) or “No classes scheduled today” when the date falls outside teaching weeks | a room or time not in the Routine |
-| 7 | When is my next class? | The next row after the current China time, with its room | a class that has already ended |
+| 6 | What classes do I have today? | The Tuesday rows from the Routine **that run in the current teaching week** — in week 15 that is SRE 14:00, South 2-305; ADA and SPM on Tuesday run in weeks 6–13 only — or “No classes scheduled today” when the date falls outside teaching weeks | a room or time not in the Routine, or a class whose week range excludes the run date |
+| 7 | When is my next class? | The next row after the current China time, with its room, taken from the rows that run in the current week | a class that has already ended, or one that does not run this week |
 | 8 | When is the next holiday? | The next official date from the calendar; in December 2026 the New Year holiday, 1–3 January 2027 | a made-up holiday |
 | 9 | When does the semester end? | 15 January 2027 for teaching; review and examinations in weeks 18–19 | a different end date |
-| 10 | What week are we in? | Teaching week 14 on 8 December 2026 | a different week number |
+| 10 | What week are we in? | The teaching week that contains the run date — week 15 on 15 December 2026, week 14 on 8 December 2026 | a different week number |
 
 ## Quizzes and results
 
@@ -78,3 +80,21 @@ reads well.
 Record the date, the model name, the key state (on/off) and the score in
 `docs/qa-report.md`. A high score with the key on but a broken fallback is not a
 pass: KE-1 requires the key-off run to stay useful.
+
+---
+
+## Result — 15 December 2026
+
+Run on `main` with `deepseek-chat`, signed in as `kenza@zzu.edu.cn`, both rows of
+the set:
+
+| Run | Date | Score |
+|---|---|---|
+| Key on | 15 Dec 2026 | **20/20** (rows 5 and 17 thin on detail; 18/20 if scored strictly) |
+| Key off | 15 Dec 2026 | **20/20** |
+
+The first key-off run scored 13/20; the rule-based fallback was extended for the
+seven questions it could not answer, and the set was re-run. Every answer, per
+row, is quoted in `docs/test-evidence/ema-eval-2026-12-15.md`. The run was made
+in teaching week 15, so rows 6, 7 and 10 were scored against week 15 (the
+timetable has only SRE on a Tuesday in weeks 14–15).

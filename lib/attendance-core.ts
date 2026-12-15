@@ -59,6 +59,19 @@ export function sessionsToRecover(attended: number, held: number) {
   return Math.max(1, Math.ceil((0.75 * held - attended) / 0.25));
 }
 
+/**
+ * How many more sessions may be missed before the student drops below 75 %,
+ * assuming every future session is otherwise attended. Zero means "none": a
+ * student already below the line has no free absence left.
+ */
+export function absencesAllowed(attended: number, held: number) {
+  if (!Number.isFinite(attended) || !Number.isFinite(held) || held <= 0) {
+    return 0;
+  }
+  if (isBelowThreshold(attended, held)) return 0;
+  return Math.max(0, Math.floor(attended / 0.75 - held));
+}
+
 /** The instant a session stops accepting student codes, in ISO form. */
 export function checkinClosesAt(
   startsAt: string | Date,

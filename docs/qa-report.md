@@ -14,7 +14,7 @@ not a green live run.
 | Check | Command | Result |
 |---|---|---|
 | Type check | `npm run typecheck` | **PASS** — 0 errors |
-| Unit tests | `npm test` | **PASS** — 78 tests, 7 files (re-run 15 Dec 2026) |
+| Unit tests | `npm test` | **PASS** — 83 tests, 7 files (re-run 15 Dec 2026) |
 | Production build | `npm run build` | **PASS** — every route compiles |
 | Migration text assertions | `tests/migration.test.ts` | **PASS** — indexes, policies, security-definer functions |
 | Upload rules | `tests/uploads.test.ts` | **PASS** — type, size, magic bytes, safe names |
@@ -146,13 +146,43 @@ in this run.
 | Gate | Status |
 |---|---|
 | `npm run typecheck` | PASS |
-| `npm test` | PASS (78, 7 files, 15 Dec) |
+| `npm test` | PASS (83, 7 files, 15 Dec) |
 | `npm run build` | PASS |
 | Migration files present and idempotent | PASS |
 | Live role test (student → `/faculty`) | Pending live credentials |
 | Live signed-URL expiry | Pending live credentials |
-| AI key-on and key-off evaluation | Pending key |
+| AI key-on and key-off evaluation | **Done 15 Dec** — 20/20 with the key, 20/20 with it removed (`docs/test-evidence/ema-eval-2026-12-15.md`) |
 | Second-person review | Pending PR review |
+| Attendance code end to end (ST-04) | **Done 15 Dec on the local build** — `docs/test-evidence/st04-live-code-2026-12-15.md`; repeat on the deployed domain over mobile data |
+| Row-level isolation, 22 checks | **Done 15 Dec** — 22 passed, 0 failed, 0 skipped (`docs/test-evidence/rls-fixture-2026-12-15.md`) |
 
 The build is ready to hand to NK for integration. The live run is the release
 gate, not the build.
+
+---
+
+## 7. Executed after this report — 15 December 2026
+
+Everything below was run by the Project Manager on `main` at `74a908f`, against
+the live Supabase project, from the local build. The deployed domain could not be
+reached from this network (DNS block, section 5), so each item still owes one
+repeat on mobile data.
+
+| What | Result | Evidence |
+|---|---|---|
+| Unit tests | **83 passed, 7 files** (5 new tests for the absence-margin rule) | `npm test` |
+| Row-level isolation, 22 checks | **22 passed, 0 failed, 0 skipped** | `docs/test-evidence/rls-fixture-2026-12-15.md` |
+| ST-04 live attendance code | **PASS** — faculty opens a session, student's code accepted, roster shows present; session deleted, 50/100/75 % restored | `docs/test-evidence/st04-live-code-2026-12-15.md` |
+| EMA 20-question set | **20/20 with the key, 20/20 without** | `docs/test-evidence/ema-eval-2026-12-15.md` |
+| ID sign-in (`202480090129`, `ZZU-SE-001`) | **PASS** — roll and staff numbers resolve; wrong password refused | `docs/test-evidence/id-signin-and-clock-2026-12-15.md` |
+| Header clock | **PASS** — no `--:--` in the server HTML or the header | same file |
+
+### Defects found and fixed in this round
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 19 | High | A session seeded as `open` on 1 December still blocked the teacher's console — “a session is already open” with no way to start one, so the attendance code could not be demonstrated at all | `db/seed.sql` no longer seeds an open session; the existing row was set to `scheduled`, which moves no percentage |
+| 20 | High | A staff number typed at sign-in was lower-cased before the lookup, so `ZZU-SE-001` never matched and every teacher saw “ID or password is incorrect” | `app/login/actions.ts` keeps the typed value for the ID lookup and matches case-insensitively, escaping LIKE wildcards |
+| 21 | Medium | EMA's no-key fallback answered 7 of the 20 evaluation questions with “I could not verify that”, and answered “when are the exams” with the quiz rule | Fallback rules extended in `app/student/ema/actions.ts`; `absencesAllowed()` added to `lib/attendance-core.ts` with five tests |
+| 22 | Low | The alerts header said “1 alerts” | Singular key added | 
+| 23 | Low | The header clock printed `--:-- CST` for the first seconds of every page | `components/ChinaClock.tsx` starts from the render instant |
