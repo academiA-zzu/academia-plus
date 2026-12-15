@@ -13,17 +13,17 @@ a password in this file (the repository is public).
 
 ## 1. Sign in
 
-![The welcome screen: the wordmark, nothing else](test-evidence/user-guide/01-welcome.png)
+![The welcome screen: the wordmark, nothing else](user-guide/01-signin.jpg)
 
 *Figure 1.1 — the welcome screen. The whole wordmark is the door; there is no
 menu and no button to look for.*
 
-![The sign-in: university list on the left, the student credential step on the right](test-evidence/user-guide/02-signin.png)
+![The sign-in: university list on the left, the student credential step on the right](user-guide/02-signin.jpg)
 
 *Figure 1.2 — Zhengzhou University chosen and the role set to Student. The
 breadcrumb reads University, Role, School, Sign in.*
 
-![Faculty choose their school before signing in](test-evidence/user-guide/03-signin-school.png)
+![Faculty choose their school before signing in](user-guide/02b-signin-school.jpg)
 
 *Figure 1.3 — the faculty school step: 38 schools with a search box.*
 
@@ -53,12 +53,12 @@ configured there before a real email arrives.
 
 ## 2. Take attendance (faculty)
 
-![The Attendance page: the open session, the Start a session form, recent sessions](test-evidence/user-guide/04-faculty-attendance.png)
+![The Attendance page: the open session, the Start a session form, recent sessions](user-guide/03-attendance.jpg)
 
 *Figure 2.1 — Attendance. A session is already open, so the page says so; the
 Start a session form is below it.*
 
-![The session roster: on roster, present, absent, unmarked, and the correction buttons](test-evidence/user-guide/05-faculty-roster.png)
+![The session roster: on roster, present, absent, unmarked, and the correction buttons](user-guide/04-attendance-roster.jpg)
 
 *Figure 2.2 — the session console. The counts are read from stored rows; every
 correction is written to `audit_log`.*
@@ -90,12 +90,12 @@ shows the percentage and turns red below 75 %.
 
 ## 3. Publish a notice (faculty)
 
-![The notice composer with the generated key points box, and a published notice with its read count](test-evidence/user-guide/06-faculty-notice-composer.png)
+![The notice composer with the generated key points box, and a published notice with its read count](user-guide/05-notice.jpg)
 
 *Figure 3.1 — Notices: one published notice with its read count, and the composer
 below it.*
 
-![Read receipts: who has not read the notice yet, and who read it and when](test-evidence/user-guide/07-faculty-read-receipts.png)
+![Read receipts: who has not read the notice yet, and who read it and when](user-guide/06-notice-read.jpg)
 
 *Figure 3.2 — the read-receipt page for one notice: unread students by name, then
 the read times.*
@@ -124,7 +124,7 @@ automatically.
 
 ## 4. Submit leave (student) and review it (faculty)
 
-**[SHOT 4.1 — still to take: the student leave form with a file attached]**
+**[07-leave-form.jpg — still to take: the student leave form with the file attached]**
 
 **Student**
 
@@ -145,7 +145,7 @@ URL that expires in 60 seconds.
 
 **Faculty**
 
-![The leave review page: three requests waiting, each with the dates, the reason and a Decision box](test-evidence/user-guide/08-faculty-leave-review.png)
+![The leave review page: three requests waiting, each with the dates, the reason and a Decision box](user-guide/08-leave-review.jpg)
 
 *Figure 4.2 — Leave. The waiting requests carry the dates, the class or “No
 class”, the reason and a decision box; the decided list is at the bottom.*
@@ -165,7 +165,7 @@ class”, the reason and a decision box; the decided list is at the bottom.*
 
 ## 5. Verify an activity (faculty) and see it on the dashboard (student)
 
-**[SHOT 5.1 — still to take: the student activity form]**
+**[09-activity-form.jpg — still to take: the student activity form]**
 
 **Student**
 
@@ -178,7 +178,7 @@ class”, the reason and a decision box; the decided list is at the bottom.*
 
 **Faculty**
 
-![The activity queue: one record waiting, with the description and a Verify button](test-evidence/user-guide/10-faculty-activities.png)
+![The activity queue: one record waiting, with the description and a Verify button](user-guide/10-activity.jpg)
 
 *Figure 5.2 — Activities. The queue shows only students in your classes, with the
 description, the date and one verify button.*
