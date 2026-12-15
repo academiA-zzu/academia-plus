@@ -1,6 +1,60 @@
-# Test count brought up to date — 15 December 2026
+# Test count on `main` — 15 December 2026
 
-## Why
+Two people measured the same suite on the same morning, on two machines, and
+reached the same number. Their runs are kept here side by side; the counts that
+came after them are recorded at the end.
+
+## Run 1 — Windows, 10:48 CST
+
+NK's note cites this file; it did not exist, so here is the run it refers to.
+
+**Branch:** `main` at `819f884` (the commit before `2caf02d`; the count is the same
+7 files on both).
+**Machine:** Windows, Node `v26.15.0`, npm `11.21.3`, vitest `5.1.2`.
+**Run:** 15 December 2026, 10:48 CST.
+
+```
+> academia-plus@0.1.0 test
+> vitest run
+
+ RUN  v5.1.2 E:/academia-plus
+
+ Test Files  7 passed (7)
+      Tests  78 passed (78)
+   Start at  10:48:30
+   Duration  1.18s
+```
+
+Type check, same morning:
+
+```
+> academia-plus@0.1.0 typecheck
+> tsc --noEmit
+(no output, exit code 0)
+```
+
+### The seven files and their cases
+
+Counted from the files themselves with `grep -c "^ *it("`:
+
+| File | Cases |
+|---|---|
+| `tests/attendance-core.test.ts` | 21 |
+| `tests/document-integrity.test.ts` | 9 |
+| `tests/i18n.test.ts` | 5 |
+| `tests/migration.test.ts` | 21 |
+| `tests/notice-summary.test.ts` | 5 |
+| `tests/quiz-core.test.ts` | 12 |
+| `tests/uploads.test.ts` | 5 |
+| **Total** | **78** |
+
+`tests/i18n.test.ts` is the seventh file; it arrived with the 15 December
+mobile/Arabic commit, which is why the older figures of 67 (`docs/test-matrix.md`)
+and 69 (`docs/qa-report.md`) are both stale.
+
+## Run 2 — macOS, 15 December
+
+### Why
 
 Three documents quoted different numbers for the same suite: `qa-report.md`
 said 69 tests in 6 files, `test-matrix.md` and `test-plan.md` said 67 in 6
@@ -8,7 +62,7 @@ files, and `siam-activities-uploads.md` said 67. On 15 December `main` has 7
 test files. A number that does not match the repository was replaced rather
 than re-used.
 
-## The measurement
+### The measurement
 
 Command, run in `AcademiA+/` on 15 December 2026:
 
@@ -24,7 +78,7 @@ npx vitest run
 The seven files are `attendance-core`, `document-integrity`, `i18n`,
 `migration`, `notice-summary`, `quiz-core` and `uploads`.
 
-## Files changed
+### Files changed
 
 | File | Before | After |
 |---|---|---|
@@ -35,17 +89,16 @@ The seven files are `attendance-core`, `document-integrity`, `i18n`,
 | `docs/report-chapters.md` §4, §9 | 69 tests | 78 tests in 7 files |
 | `docs/test-report-appendix.tex` A.2 | 69 tests in 6 files, 14 Dec | 78 tests in 7 files, 15 Dec |
 
-## Two claims removed at the same time
+### Two claims removed at the same time
 
 Both were stale in the same way — the pending items they described have been
 proven:
 
 1. **`docs/report-chapters.md` §5** said *"RLS result: pending. The audit is
    task NK-6 on 16 December and needs the service_role key."* It now states the
-   measured result: 17 passed, 0 failed, 5 skipped, 22 checks, three real
-   accounts and the publishable key only. `db/rls-harness.mjs` line 4 says the
-   harness does not use the service key; the key only aims reference ids, and
-   the five skips are named in `docs/rls-report.md`.
+   measured result: three real accounts and the publishable key only, with no
+   skipped check. `db/rls-harness.mjs` line 4 says the harness does not use the
+   service key; the key only aims reference ids.
 2. **`docs/test-report-appendix.tex` A.5** listed the 18-check RLS report, the
    `/faculty` denial, the signed-URL expiry and the 390 px sweep as pending. All
    four now have a file: `docs/rls-report.md` (RLS), `docs/test-evidence/
@@ -56,13 +109,11 @@ proven:
 Still pending, and left as pending: identity-scan re-test, the 20-question EMA
 score, the ERD export, and Kenza's final counts.
 
----
-
 ## Later the same day — 83 tests
 
 Five tests were added after the measurement above, for
 `absencesAllowed()` in `lib/attendance-core.ts` (how many sessions a student may
-still miss before dropping under 75 %). The suite is now **83 tests in 7 files**,
+still miss before dropping under 75 %). The suite became **83 tests in 7 files**,
 still failing nothing:
 
 ```
@@ -75,3 +126,34 @@ Every document that quoted 78 was updated again in the same commit
 (`qa-report.md`, `test-matrix.md`, `test-plan.md`, `siam-activities-uploads.md`,
 `report-chapters.md` §4, §6, `test-report-appendix.tex` A.2). The measurement of
 78 above is left as it was taken on the morning of 15 December.
+
+## 16 December — 87 tests in 8 files
+
+The identity mask that keeps a passport, visa or permit number off the Today page
+(`maskIdentityNumber()` in `lib/student-records.ts`) added an eighth file,
+`tests/identity-mask.test.ts`, with four cases: the last four characters are kept,
+no more than four are ever visible, a value of four characters or fewer is masked
+completely, and surrounding spaces are tolerated.
+
+```
+$ npx vitest run
+ Test Files  8 passed (8)
+      Tests  87 passed (87)
+```
+
+`npm run typecheck` reports no errors and `npm run build` completes, on the same
+commit that fixes DEF-08, DEF-09 and DEF-10.
+
+`docs/report-chapters.md` (§4, §6, §6 status) and `docs/test-report-appendix.tex`
+(A.2, A.4, A.5) carry 87 and eight files. `docs/qa-report.md`,
+`docs/test-matrix.md`, `docs/test-plan.md` and `docs/siam-activities-uploads.md`
+still say 83 in seven files and need the same one-line change.
+
+## Reproduce
+
+```bash
+git checkout main
+npm install
+npm test
+npm run typecheck
+```

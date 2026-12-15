@@ -3,27 +3,46 @@
 **Owner:** Siam · **Task:** SI-6
 
 A five-page guide for someone who has never opened the system. Each page is one
-job. Screenshots marked **[SHOT n.n]** are taken by Siam on the live site; none are
-invented. For a demonstration ask the team lead for a demo account and its password; never
-use a real student's credentials, and never write a password in this file (the
-repository is public).
+job. Every screenshot is taken on the live site; none are invented. Student
+numbers are blurred in the pictures — the product itself shows them to the
+student and to their own teacher. For a demonstration ask the team lead for a demo
+account and its password; never use a real student's credentials, and never write
+a password in this file (the repository is public).
 
 ---
 
 ## 1. Sign in
 
-**[SHOT 1.1]** · **[SHOT 1.2]** (screenshots to add)
+![The welcome screen: the wordmark, nothing else](user-guide/01-signin.jpg)
+
+*Figure 1.1 — the welcome screen. The whole wordmark is the door; there is no
+menu and no button to look for.*
+
+![The sign-in: university list on the left, the student credential step on the right](user-guide/02-signin.jpg)
+
+*Figure 1.2 — Zhengzhou University chosen and the role set to Student. The
+breadcrumb reads University, Role, School, Sign in.*
+
+![Faculty choose their school before signing in](user-guide/02b-signin-school.jpg)
+
+*Figure 1.3 — the faculty school step: 38 schools with a search box.*
 
 1. Open the live address. The welcome screen shows only the wordmark.
-2. Click the wordmark to reach `/signin`.
-3. On the left, choose **Zhengzhou University**.
+2. Click the wordmark (the page calls it **Enter AcademiA+**). The sign-in opens.
+   Typing `/signin` on its own returns to the welcome screen by design, so use
+   the wordmark.
+3. On the left, choose **Zhengzhou University**. The search box filters the list,
+   and each row shows the address the account must end in (`@zzu.edu.cn`).
 4. On the right, choose **Student**, **Faculty** or **Administrator**. This button
    is a shortcut, not a permission: the server reads the role from the database.
 5. Faculty only: choose your school (for example School of International Education).
-6. Enter your university email (`@zzu.edu.cn`) and password. **Show** lets you check
-   what you typed. Press **Sign in / Log in**.
+   There are 38 schools and the same search box filters them.
+6. Enter your university email (`@zzu.edu.cn`) or the student number the
+   administrator registered for you, then your password. **Show** lets you check
+   what you typed. Press **Sign in / Log in**. There is no public sign-up: the
+   account is created by the administrator.
 7. You land on the dashboard for your role. A guest who opens `/student`,
-   `/faculty` or `/admin` without signing in is sent back to `/signin`.
+   `/faculty` or `/admin` without signing in is sent back to the sign-in.
 
 If the password is wrong, the form says so without revealing whether the email
 exists. **Forgot password** sends a one-time Supabase link; its expiry is set in
@@ -34,7 +53,15 @@ configured there before a real email arrives.
 
 ## 2. Take attendance (faculty)
 
-**[SHOT 2.1]** · **[SHOT 2.2]** (screenshots to add)
+![The Attendance page: the open session, the Start a session form, recent sessions](user-guide/03-attendance.jpg)
+
+*Figure 2.1 — Attendance. A session is already open, so the page says so; the
+Start a session form is below it.*
+
+![The session roster: on roster, present, absent, unmarked, and the correction buttons](user-guide/04-attendance-roster.jpg)
+
+*Figure 2.2 — the session console. The counts are read from stored rows; every
+correction is written to `audit_log`.*
 
 1. Sign in and open **Attendance**.
 2. In **Start a session** choose the class and type a topic. The location tickbox is
@@ -63,7 +90,15 @@ shows the percentage and turns red below 75 %.
 
 ## 3. Publish a notice (faculty)
 
-**[SHOT 3.1]** · **[SHOT 3.2]** (screenshots to add)
+![The notice composer with the generated key points box, and a published notice with its read count](user-guide/05-notice.jpg)
+
+*Figure 3.1 — Notices: one published notice with its read count, and the composer
+below it.*
+
+![Read receipts: who has not read the notice yet, and who read it and when](user-guide/06-notice-read.jpg)
+
+*Figure 3.2 — the read-receipt page for one notice: unread students by name, then
+the read times.*
 
 1. Open **Notices**.
 2. Choose the class, write a title and the notice.
@@ -89,7 +124,13 @@ automatically.
 
 ## 4. Submit leave (student) and review it (faculty)
 
-**[SHOT 4.1]** · **[SHOT 4.2]** (screenshots to add)
+![The student leave form, filled in with a medical request and the evidence file attached](user-guide/07-leave-form.jpg)
+
+*Figure 4.1 — Leave. The type, the class, the from/to dates, the reason and the attached evidence, before the request is sent.*
+
+![The same page after Submit: the green confirmation and the request listed as Pending, with the evidence and a Withdraw button](user-guide/07b-leave-submitted.jpg)
+
+*Figure 4.2 — Leave. The confirmation after Submit and the request in “Your requests” as Pending, carrying the attached file name and a Withdraw button.*
 
 **Student**
 
@@ -110,6 +151,11 @@ URL that expires in 60 seconds.
 
 **Faculty**
 
+![The leave review page: three requests waiting, each with the dates, the reason and a Decision box](user-guide/08-leave-review.jpg)
+
+*Figure 4.3 — Leave. The waiting requests carry the dates, the class or “No
+class”, the reason and a decision box; the decided list is at the bottom.*
+
 1. Open **Leave**. Pending requests are at the top.
 2. Open the attachment. The pre-check card shows a risk score and every reason:
    the same file uploaded before, an editor in the PDF metadata, a date outside
@@ -125,7 +171,10 @@ URL that expires in 60 seconds.
 
 ## 5. Verify an activity (faculty) and see it on the dashboard (student)
 
-**[SHOT 5.1]** · **[SHOT 5.2]** (screenshots to add)
+![The student activity form: title, category, date, role, description and the evidence file](user-guide/09-activity-form.jpg)
+
+*Figure 5.1 — Activities. One record with its evidence, filled in but not yet added; a teacher
+verifies the record after it is sent.*
 
 **Student**
 
@@ -137,6 +186,11 @@ URL that expires in 60 seconds.
    withdrawn.
 
 **Faculty**
+
+![The activity queue: one record waiting, with the description and a Verify button](user-guide/10-activity.jpg)
+
+*Figure 5.2 — Activities. The queue shows only students in your classes, with the
+description, the date and one verify button.*
 
 1. Open **Activities**. The pending queue lists only students in your classes.
 2. Read the description and open the evidence through the signed-URL route.
