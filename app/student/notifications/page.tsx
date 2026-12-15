@@ -44,7 +44,10 @@ export default async function NotificationsPage() {
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <p className="text-[11px] text-[#64748b]">
-            {t("{n} alerts", { n: notifications?.length ?? 0 })}
+            {t(
+              (notifications?.length ?? 0) === 1 ? "{n} alert" : "{n} alerts",
+              { n: notifications?.length ?? 0 },
+            )}
           </p>
           {unread > 0 ? (
             <Badge tone="info">{t("{n} unread", { n: unread })}</Badge>

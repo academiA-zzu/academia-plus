@@ -1649,6 +1649,12 @@ const phrases: Record<string, Translation> = {
     ar: "قرارات الإجازة ومواعيد الاختبارات وتحذيرات الحضور في مكان واحد.",
     fr: "Décisions de congé, échéances de quiz et avertissements de présence au même endroit.",
   },
+  "{n} alert": {
+    zh: "{n} 条提醒",
+    bn: "{n}টি সতর্কতা",
+    ar: "{n} تنبيه",
+    fr: "{n} alerte",
+  },
   "{n} alerts": {
     zh: "{n} 条提醒",
     bn: "{n}টি সতর্কতা",
