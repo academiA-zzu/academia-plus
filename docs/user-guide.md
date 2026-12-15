@@ -12,18 +12,36 @@ repository is public).
 
 ## 1. Sign in
 
-**[SHOT 1.1]** · **[SHOT 1.2]** (screenshots to add)
+![The welcome screen: the wordmark, nothing else](test-evidence/user-guide/01-welcome.png)
+
+*Figure 1.1 — the welcome screen. The whole wordmark is the door; there is no
+menu and no button to look for.*
+
+![The sign-in: university list on the left, the student credential step on the right](test-evidence/user-guide/02-signin.png)
+
+*Figure 1.2 — Zhengzhou University chosen and the role set to Student. The
+breadcrumb reads University, Role, School, Sign in.*
+
+![Faculty choose their school before signing in](test-evidence/user-guide/03-signin-school.png)
+
+*Figure 1.3 — the faculty school step: 38 schools with a search box.*
 
 1. Open the live address. The welcome screen shows only the wordmark.
-2. Click the wordmark to reach `/signin`.
-3. On the left, choose **Zhengzhou University**.
+2. Click the wordmark (the page calls it **Enter AcademiA+**). The sign-in opens.
+   Typing `/signin` on its own returns to the welcome screen by design, so use
+   the wordmark.
+3. On the left, choose **Zhengzhou University**. The search box filters the list,
+   and each row shows the address the account must end in (`@zzu.edu.cn`).
 4. On the right, choose **Student**, **Faculty** or **Administrator**. This button
    is a shortcut, not a permission: the server reads the role from the database.
 5. Faculty only: choose your school (for example School of International Education).
-6. Enter your university email (`@zzu.edu.cn`) and password. **Show** lets you check
-   what you typed. Press **Sign in / Log in**.
+   There are 38 schools and the same search box filters them.
+6. Enter your university email (`@zzu.edu.cn`) or the student number the
+   administrator registered for you, then your password. **Show** lets you check
+   what you typed. Press **Sign in / Log in**. There is no public sign-up: the
+   account is created by the administrator.
 7. You land on the dashboard for your role. A guest who opens `/student`,
-   `/faculty` or `/admin` without signing in is sent back to `/signin`.
+   `/faculty` or `/admin` without signing in is sent back to the sign-in.
 
 If the password is wrong, the form says so without revealing whether the email
 exists. **Forgot password** sends a one-time Supabase link; its expiry is set in
