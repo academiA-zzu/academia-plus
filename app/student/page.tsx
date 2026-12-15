@@ -213,7 +213,7 @@ export default async function StudentPage() {
         }))}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         {next ? (
           <NextClassCountdown
             name={next.classes?.name ?? "Class"}
@@ -445,7 +445,7 @@ export default async function StudentPage() {
         ))}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <Card
           title={t("Today at Zhengzhou")}
           action={<Badge tone="info">{t("Week {n}", { n: week })}</Badge>}

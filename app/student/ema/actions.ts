@@ -9,6 +9,7 @@ import {
   formatChina,
   semesterWeek,
   todayClasses,
+  upcomingClasses,
   type ScheduleRow,
 } from "@/lib/student";
 import {
@@ -69,8 +70,44 @@ export async function askEma(question: string) {
   const { data: attempts } = await supabase
     .from("quiz_attempts")
     .select("quiz_id, score, submitted_at")
-    .eq("student_id", user.id);
-  const attempted = new Map((attempts ?? []).map((a) => [a.quiz_id, a]));
+    .eq("student_id", user.id)
+    .order("submitted_at", { ascending: false });
+  // One row per quiz: the most recent submission is the one a student means
+  // when they ask what they scored.
+  const attempted = new Map<
+    string,
+    { quiz_id: string; score: number | null; submitted_at: string | null }
+  >();
+  for (const attempt of attempts ?? []) {
+    if (!attempted.has(attempt.quiz_id)) attempted.set(attempt.quiz_id, attempt);
+  }
+  const attemptIds = [...attempted.keys()];
+  const { data: attemptedQuizzes } = attemptIds.length
+    ? await supabase
+        .from("quizzes")
+        .select("id, title, total_marks")
+        .in("id", attemptIds)
+    : { data: [] as { id: string; title: string; total_marks: number | null }[] };
+  const attemptsInOrder = (attemptedQuizzes ?? [])
+    .map((quiz) => ({ quiz, attempt: attempted.get(quiz.id) }))
+    .sort((a, b) =>
+      (b.attempt?.submitted_at ?? "").localeCompare(
+        a.attempt?.submitted_at ?? "",
+      ),
+    );
+  const attemptText = attemptsInOrder.length
+    ? attemptsInOrder
+        .map(
+          ({ quiz, attempt }) =>
+            `${quiz.title}: scored ${attempt?.score ?? "not recorded"}${
+              quiz.total_marks ? ` of ${quiz.total_marks}` : ""
+            }${attempt?.submitted_at ? `, submitted ${formatChina(attempt.submitted_at, { day: "numeric", month: "short" })}` : ""}`,
+        )
+        .join("\n- ")
+    : "No quiz attempt recorded.";
+  const latestAttemptLine = attemptsInOrder.length
+    ? attemptText.split("\n- ")[0]
+    : null;
 
   const attendance =
     stats?.percentage == null
@@ -104,6 +141,17 @@ export async function askEma(question: string) {
           )
           .join("\n- ");
 
+  // "When is my next class?" means the next class that has not started yet,
+  // not the first row of today's list. A class already in progress is named
+  // separately, so the two answers can never be confused.
+  const upcoming = upcomingClasses(zzuSchedule as ScheduleRow[], now);
+  const liveNow = upcoming.find((c) => c.start <= now && c.end >= now) ?? null;
+  const nextAfterNow =
+    upcoming.find((c) => c.start.getTime() > now.getTime()) ?? null;
+  const nextText = nextAfterNow
+    ? `${nextAfterNow.classes?.code} ${nextAfterNow.classes?.name} on ${formatChina(nextAfterNow.start, { weekday: "long", day: "numeric", month: "long" })} at ${nextAfterNow.start_time.slice(0, 5)}–${nextAfterNow.end_time.slice(0, 5)}, room ${nextAfterNow.room ?? "TBA"}`
+    : "No further class in the next eight days.";
+
   const events = zzuCalendar
     .map(
       (e) => `${e.title}: ${e.starts_on}${e.ends_on ? ` to ${e.ends_on}` : ""}`,
@@ -121,6 +169,7 @@ export async function askEma(question: string) {
 China Standard Time right now: ${nowText} (teaching week ${week}).
 Today's classes:
 - ${todayText}
+Next class after this moment: ${nextText}${liveNow ? ` (${liveNow.classes?.code} is in progress now and ends at ${liveNow.end_time.slice(0, 5)}.)` : ""}
 Official academic calendar:
 - ${events}
 Programme: ${zzuCoursePlan.programme}, ${zzuRequiredCredits} required credits, ${zzuPassedCredits} completed, ${zzuTakingCredits} in progress. Currently in semester 5 of 8.
@@ -167,6 +216,8 @@ Guide the student step by step to these pages when they ask how to download a ce
 - ${leaveText}
 - Quizzes and exams:
 - ${quizText}
+- Quiz attempts:
+- ${attemptText}
 
 Official university information:
 ${universityContext}
@@ -236,7 +287,13 @@ Student question: ${effectiveQuestion}`,
   if (/attach|upload|file|pdf|jpeg|png/.test(q)) {
     return "A request takes one file: PDF, JPEG or PNG, up to 10 MB. It is stored privately and opens through a link that expires after 60 seconds, so nothing is public. Download the form from /forms/leave-request.pdf, sign it, then upload it on the Leave page.";
   }
-  if (/next class|today.*class|class.*today|timetable|routine/.test(q)) {
+  if (/next (class|lecture|lesson)|when.*(class|lecture)|upcoming class/.test(q)) {
+    if (!nextAfterNow) {
+      return `No class is scheduled in the next eight days. Today is teaching week ${week}; the Routine page shows the full week and the countdown.`;
+    }
+    return `Your next class is ${nextAfterNow.classes?.code} ${nextAfterNow.classes?.name} on ${formatChina(nextAfterNow.start, { weekday: "long", day: "numeric", month: "long" })} at ${nextAfterNow.start_time.slice(0, 5)}–${nextAfterNow.end_time.slice(0, 5)}, room ${nextAfterNow.room ?? "TBA"}.${liveNow ? ` ${liveNow.classes?.code} is in progress now and ends at ${liveNow.end_time.slice(0, 5)}.` : ""} The Routine page has the same class with a countdown.`;
+  }
+  if (/today.*class|class.*today|timetable|routine/.test(q)) {
     if (today.length === 0) {
       return `There are no classes scheduled for today. Your full week is on the Routine page, and the next class appears at the top with a countdown. (Teaching week ${week}.)`;
     }
@@ -277,6 +334,17 @@ Student question: ${effectiveQuestion}`,
   // answer "when are the exams" with "no quiz is open".
   if (/exam|examination/.test(q)) {
     return "Review and examinations are in weeks 18–19, 4–15 January 2027 — the window in the official calendar. Your own exam dates and rooms come from your course teachers or the Notices page; I cannot verify those, and teaching runs until 15 January 2027.";
+  }
+  // "What did I score?" is about the student's own attempts, not about which
+  // quiz is open, so it is answered before the general quiz rule.
+  if (
+    /quiz|test/.test(q) &&
+    /score|scored|mark|marks|grade|result|got|last/.test(q)
+  ) {
+    if (!latestAttemptLine) {
+      return "No quiz attempt is recorded for you yet, so there is no score to report. The Quiz & exam page lists every quiz your teachers publish, and the stored score appears there after you submit.";
+    }
+    return `${latestAttemptLine}. ${attemptsInOrder.length > 1 ? `You have ${attemptsInOrder.length} quiz attempts in total; the Quiz & exam page lists the rest.` : "That is the score stored on your account."}`;
   }
   if (/quiz|test/.test(q)) {
     return (quizzes ?? []).length
