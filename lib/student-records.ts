@@ -145,3 +145,16 @@ export function kindLabel(kind: DocumentKind) {
       return "Document";
   }
 }
+
+/**
+ * A passport, visa or permit number is shown in full only on Profile. Anywhere
+ * a screen can be shared or photographed, keep the last four characters and
+ * mask the rest, so "NO8049275" reads "•••••9275" and still proves which
+ * document the row is about.
+ */
+export function maskIdentityNumber(value: string) {
+  const clean = value.trim();
+  if (clean.length <= 4) return "•".repeat(clean.length);
+  return `${"•".repeat(Math.min(clean.length - 4, 6))}${clean.slice(-4)}`;
+}
+

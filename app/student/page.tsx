@@ -33,6 +33,7 @@ import {
   getStudentDocuments,
   programmeLabel,
   kindLabel,
+  maskIdentityNumber,
 } from "@/lib/student-records";
 import {
   expiringDocuments,
@@ -338,7 +339,9 @@ export default async function StudentPage() {
                     {t("Passport")}
                   </p>
                   <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
-                    {passport?.extract.number ?? t("Not on file")}
+                    {passport?.extract.number
+                      ? maskIdentityNumber(passport.extract.number)
+                      : t("Not on file")}
                   </p>
                   <p className="mt-0.5 text-[11.5px] text-[#64748b]">
                     {passport?.extract.expires_on
@@ -357,14 +360,18 @@ export default async function StudentPage() {
                   </p>
                   <p className="mt-1 text-[14px] font-semibold text-[#0f172a]">
                     {visa
-                      ? `${visa.extract.category ?? t("Visa")} · ${visa.extract.number ?? ""}`
+                      ? `${visa.extract.category ?? t("Visa")} · ${
+                          visa.extract.number
+                            ? maskIdentityNumber(visa.extract.number)
+                            : ""
+                        }`
                       : permit
                         ? t("Residence permit on file")
                         : t("Not on file")}
                   </p>
                   <p className="mt-0.5 text-[11.5px] text-[#64748b]">
                     {permit
-                      ? `${permit.extract.number ?? t("Permit")} · ${t("valid until")} ${permit.extract.expires_on ?? "—"}`
+                      ? `${permit.extract.number ? maskIdentityNumber(permit.extract.number) : t("Permit")} · ${t("valid until")} ${permit.extract.expires_on ?? "—"}`
                       : visa
                         ? t("Residence permit not on file")
                         : t("Add your visa or residence permit")}
