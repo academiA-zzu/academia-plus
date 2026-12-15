@@ -1,5 +1,6 @@
 % Test-report appendix for AcademiA+ (WBS 1.4.2.4)
-% Source: docs/qa-report.md on main (dc28c97), checked 14 Dec 2026.
+% Source: main (819f884), checked 15 Dec 2026; docs/rls-report.md, docs/rls-sweep.md,
+% docs/security-audit.md and docs/test-evidence/ for the rows marked Pass.
 % Rows marked "Pending" stay pending until Kenza's final log arrives.
 \section*{Appendix A: Test Report}
 \addcontentsline{toc}{section}{Appendix A: Test Report}
@@ -16,9 +17,9 @@ EMA quality is scored on 20 questions in \texttt{docs/ai-evaluation.md}.
 \toprule
 Check & Result & Date \\
 \midrule
-Type check (\texttt{npm run typecheck}) & Pass, 0 errors & 14 Dec 2026 \\
-Unit tests (\texttt{npm test}) & Pass, 83 tests in 7 files & 15 Dec 2026 \\
-Production build & Pass (QA report; PM re-run) & 8 and 14 Dec 2026 \\
+Type check (\texttt{npm run typecheck}) & Pass, 0 errors & 15 Dec 2026 \\
+Unit tests (\texttt{npm test}) & Pass, 87 tests in 8 files & 16 Dec 2026 \\
+Production build & Pass (QA report; PM re-run) & 8, 14 and 16 Dec 2026 \\
 \bottomrule
 \end{tabular}
 \caption{Automated checks on the \texttt{main} branch.}
@@ -57,7 +58,22 @@ cleared form and the confirmation, and of the pending request card.
 Thirteen defects were recorded in the 8 December cycle and marked fixed
 (Table~\ref{tab:defects}); the storage-policy defect from the live run is fixed and applied
 on the live project; the leave upload re-test passed on 14 December and the identity
-scan re-test is pending.
+scan re-test is pending. The 15 December commit fixes four findings from the first
+live QA run: DEF-04 (the routine page scrolled sideways at 390\,px), DEF-05
+(labels that stayed English), DEF-06 (Arabic word order and the floating button)
+and observation OBS-02 (``1 courses''). Each is measured before and after in
+\texttt{docs/test-evidence/mobile-and-rtl-2026-12-15.md}; their severities are not
+added to Table~\ref{tab:defects} until Kenza's final report is in.
+
+The third live QA run, also on 15 December, found three more: DEF-08 (the Today
+page scrolled sideways at 390\,px while a class was in progress), DEF-09 (the
+assistant named a class that had already started as the next one) and DEF-10
+(it could not report a quiz score). All three are fixed in the 16 December
+commit and measured: the Today page went from a document width of 432\,px to
+390\,px with no element past the edge, and the assistant now answers from a
+``next class after this moment'' line and from the stored attempt. That commit
+also stops the Today page printing a complete passport, visa or residence permit
+number: the last four characters remain and Profile keeps the full value.
 
 \begin{table}[htbp]
 \centering
@@ -75,22 +91,38 @@ Storage object policy (live run) & 1 & Fixed; leave re-test Pass, identity scan 
 \label{tab:defects}
 \end{table}
 
-\subsection*{A.5 Pending items}
+\subsection*{A.5 Checks completed after the draft, and pending items}
 \begin{table}[htbp]
 \centering
-\begin{tabular}{@{}ll@{}}
+\begin{tabular}{@{}p{5.2cm}p{1.9cm}p{5.4cm}@{}}
 \toprule
-Item & Status \\
+Item & Result & Evidence \\
 \midrule
-22-check RLS report & Pass: 22 passed, 0 failed, 0 skipped (15 Dec 2026) \\
-Identity scan re-test & Pending \\
-Student opening \texttt{/faculty} is denied (live) & Pass (14 Dec 2026) \\
-Signed URL stops working after 60 seconds & Pass (14 Dec 2026) \\
-AI evaluation, 20-question score & Pending \\
-390\,px mobile pass & Pass: 15 pages, en and ar (15 Dec 2026) \\
-Final counts and re-test results & Pending (Kenza, due 19 Dec) \\
+Isolation harness, 22 scenarios & Pass, 15 Dec & 22 passed, 0 failed, 0 skipped
+(\texttt{docs/rls-report.md}); planted second class (\texttt{db/rls-fixture.mjs}),
+publishable key only \\
+Table-by-table RLS sweep, 25 tables & Pass, 14 Dec & 22 passed, 0 failed, 3 shared
+tables empty (\texttt{docs/rls-sweep.md}) \\
+Student opens \texttt{/faculty} and \texttt{/admin} & Pass, 14 Dec & both return to
+\texttt{/student} (\texttt{test-evidence/student-faculty-denied-2026-12-14.png}) \\
+Signed URL after its lifetime & Pass, 14 Dec & public 400; signed 200 with
+71\,085 bytes; 400 after 68\,s (\texttt{scripts/check-signed-url.mjs}) \\
+390\,px sweep & Pass, 15 Dec & 14 student pages, English and Arabic; routine 501 to
+390\,px; every page 390\,px
+(\texttt{test-evidence/mobile-and-rtl-2026-12-15.md}) \\
+EMA evaluation, 20 questions & Pass, 15 Dec & 20/20 with the key and 20/20 without it
+(\texttt{test-evidence/ema-eval-2026-12-15.md}); an independent run made during a
+live class scored 18/20 (\texttt{docs/qa-report.md}) \\
+Live attendance code, ST-04 & Pass, 15 Dec & code \texttt{990 929} accepted, roster
+present, session then removed
+(\texttt{test-evidence/st04-live-code-2026-12-15.md}); typing it on the deployed
+domain still needs a network that can reach it \\
+Identity scan re-test & Pending & fix applied; needs a live upload \\
+Final defect counts and re-test results & Pending & Kenza's \texttt{docs/qa-report.md},
+due 19 Dec \\
 \bottomrule
 \end{tabular}
-\caption{Items not yet evidenced; none is reported as passed.}
+\caption{Checks completed after the first draft, and the items still not
+evidenced. No row is marked Pass without the file that shows it.}
 \label{tab:pending}
 \end{table}
