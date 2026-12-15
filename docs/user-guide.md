@@ -3,10 +3,11 @@
 **Owner:** Siam · **Task:** SI-6
 
 A five-page guide for someone who has never opened the system. Each page is one
-job. Screenshots marked **[SHOT n.n]** are taken by Siam on the live site; none are
-invented. For a demonstration ask the team lead for a demo account and its password; never
-use a real student's credentials, and never write a password in this file (the
-repository is public).
+job. Every screenshot is taken on the live site; none are invented. Student
+numbers are blurred in the pictures — the product itself shows them to the
+student and to their own teacher. For a demonstration ask the team lead for a demo
+account and its password; never use a real student's credentials, and never write
+a password in this file (the repository is public).
 
 ---
 
@@ -52,7 +53,15 @@ configured there before a real email arrives.
 
 ## 2. Take attendance (faculty)
 
-**[SHOT 2.1]** · **[SHOT 2.2]** (screenshots to add)
+![The Attendance page: the open session, the Start a session form, recent sessions](test-evidence/user-guide/04-faculty-attendance.png)
+
+*Figure 2.1 — Attendance. A session is already open, so the page says so; the
+Start a session form is below it.*
+
+![The session roster: on roster, present, absent, unmarked, and the correction buttons](test-evidence/user-guide/05-faculty-roster.png)
+
+*Figure 2.2 — the session console. The counts are read from stored rows; every
+correction is written to `audit_log`.*
 
 1. Sign in and open **Attendance**.
 2. In **Start a session** choose the class and type a topic. The location tickbox is
@@ -81,7 +90,15 @@ shows the percentage and turns red below 75 %.
 
 ## 3. Publish a notice (faculty)
 
-**[SHOT 3.1]** · **[SHOT 3.2]** (screenshots to add)
+![The notice composer with the generated key points box, and a published notice with its read count](test-evidence/user-guide/06-faculty-notice-composer.png)
+
+*Figure 3.1 — Notices: one published notice with its read count, and the composer
+below it.*
+
+![Read receipts: who has not read the notice yet, and who read it and when](test-evidence/user-guide/07-faculty-read-receipts.png)
+
+*Figure 3.2 — the read-receipt page for one notice: unread students by name, then
+the read times.*
 
 1. Open **Notices**.
 2. Choose the class, write a title and the notice.
@@ -107,7 +124,7 @@ automatically.
 
 ## 4. Submit leave (student) and review it (faculty)
 
-**[SHOT 4.1]** · **[SHOT 4.2]** (screenshots to add)
+**[SHOT 4.1 — still to take: the student leave form with a file attached]**
 
 **Student**
 
@@ -128,6 +145,11 @@ URL that expires in 60 seconds.
 
 **Faculty**
 
+![The leave review page: three requests waiting, each with the dates, the reason and a Decision box](test-evidence/user-guide/08-faculty-leave-review.png)
+
+*Figure 4.2 — Leave. The waiting requests carry the dates, the class or “No
+class”, the reason and a decision box; the decided list is at the bottom.*
+
 1. Open **Leave**. Pending requests are at the top.
 2. Open the attachment. The pre-check card shows a risk score and every reason:
    the same file uploaded before, an editor in the PDF metadata, a date outside
@@ -143,7 +165,7 @@ URL that expires in 60 seconds.
 
 ## 5. Verify an activity (faculty) and see it on the dashboard (student)
 
-**[SHOT 5.1]** · **[SHOT 5.2]** (screenshots to add)
+**[SHOT 5.1 — still to take: the student activity form]**
 
 **Student**
 
@@ -155,6 +177,11 @@ URL that expires in 60 seconds.
    withdrawn.
 
 **Faculty**
+
+![The activity queue: one record waiting, with the description and a Verify button](test-evidence/user-guide/10-faculty-activities.png)
+
+*Figure 5.2 — Activities. The queue shows only students in your classes, with the
+description, the date and one verify button.*
 
 1. Open **Activities**. The pending queue lists only students in your classes.
 2. Read the description and open the evidence through the signed-URL route.
