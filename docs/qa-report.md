@@ -14,7 +14,7 @@ not a green live run.
 | Check | Command | Result |
 |---|---|---|
 | Type check | `npm run typecheck` | **PASS** — 0 errors |
-| Unit tests | `npm test` | **PASS** — 69 tests, 6 files |
+| Unit tests | `npm test` | **PASS** — 78 tests, 7 files (re-run 15 Dec 2026) |
 | Production build | `npm run build` | **PASS** — every route compiles |
 | Migration text assertions | `tests/migration.test.ts` | **PASS** — indexes, policies, security-definer functions |
 | Upload rules | `tests/uploads.test.ts` | **PASS** — type, size, magic bytes, safe names |
@@ -146,7 +146,7 @@ in this run.
 | Gate | Status |
 |---|---|
 | `npm run typecheck` | PASS |
-| `npm test` | PASS (69) |
+| `npm test` | PASS (78, 7 files, 15 Dec) |
 | `npm run build` | PASS |
 | Migration files present and idempotent | PASS |
 | Live role test (student → `/faculty`) | Pending live credentials |

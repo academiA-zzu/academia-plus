@@ -1379,6 +1379,31 @@ const phrases: Record<string, Translation> = {
     ar: "تعذّر الإرسال.",
     fr: "Impossible d'envoyer.",
   },
+  "You already have a request covering {dates}. Check “Your requests” below, or choose different dates.":
+    {
+      zh: "你已有覆盖 {dates} 的申请。请看下方“你的申请”，或选择其他日期。",
+      bn: "{dates} তারিখের জন্য তোমার একটি আবেদন আগেই আছে। নিচে “আপনার আবেদন” দেখো, অথবা অন্য তারিখ বাছো।",
+      ar: "لديك طلب يغطي {dates}. راجع «طلباتك» أدناه أو اختر تواريخ أخرى.",
+      fr: "Vous avez déjà une demande couvrant le {dates}. Consultez « Vos demandes » ci-dessous ou choisissez d'autres dates.",
+    },
+  "Choose a valid start and end date.": {
+    zh: "请选择有效的开始和结束日期。",
+    bn: "শুরুর ও শেষের সঠিক তারিখ বাছো।",
+    ar: "اختر تاريخ بداية ونهاية صالحين.",
+    fr: "Choisissez une date de début et de fin valides.",
+  },
+  "Write a short reason (at least 5 characters).": {
+    zh: "请填写简短理由（至少 5 个字符）。",
+    bn: "সংক্ষিপ্ত কারণ লেখো (অন্তত ৫ অক্ষর)।",
+    ar: "اكتب سببًا قصيرًا (5 أحرف على الأقل).",
+    fr: "Écrivez un motif court (5 caractères au minimum).",
+  },
+  "Could not submit the request.": {
+    zh: "无法提交该申请。",
+    bn: "আবেদনটি জমা দেওয়া যায়নি।",
+    ar: "تعذّر إرسال الطلب.",
+    fr: "Impossible d'envoyer la demande.",
+  },
 
   /* ---------- Results ---------- */
   "Published semester results. Nothing is shown until the university supplies the data.":

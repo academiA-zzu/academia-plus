@@ -106,8 +106,8 @@ minute.
 
 ## 5. Tests and evidence
 
-- `npm test` — 67 tests, including document metadata, duplicate flags, upload
-  magic-byte checks and the notice summary.
+- `npm test` — 78 tests in 7 files (15 December 2026), including document
+  metadata, duplicate flags, upload magic-byte checks and the notice summary.
 - `npm run typecheck` — no type errors.
 - `npm run build` — all routes compile, including `/student/activities`,
   `/faculty/activities`, `/faculty/notices/[id]`.

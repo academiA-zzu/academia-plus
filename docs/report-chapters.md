@@ -68,7 +68,7 @@ The schema holds 23 business tables plus `rate_limit_events` and `support_messag
 
 Pure domain rules are separated from the interface in `lib/attendance-core.ts`,
 `lib/quiz-core.ts`, `lib/document-integrity.ts`, `lib/notice-summary.ts` and
-`lib/uploads.ts`, so the server actions, the screens and the 69 unit tests share
+`lib/uploads.ts`, so the server actions, the screens and the 78 unit tests share
 one implementation.
 
 ## 4. Implementation notes by module
@@ -114,12 +114,15 @@ verified record.
 
 ## 5. Security and privacy
 
-Row Level Security is enabled on every table. The eighteen-check harness
-(`db/rls-harness.mjs`) is designed to test isolation with real user sessions,
-including positive controls so an empty table cannot make the report look green.
-**[RLS result: pending. The audit is task NK-6 on 16 December and needs the
-service_role key. Write the pass/fail count here only after `docs/rls-report.md`
-exists.]**
+Row Level Security is enabled on every table. The twenty-two-check harness
+(`db/rls-harness.mjs`) tests isolation with real user sessions, including
+positive controls so an empty table cannot make the report look green. It was
+run on 15 December 2026 with three real accounts (`kenza@`, `fahim@`, `siam@`)
+and the publishable key only — no `service_role` key is involved: **17 passed,
+0 failed, 5 skipped, 22 checks** (`docs/rls-report.md`). The five skips need a
+second class and a student outside the teacher's roster, which this project does
+not have yet. A separate sweep read all 25 tables with four identities: 22
+passed, 0 failed (`docs/rls-sweep.md`).
 
 Identity documents are owner-only; leave and activity evidence is readable only
 by the teacher of the student's class. Storage files are served through
@@ -144,8 +147,9 @@ pass/fail columns is `docs/test-matrix.md`, and EMA quality is scored against 20
 questions with known answers in `docs/ai-evaluation.md`, run once with the AI key
 and once without it. Results are logged in `docs/qa-report.md`.
 
-Status at the time of writing: typecheck, 69 unit tests and the production build
-pass on `main` (re-run on 14 December 2026). The live browser run of 13 December
+Status at the time of writing: typecheck, 78 unit tests in 7 files and the
+production build pass on `main` (re-run on 15 December 2026). The live browser
+run of 13 December
 passed dashboard, notice, activity and EMA, and **failed** leave-evidence and
 identity-scan upload because the `documents` bucket had no object policies; the fix
 in `db/kenza-ai-documents.sql` has since been applied on the live project. On 14

@@ -12,6 +12,34 @@ import {
   uploadPrivate,
 } from "@/lib/uploads";
 
+export type LeaveErrorCode =
+  | "invalid-dates"
+  | "reason-too-short"
+  | "duplicate"
+  | "rate-limit"
+  | "insert-failed"
+  | "file-unreadable"
+  | "upload-failed"
+  | "evidence-failed";
+
+/**
+ * A refusal is a value, not an exception.
+ *
+ * Next.js hides the message of an error thrown inside a server action in a
+ * production build ("An error occurred in the Server Components render…"), so
+ * a duplicate date reached the tester as an unreadable crash (DEF-07). The
+ * action now returns the reason and the form shows it.
+ */
+export type LeaveResult =
+  | { ok: true }
+  | {
+      ok: false;
+      code: LeaveErrorCode;
+      message: string;
+      from?: string;
+      to?: string;
+    };
+
 /**
  * Submits one leave request.
  *
@@ -20,7 +48,7 @@ import {
  * integrity report; nothing here approves or rejects the student. The teacher
  * still makes the decision, with the reasons in front of them.
  */
-export async function submitLeave(formData: FormData) {
+export async function submitLeave(formData: FormData): Promise<LeaveResult> {
   const { supabase, user, profile } = await requireRole("student");
 
   const limiter = await takeRateLimit(
@@ -30,10 +58,13 @@ export async function submitLeave(formData: FormData) {
     60 * 60,
   );
   if (!limiter.allowed) {
-    throw new Error(
-      rateLimitMessage(limiter, "leave submissions") ??
+    return {
+      ok: false,
+      code: "rate-limit",
+      message:
+        rateLimitMessage(limiter, "leave submissions") ??
         "Too many leave submissions. Try again later.",
-    );
+    };
   }
 
   const from = String(formData.get("from") ?? "");
@@ -43,27 +74,42 @@ export async function submitLeave(formData: FormData) {
   const classId = String(formData.get("class_id") ?? "") || null;
 
   if (!from || !to || to < from) {
-    throw new Error("Choose a valid start and end date.");
+    return {
+      ok: false,
+      code: "invalid-dates",
+      message: "Choose a valid start and end date.",
+    };
   }
   if (reason.length < 5) {
-    throw new Error("Write a short reason (at least 5 characters).");
+    return {
+      ok: false,
+      code: "reason-too-short",
+      message: "Write a short reason (at least 5 characters).",
+    };
   }
 
   // A second click on a slow connection used to file the same request twice.
-  // If it is already waiting for review, say so instead of adding another.
-  const { data: pending } = await supabase
+  // A date that already has a pending or approved request is refused here, and
+  // the form says which dates are taken instead of showing a server crash.
+  const { data: taken } = await supabase
     .from("leave_requests")
-    .select("id")
+    .select("from_date, to_date, status")
     .eq("student_id", user.id)
-    .eq("from_date", from)
-    .eq("to_date", to)
-    .eq("status", "pending")
+    .lte("from_date", to)
+    .gte("to_date", from)
+    .in("status", ["pending", "approved"])
+    .order("from_date", { ascending: true })
     .limit(1);
 
-  if (pending && pending.length > 0) {
-    throw new Error(
-      "You already have a pending request for these dates. Check “Your requests” below, or choose different dates.",
-    );
+  const overlap = taken?.[0];
+  if (overlap) {
+    return {
+      ok: false,
+      code: "duplicate",
+      message: `You already have a request covering ${overlap.from_date}.`,
+      from: overlap.from_date,
+      to: overlap.to_date,
+    };
   }
 
   const { data: leave, error } = await supabase
@@ -80,14 +126,22 @@ export async function submitLeave(formData: FormData) {
     .single();
 
   if (error || !leave) {
-    throw new Error(error?.message ?? "Could not submit the request.");
+    return {
+      ok: false,
+      code: "insert-failed",
+      message: error?.message ?? "Could not submit the request.",
+    };
   }
 
   const raw = formData.get("document");
   if (raw instanceof File && raw.size > 0) {
     const prepared = await prepareUpload(raw);
     if (prepared.error || !prepared.upload) {
-      throw new Error(prepared.error ?? "Could not read the attached file.");
+      return {
+        ok: false,
+        code: "file-unreadable",
+        message: prepared.error ?? "Could not read the attached file.",
+      };
     }
 
     const upload = prepared.upload;
@@ -150,9 +204,11 @@ export async function submitLeave(formData: FormData) {
     const path = storagePath("leave", user.id, upload.fileName);
     const uploadError = await uploadPrivate(supabase, path, upload);
     if (uploadError) {
-      throw new Error(
-        `The request was saved, but the file could not be uploaded: ${uploadError}`,
-      );
+      return {
+        ok: false,
+        code: "upload-failed",
+        message: `The request was saved, but the file could not be uploaded: ${uploadError}`,
+      };
     }
 
     const flagged = report.flags.some(
@@ -179,9 +235,11 @@ export async function submitLeave(formData: FormData) {
 
     if (documentError) {
       await removePrivate(supabase, path);
-      throw new Error(
-        `The request was saved, but the evidence record failed: ${documentError.message}`,
-      );
+      return {
+        ok: false,
+        code: "evidence-failed",
+        message: `The request was saved, but the evidence record failed: ${documentError.message}`,
+      };
     }
   }
 
@@ -201,6 +259,7 @@ export async function submitLeave(formData: FormData) {
   revalidatePath("/student/leave");
   revalidatePath("/student");
   revalidatePath("/faculty/leave");
+  return { ok: true };
 }
 
 /**
