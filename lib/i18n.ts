@@ -7,11 +7,16 @@
  * university data — course names, notice text and marks are shown as supplied.
  */
 
-export const locales = ["en", "zh", "bn", "ar", "fr"] as const;
-export type Locale = (typeof locales)[number];
+import type { Locale } from "@/lib/locale-codes";
 
-export const defaultLocale: Locale = "en";
-export const LOCALE_COOKIE = "academia_locale";
+export {
+  defaultLocale,
+  isLocale,
+  LOCALE_COOKIE,
+  localeFromAcceptLanguage,
+  locales,
+} from "@/lib/locale-codes";
+export type { Locale } from "@/lib/locale-codes";
 
 export const localeMeta: Record<
   Locale,
@@ -23,10 +28,6 @@ export const localeMeta: Record<
   ar: { label: "Arabic", native: "العربية", dir: "rtl" },
   fr: { label: "French", native: "Français", dir: "ltr" },
 };
-
-export function isLocale(value: string | undefined | null): value is Locale {
-  return !!value && (locales as readonly string[]).includes(value);
-}
 
 type Translation = { zh: string; bn: string; ar: string; fr: string };
 
