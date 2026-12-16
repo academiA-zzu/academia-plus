@@ -2,10 +2,12 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useT } from "@/components/LocaleProvider";
 import { uploadAvatar } from "./actions";
 
 /** The one part of the profile a student edits themselves: their photo. */
 export function AvatarUpload() {
+  const t = useT();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -26,13 +28,15 @@ export function AvatarUpload() {
             setMessage(result.error);
           } else {
             setFailed(false);
-            setMessage("Photo updated.");
+            setMessage(t("Photo updated."));
             event.currentTarget.reset();
             router.refresh();
           }
         } catch (error) {
           setFailed(true);
-          setMessage(error instanceof Error ? error.message : "Upload failed.");
+          setMessage(
+            error instanceof Error ? error.message : t("Upload failed."),
+          );
         } finally {
           setBusy(false);
         }
@@ -42,7 +46,7 @@ export function AvatarUpload() {
         className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#64748b]"
         htmlFor="avatar-file"
       >
-        Profile photo (JPG or PNG, max 5 MB)
+        {t("Profile photo (JPG or PNG, max 5 MB)")}
       </label>
       <input
         id="avatar-file"
@@ -57,7 +61,7 @@ export function AvatarUpload() {
         disabled={busy}
         className="mt-2 rounded-lg border border-[#dbe3ee] px-3 py-1.5 text-[11px] font-medium text-[#1d4ed8] transition hover:border-[#93c5fd] disabled:opacity-50"
       >
-        {busy ? "Uploading…" : "Change photo"}
+        {busy ? t("Uploading…") : t("Change photo")}
       </button>
       {message ? (
         <p className={`mt-1.5 text-[11px] ${failed ? "text-red-700" : "text-emerald-700"}`}>
@@ -65,7 +69,9 @@ export function AvatarUpload() {
         </p>
       ) : null}
       <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#64748b]">
-        Your name, roll number and email can only be changed by an administrator.
+        {t(
+          "Your name, roll number and email can only be changed by an administrator.",
+        )}
       </p>
     </form>
   );

@@ -250,7 +250,10 @@ export default async function StudentPage() {
               {t("Mark your first class and the record starts here.")}
             </EmptyState>
           ) : (
-            <div className="flex items-center gap-4">
+            // On a phone the ring sat beside the advice and squeezed it; the
+            // advice is the next action, so it now sits under the ring and is
+            // read at 14 px instead of 11 px.
+            <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
               <AttendanceRing percentage={pct} below={below} size={104} />
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-[#334155]">
@@ -269,7 +272,7 @@ export default async function StudentPage() {
                     <Badge tone="good">{t("On track")}</Badge>
                   )}
                 </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-[#64748b]">
+                <p className="mt-2 text-[14px] leading-relaxed text-[#475569]">
                   {below
                     ? toThreshold === 1
                       ? t("Attend the next session to reach 75%.")

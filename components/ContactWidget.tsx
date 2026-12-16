@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/LocaleProvider";
 
 /**
  * Contact and support, available from every page.
@@ -12,6 +13,7 @@ import { useEffect, useRef, useState } from "react";
  * and technical reports go to the real public repository.
  */
 export function ContactWidget() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [tucked, setTucked] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -56,7 +58,7 @@ export function ContactWidget() {
       {open ? (
         <section
           role="dialog"
-          aria-label="AcademiA+ contact and support"
+          aria-label={t("AcademiA+ contact and support")}
           className="motion-panel mb-3 w-[min(23rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white shadow-[0_28px_65px_-25px_rgba(8,38,66,0.5)]"
         >
           <div className="flex items-center gap-3 bg-[#0b1526] px-4 py-4 text-white">
@@ -68,16 +70,16 @@ export function ContactWidget() {
             </span>
             <div className="min-w-0 flex-1">
               <p dir="ltr" className="text-[14px] font-semibold">
-                AcademiA+ Support
+                {t("AcademiA+ Support")}
               </p>
               <p className="text-[11px] text-white/60">
-                Contact, account access and technical help
+                {t("Contact, account access and technical help")}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close contact panel"
+              aria-label={t("Close contact panel")}
               className="rounded-md px-2 py-1 text-white/70 hover:bg-white/10 hover:text-white"
             >
               ×
@@ -91,10 +93,10 @@ export function ContactWidget() {
               className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
             >
               <span className="block text-[12.5px] font-semibold text-[#0f172a]">
-                Sign in / Log in
+                {t("Sign in / Log in")}
               </span>
               <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
-                Choose your university and role to open your workspace.
+                {t("Choose your university and role to open your workspace.")}
               </span>
             </Link>
             <Link
@@ -103,10 +105,10 @@ export function ContactWidget() {
               className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
             >
               <span className="block text-[12.5px] font-semibold text-[#0f172a]">
-                Live chat with Team AcademiA+
+                {t("Live chat with Team {team}", { team: "AcademiA+" })}
               </span>
               <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
-                Signed-in users can chat with the project administrator.
+                {t("Signed-in users can chat with the project administrator.")}
               </span>
             </Link>
             <a
@@ -114,10 +116,10 @@ export function ContactWidget() {
               className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
             >
               <span className="block text-[12.5px] font-semibold text-[#0f172a]">
-                Email Team AcademiA+
+                {t("Email Team {team}", { team: "AcademiA+" })}
               </span>
               <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
-                nakhkhottro@gmail.com · opens your email application.
+                nakhkhottro@gmail.com · {t("opens your email application")}
               </span>
             </a>
             <Link
@@ -126,11 +128,10 @@ export function ContactWidget() {
               className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
             >
               <span className="block text-[12.5px] font-semibold text-[#0f172a]">
-                Ask EMA
+                {t("Ask EMA")}
               </span>
               <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
-                Students can ask about their own attendance, classes and
-                records.
+                {t("Students can ask about their own attendance, classes and records.")}
               </span>
             </Link>
             <a
@@ -140,17 +141,16 @@ export function ContactWidget() {
               className="block rounded-xl px-3 py-2.5 transition hover:bg-[#f5f7fa]"
             >
               <span className="block text-[12.5px] font-semibold text-[#0f172a]">
-                Report a technical issue
+                {t("Report a technical issue")}
               </span>
               <span className="mt-0.5 block text-[11px] leading-relaxed text-[#64748b]">
-                Open the project issue tracker on GitHub.
+                {t("Open the project issue tracker on GitHub.")}
               </span>
             </a>
           </div>
 
           <p className="border-t border-[#eef0f3] px-4 py-3 text-[10.5px] leading-relaxed text-[#64748b]">
-            Cannot access your account? Contact the university administrator who
-            created it. AcademiA+ has no public sign-up.
+            {t("Cannot access your account? Contact the university administrator who created it. AcademiA+ has no public sign-up.")}
           </p>
         </section>
       ) : null}
@@ -160,7 +160,7 @@ export function ContactWidget() {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-label={
-          open ? "Close AcademiA+ support" : "Contact AcademiA+ support"
+          open ? t("Close AcademiA+ support") : t("Contact AcademiA+ support")
         }
         className="group relative flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1d4ed8] text-white shadow-[0_14px_32px_-12px_rgba(29,78,216,0.75)] transition hover:-translate-y-0.5 hover:bg-[#1e40af]"
       >
@@ -180,7 +180,7 @@ export function ContactWidget() {
         >
           A+
         </span>
-        <span className="sr-only">Contact and support</span>
+        <span className="sr-only">{t("Contact and support")}</span>
       </button>
     </div>
   );

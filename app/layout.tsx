@@ -19,8 +19,12 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={localeMeta[locale].dir}>
       <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
-        <LocaleProvider initial={locale}>{children}</LocaleProvider>
-        <ContactWidget />
+        <LocaleProvider initial={locale}>
+          {children}
+          {/* Inside the provider: the support panel is translated too, and a
+              client component outside it has no locale to read. */}
+          <ContactWidget />
+        </LocaleProvider>
       </body>
     </html>
   );

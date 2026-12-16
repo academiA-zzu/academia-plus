@@ -2388,6 +2388,584 @@ const phrases: Record<string, Translation> = {
       fr: "AcademiA+ réunit toute la journée étudiante en un seul accès : présence, emploi du temps, annonces, documents de congé, quiz, résultats, plan du campus et EMA — développé par cinq étudiants en génie logiciel de l'université de Zhengzhou. Résultats et coordonnées ne sont jamais inventés ; ils apparaissent quand l'université les fournit.",
     },
 
+  /* ---------- Profile, documents and the support panel (16 Dec) ---------- */
+  "Document":
+    {
+      zh: "文件",
+      bn: "নথি",
+      ar: "مستند",
+      fr: "Document",
+    },
+
+  "Manage passport, visa and residence permit in Profile":
+    {
+      zh: "在个人资料中管理护照、签证和居留许可",
+      bn: "প্রোফাইলে পাসপোর্ট, ভিসা ও বসবাসের অনুমতিপত্র দেখুন",
+      ar: "أدر جواز السفر والتأشيرة وتصريح الإقامة في الملف الشخصي",
+      fr: "Gérer le passeport, le visa et le permis de séjour dans le profil",
+    },
+
+
+  "AcademiA+ Support":
+    {
+      zh: "AcademiA+ 支持",
+      bn: "AcademiA+ সহায়তা",
+      ar: "دعم AcademiA+",
+      fr: "Assistance AcademiA+",
+    },
+  "AcademiA+ contact and support":
+    {
+      zh: "AcademiA+ 联系与支持",
+      bn: "AcademiA+ যোগাযোগ ও সহায়তা",
+      ar: "التواصل والدعم في AcademiA+",
+      fr: "Contact et assistance AcademiA+",
+    },
+  "Address":
+    {
+      zh: "地址",
+      bn: "ঠিকানা",
+      ar: "العنوان",
+      fr: "Adresse",
+    },
+  "An X1 visa requires a residence permit within 30 days of entry. Adding the permit is what lets this page track how long you may stay — the visa itself has no stay expiry.":
+    {
+      zh: "X1 签证要求在入境后 30 天内办理居留许可。加上居留许可，本页才能跟踪你可以停留多久——签证本身没有停留期限。",
+      bn: "X1 ভিসায় প্রবেশের ৩০ দিনের মধ্যে বসবাসের অনুমতিপত্র নিতে হয়। পারমিট যোগ করলেই এই পেজ বুঝতে পারে আপনি কত দিন থাকতে পারবেন — ভিসার নিজের কোনো থাকার মেয়াদ নেই।",
+      ar: "تأشيرة X1 تتطلب تصريح إقامة خلال 30 يومًا من الدخول. إضافة التصريح هي ما يجعل هذه الصفحة تتتبّع مدة بقائك — التأشيرة نفسها ليس لها تاريخ انتهاء للإقامة.",
+      fr: "Un visa X1 exige un permis de séjour dans les 30 jours suivant l'entrée. C'est l'ajout du permis qui permet à cette page de suivre la durée de votre séjour — le visa lui-même n'a pas de date d'expiration de séjour.",
+    },
+  "Ask EMA":
+    {
+      zh: "询问 EMA",
+      bn: "EMA-কে জিজ্ঞাসা করুন",
+      ar: "اسأل EMA",
+      fr: "Demander à EMA",
+    },
+  "Attach a {document} scan":
+    {
+      zh: "附上{document}扫描件",
+      bn: "{document}-এর স্ক্যান সংযুক্ত করুন",
+      ar: "أرفق مسحًا ضوئيًا — {document}",
+      fr: "Joindre un scan de {document}",
+    },
+  "Attach scan":
+    {
+      zh: "附上扫描件",
+      bn: "স্ক্যান সংযুক্ত করুন",
+      ar: "أرفق المسح",
+      fr: "Joindre un scan",
+    },
+  "Authority":
+    {
+      zh: "签发机关",
+      bn: "ইস্যুকারী কর্তৃপক্ষ",
+      ar: "جهة الإصدار",
+      fr: "Autorité",
+    },
+  "Cannot access your account? Contact the university administrator who created it. AcademiA+ has no public sign-up.":
+    {
+      zh: "无法登录账户？请联系创建账户的大学管理员。AcademiA+ 没有公开注册。",
+      bn: "অ্যাকাউন্টে ঢুকতে পারছেন না? যে বিশ্ববিদ্যালয় প্রশাসক অ্যাকাউন্টটি তৈরি করেছেন তাঁর সঙ্গে যোগাযোগ করুন। AcademiA+-এ প্রকাশ্য সাইন-আপ নেই।",
+      ar: "لا تستطيع الوصول إلى حسابك؟ تواصل مع مسؤول الجامعة الذي أنشأه. لا يوجد تسجيل عام في AcademiA+.",
+      fr: "Vous ne pouvez pas accéder à votre compte ? Contactez l'administrateur universitaire qui l'a créé. AcademiA+ n'a pas d'inscription publique.",
+    },
+  "Category":
+    {
+      zh: "类别",
+      bn: "শ্রেণি",
+      ar: "الفئة",
+      fr: "Catégorie",
+    },
+  "Change photo":
+    {
+      zh: "更换照片",
+      bn: "ছবি পরিবর্তন করুন",
+      ar: "تغيير الصورة",
+      fr: "Changer la photo",
+    },
+  "Choose your university and role to open your workspace.":
+    {
+      zh: "选择你的大学和角色以打开工作区。",
+      bn: "আপনার ওয়ার্কস্পেস খুলতে বিশ্ববিদ্যালয় ও ভূমিকা বেছে নিন।",
+      ar: "اختر جامعتك ودورك لفتح مساحة عملك.",
+      fr: "Choisissez votre université et votre rôle pour ouvrir votre espace de travail.",
+    },
+  "Close AcademiA+ support":
+    {
+      zh: "关闭 AcademiA+ 支持",
+      bn: "AcademiA+ সহায়তা বন্ধ করুন",
+      ar: "إغلاق دعم AcademiA+",
+      fr: "Fermer l'assistance AcademiA+",
+    },
+  "Close contact panel":
+    {
+      zh: "关闭联系面板",
+      bn: "যোগাযোগ প্যানেল বন্ধ করুন",
+      ar: "إغلاق لوحة التواصل",
+      fr: "Fermer le panneau de contact",
+    },
+  "Contact":
+    {
+      zh: "联系方式",
+      bn: "যোগাযোগ",
+      ar: "التواصل",
+      fr: "Contact",
+    },
+  "Contact AcademiA+ support":
+    {
+      zh: "联系 AcademiA+ 支持",
+      bn: "AcademiA+ সহায়তায় যোগাযোগ করুন",
+      ar: "تواصل مع دعم AcademiA+",
+      fr: "Contacter l'assistance AcademiA+",
+    },
+  "Contact and support":
+    {
+      zh: "联系与支持",
+      bn: "যোগাযোগ ও সহায়তা",
+      ar: "التواصل والدعم",
+      fr: "Contact et assistance",
+    },
+  "Contact details come from your university record. Ask an administrator to correct them if anything is wrong.":
+    {
+      zh: "联系方式来自你的大学档案。如有错误，请让管理员更正。",
+      bn: "যোগাযোগের তথ্য আসে আপনার বিশ্ববিদ্যালয়ের রেকর্ড থেকে। কিছু ভুল থাকলে প্রশাসককে সংশোধন করতে বলুন।",
+      ar: "بيانات التواصل تأتي من سجلك الجامعي. اطلب من المسؤول تصحيحها إن كان فيها خطأ.",
+      fr: "Les coordonnées proviennent de votre dossier universitaire. Demandez à un administrateur de les corriger en cas d'erreur.",
+    },
+  "Contact, account access and technical help":
+    {
+      zh: "联系、账户访问与技术帮助",
+      bn: "যোগাযোগ, অ্যাকাউন্ট অ্যাক্সেস ও কারিগরি সহায়তা",
+      ar: "التواصل والوصول إلى الحساب والمساعدة الفنية",
+      fr: "Contact, accès au compte et aide technique",
+    },
+  "Country":
+    {
+      zh: "国家",
+      bn: "দেশ",
+      ar: "البلد",
+      fr: "Pays",
+    },
+  "Covered by your residence permit below. The permit is the stay authorisation now — the visa only set the original entry deadline. Add the visa as well if you want the full history on file.":
+    {
+      zh: "已由下方的居留许可涵盖。现在居留许可就是停留授权——签证只确定了最初的入境期限。若想保留完整记录，也可以添加签证。",
+      bn: "নিচের বসবাসের অনুমতিপত্রই এটি কভার করে। এখন পারমিটই থাকার অনুমতি — ভিসা শুধু শুরুর প্রবেশ-সময়সীমা ঠিক করেছিল। পুরো ইতিহাস রাখতে চাইলে ভিসাও যোগ করুন।",
+      ar: "يغطيه تصريح الإقامة أدناه. التصريح هو إذن البقاء الآن — التأشيرة حدّدت فقط مهلة الدخول الأصلية. أضف التأشيرة أيضًا إن أردت السجل الكامل.",
+      fr: "Couvert par votre permis de séjour ci-dessous. Le permis est désormais l'autorisation de séjour — le visa n'a fixé que la date limite d'entrée initiale. Ajoutez aussi le visa si vous voulez l'historique complet.",
+    },
+  "Current semester":
+    {
+      zh: "当前学期",
+      bn: "বর্তমান সেমিস্টার",
+      ar: "الفصل الحالي",
+      fr: "Semestre actuel",
+    },
+  "Date of birth":
+    {
+      zh: "出生日期",
+      bn: "জন্মতারিখ",
+      ar: "تاريخ الميلاد",
+      fr: "Date de naissance",
+    },
+  "Details only — no scan yet":
+    {
+      zh: "仅有详情——尚无扫描件",
+      bn: "শুধু বিবরণ — স্ক্যান এখনও নেই",
+      ar: "التفاصيل فقط — لا مسح بعد",
+      fr: "Détails seulement — pas encore de scan",
+    },
+  "Duration of each stay":
+    {
+      zh: "每次停留期限",
+      bn: "প্রতিবার থাকার মেয়াদ",
+      ar: "مدة كل إقامة",
+      fr: "Durée de chaque séjour",
+    },
+  "Email":
+    {
+      zh: "电子邮件",
+      bn: "ইমেইল",
+      ar: "البريد الإلكتروني",
+      fr: "E-mail",
+    },
+  "Email Team {team}":
+    {
+      zh: "给 {team} 团队发邮件",
+      bn: "{team} টিমকে ইমেইল করুন",
+      ar: "أرسل بريدًا إلى فريق {team}",
+      fr: "Écrire à l'équipe {team}",
+    },
+  "Enter before":
+    {
+      zh: "须在此日期前入境",
+      bn: "এই তারিখের আগে প্রবেশ",
+      ar: "الدخول قبل",
+      fr: "Entrer avant",
+    },
+  "Enter by {date}":
+    {
+      zh: "须在 {date} 前入境",
+      bn: "{date}-এর আগে প্রবেশ করতে হবে",
+      ar: "الدخول بحلول {date}",
+      fr: "Entrer avant le {date}",
+    },
+  "Entries":
+    {
+      zh: "入境次数",
+      bn: "প্রবেশসংখ্যা",
+      ar: "عدد مرات الدخول",
+      fr: "Entrées",
+    },
+  "Entry deadline passed":
+    {
+      zh: "入境期限已过",
+      bn: "প্রবেশের সময়সীমা পেরিয়েছে",
+      ar: "انتهت مهلة الدخول",
+      fr: "Délai d'entrée dépassé",
+    },
+  "Entry deadline, not the length of stay":
+    {
+      zh: "这是入境期限，不是停留期限",
+      bn: "এটি প্রবেশের সময়সীমা, থাকার মেয়াদ নয়",
+      ar: "مهلة الدخول، وليست مدة الإقامة",
+      fr: "Date limite d'entrée, pas la durée du séjour",
+    },
+  "Expired {n} days ago":
+    {
+      zh: "已于 {n} 天前过期",
+      bn: "{n} দিন আগে মেয়াদোত্তীর্ণ",
+      ar: "انتهت الصلاحية منذ {n} يومًا",
+      fr: "Expiré il y a {n} jours",
+    },
+  "Expires on":
+    {
+      zh: "到期日",
+      bn: "মেয়াদ শেষের তারিখ",
+      ar: "ينتهي في",
+      fr: "Expire le",
+    },
+  "Expires today":
+    {
+      zh: "今天到期",
+      bn: "আজ মেয়াদ শেষ",
+      ar: "ينتهي اليوم",
+      fr: "Expire aujourd'hui",
+    },
+  "Full name":
+    {
+      zh: "姓名",
+      bn: "পূর্ণ নাম",
+      ar: "الاسم الكامل",
+      fr: "Nom complet",
+    },
+  "Issued at":
+    {
+      zh: "签发地",
+      bn: "ইস্যুর স্থান",
+      ar: "مكان الإصدار",
+      fr: "Délivré à",
+    },
+  "Issued on":
+    {
+      zh: "签发日期",
+      bn: "ইস্যুর তারিখ",
+      ar: "تاريخ الإصدار",
+      fr: "Délivré le",
+    },
+  "Live chat with Team {team}":
+    {
+      zh: "与 {team} 团队在线聊天",
+      bn: "{team} টিমের সঙ্গে লাইভ চ্যাট",
+      ar: "محادثة مباشرة مع فريق {team}",
+      fr: "Chat en direct avec l'équipe {team}",
+    },
+  "National ID card":
+    {
+      zh: "国民身份证",
+      bn: "জাতীয় পরিচয়পত্র",
+      ar: "بطاقة الهوية الوطنية",
+      fr: "Carte d'identité nationale",
+    },
+  "Nationality":
+    {
+      zh: "国籍",
+      bn: "জাতীয়তা",
+      ar: "الجنسية",
+      fr: "Nationalité",
+    },
+  "No passport on file":
+    {
+      zh: "档案中没有护照",
+      bn: "কোনো পাসপোর্ট সংরক্ষিত নেই",
+      ar: "لا يوجد جواز سفر مسجّل",
+      fr: "Aucun passeport enregistré",
+    },
+  "No residence permit on file":
+    {
+      zh: "档案中没有居留许可",
+      bn: "কোনো বসবাসের অনুমতিপত্র সংরক্ষিত নেই",
+      ar: "لا يوجد تصريح إقامة مسجّل",
+      fr: "Aucun permis de séjour enregistré",
+    },
+  "No visa on file":
+    {
+      zh: "档案中没有签证",
+      bn: "কোনো ভিসা সংরক্ষিত নেই",
+      ar: "لا توجد تأشيرة مسجّلة",
+      fr: "Aucun visa enregistré",
+    },
+  "Open scan":
+    {
+      zh: "打开扫描件",
+      bn: "স্ক্যান খুলুন",
+      ar: "افتح المسح",
+      fr: "Ouvrir le scan",
+    },
+  "Open the project issue tracker on GitHub.":
+    {
+      zh: "在 GitHub 上打开项目问题跟踪器。",
+      bn: "GitHub-এ প্রজেক্টের ইস্যু ট্র্যাকার খুলুন।",
+      ar: "افتح متتبّع مشكلات المشروع على GitHub.",
+      fr: "Ouvrir le suivi des problèmes du projet sur GitHub.",
+    },
+  "PDF, JPG or PNG, up to 8 MB. Only you and an administrator can open it.":
+    {
+      zh: "PDF、JPG 或 PNG，最大 8 MB。只有你和管理员可以打开。",
+      bn: "PDF, JPG বা PNG, সর্বোচ্চ ৮ MB। শুধু আপনি ও একজন প্রশাসক এটি খুলতে পারেন।",
+      ar: "PDF أو JPG أو PNG، حتى 8 ميغابايت. لا يفتحه سواك وسوى مسؤول.",
+      fr: "PDF, JPG ou PNG, jusqu'à 8 Mo. Seuls vous et un administrateur pouvez l'ouvrir.",
+    },
+  "Passport details":
+    {
+      zh: "护照详情",
+      bn: "পাসপোর্টের বিবরণ",
+      ar: "بيانات جواز السفر",
+      fr: "Détails du passeport",
+    },
+  "Phone number":
+    {
+      zh: "电话号码",
+      bn: "ফোন নম্বর",
+      ar: "رقم الهاتف",
+      fr: "Numéro de téléphone",
+    },
+  "Photo updated.":
+    {
+      zh: "照片已更新。",
+      bn: "ছবি আপডেট হয়েছে।",
+      ar: "تم تحديث الصورة.",
+      fr: "Photo mise à jour.",
+    },
+  "Place of birth":
+    {
+      zh: "出生地",
+      bn: "জন্মস্থান",
+      ar: "مكان الميلاد",
+      fr: "Lieu de naissance",
+    },
+  "Profile & documents":
+    {
+      zh: "个人资料与文件",
+      bn: "প্রোফাইল ও নথি",
+      ar: "الملف الشخصي والمستندات",
+      fr: "Profil et documents",
+    },
+  "Profile photo":
+    {
+      zh: "个人照片",
+      bn: "প্রোফাইল ছবি",
+      ar: "صورة الملف الشخصي",
+      fr: "Photo de profil",
+    },
+  "Profile photo (JPG or PNG, max 5 MB)":
+    {
+      zh: "个人照片（JPG 或 PNG，最大 5 MB）",
+      bn: "প্রোফাইল ছবি (JPG বা PNG, সর্বোচ্চ ৫ MB)",
+      ar: "صورة الملف الشخصي (JPG أو PNG، حتى 5 ميغابايت)",
+      fr: "Photo de profil (JPG ou PNG, 5 Mo max)",
+    },
+  "Replace scan":
+    {
+      zh: "替换扫描件",
+      bn: "স্ক্যান প্রতিস্থাপন করুন",
+      ar: "استبدل المسح",
+      fr: "Remplacer le scan",
+    },
+  "Report a technical issue":
+    {
+      zh: "报告技术问题",
+      bn: "কারিগরি সমস্যা জানান",
+      ar: "أبلغ عن مشكلة فنية",
+      fr: "Signaler un problème technique",
+    },
+  "Residence permit":
+    {
+      zh: "居留许可",
+      bn: "বসবাসের অনুমতিপত্র",
+      ar: "تصريح الإقامة",
+      fr: "Permis de séjour",
+    },
+  "Scan attached":
+    {
+      zh: "已附扫描件",
+      bn: "স্ক্যান সংযুক্ত",
+      ar: "المسح مرفق",
+      fr: "Scan joint",
+    },
+  "Scan saved to your documents.":
+    {
+      zh: "扫描件已保存到你的文件。",
+      bn: "স্ক্যান আপনার নথিতে সংরক্ষিত হয়েছে।",
+      ar: "تم حفظ المسح في مستنداتك.",
+      fr: "Scan enregistré dans vos documents.",
+    },
+  "Sex":
+    {
+      zh: "性别",
+      bn: "লিঙ্গ",
+      ar: "الجنس",
+      fr: "Sexe",
+    },
+  "Signed-in users can chat with the project administrator.":
+    {
+      zh: "已登录用户可与项目管理员聊天。",
+      bn: "লগ-ইন করা ব্যবহারকারীরা প্রজেক্ট প্রশাসকের সঙ্গে চ্যাট করতে পারেন।",
+      ar: "يمكن للمستخدمين المسجّلين محادثة مسؤول المشروع.",
+      fr: "Les utilisateurs connectés peuvent discuter avec l'administrateur du projet.",
+    },
+  "Still to add":
+    {
+      zh: "仍需补充",
+      bn: "এখনও যোগ করতে হবে",
+      ar: "لا يزال مطلوبًا إضافته",
+      fr: "Reste à ajouter",
+    },
+  "Student ID":
+    {
+      zh: "学号",
+      bn: "শিক্ষার্থী আইডি",
+      ar: "الرقم الجامعي",
+      fr: "Numéro d'étudiant",
+    },
+  "Students can ask about their own attendance, classes and records.":
+    {
+      zh: "学生可以询问自己的出勤、课程和记录。",
+      bn: "শিক্ষার্থীরা নিজেদের উপস্থিতি, ক্লাস ও রেকর্ড সম্পর্কে জিজ্ঞাসা করতে পারেন।",
+      ar: "يمكن للطلاب السؤال عن حضورهم وحصصهم وسجلاتهم.",
+      fr: "Les étudiants peuvent poser des questions sur leur présence, leurs cours et leurs dossiers.",
+    },
+  "Upload failed.":
+    {
+      zh: "上传失败。",
+      bn: "আপলোড ব্যর্থ হয়েছে।",
+      ar: "فشل الرفع.",
+      fr: "Échec du téléversement.",
+    },
+  "Uploading…":
+    {
+      zh: "上传中…",
+      bn: "আপলোড হচ্ছে…",
+      ar: "جارٍ الرفع…",
+      fr: "Téléversement…",
+    },
+  "Visa or residence permit":
+    {
+      zh: "签证或居留许可",
+      bn: "ভিসা বা বসবাসের অনুমতিপত্র",
+      ar: "تأشيرة أو تصريح إقامة",
+      fr: "Visa ou permis de séjour",
+    },
+  "Your contact details, passport and visa. Every student in your class sees this same page; only the records differ.":
+    {
+      zh: "你的联系方式、护照和签证。班上每位学生看到的是同一个页面，只是记录不同。",
+      bn: "আপনার যোগাযোগের তথ্য, পাসপোর্ট ও ভিসা। আপনার ক্লাসের প্রত্যেক শিক্ষার্থী এই একই পেজ দেখেন; শুধু রেকর্ড আলাদা।",
+      ar: "بيانات تواصلك وجواز سفرك وتأشيرتك. كل طالب في صفك يرى الصفحة نفسها؛ تختلف السجلات فقط.",
+      fr: "Vos coordonnées, votre passeport et votre visa. Chaque étudiant de votre classe voit cette même page ; seuls les dossiers diffèrent.",
+    },
+  "Your name, roll number and email can only be changed by an administrator.":
+    {
+      zh: "你的姓名、学号和邮箱只能由管理员更改。",
+      bn: "আপনার নাম, রোল নম্বর ও ইমেইল শুধু একজন প্রশাসক পরিবর্তন করতে পারেন।",
+      ar: "لا يغيّر اسمك ورقمك الجامعي وبريدك إلا مسؤول.",
+      fr: "Votre nom, votre numéro et votre e-mail ne peuvent être modifiés que par un administrateur.",
+    },
+  "Your passport number, issue and expiry dates appear here once they are recorded. You can attach the scan now.":
+    {
+      zh: "护照号码、签发日期和到期日期记录后会显示在这里。你现在就可以附上扫描件。",
+      bn: "পাসপোর্ট নম্বর, ইস্যু ও মেয়াদের তারিখ রেকর্ড হলে এখানে দেখা যাবে। আপনি এখনই স্ক্যান সংযুক্ত করতে পারেন।",
+      ar: "يظهر رقم جواز سفرك وتاريخا إصداره وانتهائه هنا بمجرد تسجيلها. يمكنك إرفاق المسح الآن.",
+      fr: "Votre numéro de passeport et ses dates d'émission et d'expiration apparaissent ici dès qu'ils sont enregistrés. Vous pouvez joindre le scan dès maintenant.",
+    },
+  "Your record is complete: contact details, documents and scans.":
+    {
+      zh: "你的档案已完整：联系方式、文件和扫描件。",
+      bn: "আপনার রেকর্ড সম্পূর্ণ: যোগাযোগের তথ্য, নথি ও স্ক্যান।",
+      ar: "سجلك مكتمل: بيانات التواصل والمستندات والمسوحات.",
+      fr: "Votre dossier est complet : coordonnées, documents et scans.",
+    },
+  "Your visa category, number and entry deadline appear here once they are recorded.":
+    {
+      zh: "签证类别、号码和入境期限记录后会显示在这里。",
+      bn: "ভিসার শ্রেণি, নম্বর ও প্রবেশের সময়সীমা রেকর্ড হলে এখানে দেখা যাবে।",
+      ar: "تظهر فئة تأشيرتك ورقمها ومهلة الدخول هنا بمجرد تسجيلها.",
+      fr: "La catégorie, le numéro et la date limite d'entrée de votre visa apparaissent ici dès qu'ils sont enregistrés.",
+    },
+  "opens your email application":
+    {
+      zh: "打开你的邮件应用",
+      bn: "আপনার ইমেইল অ্যাপ খোলে",
+      ar: "يفتح تطبيق البريد لديك",
+      fr: "ouvre votre application de messagerie",
+    },
+  "{document} scan":
+    {
+      zh: "{document}扫描件",
+      bn: "{document} স্ক্যান",
+      ar: "مسح {document}",
+      fr: "Scan de {document}",
+    },
+  "{n} days from today":
+    {
+      zh: "距今天 {n} 天",
+      bn: "আজ থেকে {n} দিন",
+      ar: "{n} يومًا من اليوم",
+      fr: "{n} jours à partir d'aujourd'hui",
+    },
+  "{n} days left":
+    {
+      zh: "还剩 {n} 天",
+      bn: "{n} দিন বাকি",
+      ar: "بقي {n} يومًا",
+      fr: "{n} jours restants",
+    },
+  "Passport number":
+    {
+      zh: "护照号码",
+      bn: "পাসপোর্ট নম্বর",
+      ar: "رقم جواز السفر",
+      fr: "Numéro de passeport",
+    },
+  "Visa number":
+    {
+      zh: "签证号码",
+      bn: "ভিসা নম্বর",
+      ar: "رقم التأشيرة",
+      fr: "Numéro de visa",
+    },
+  "Permit number":
+    {
+      zh: "居留许可号码",
+      bn: "পারমিট নম্বর",
+      ar: "رقم التصريح",
+      fr: "Numéro de permis",
+    },
+  "Document number":
+    {
+      zh: "证件号码",
+      bn: "নথি নম্বর",
+      ar: "رقم المستند",
+      fr: "Numéro du document",
+    },
   /* ---------- Labels found untranslated in the QA run of 15 Dec (DEF-05) ---------- */
   Activities: { zh: "活动", bn: "কার্যক্রম", ar: "الأنشطة", fr: "Activités" },
   Profile: { zh: "个人资料", bn: "প্রোফাইল", ar: "الملف الشخصي", fr: "Profil" },

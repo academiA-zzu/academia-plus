@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import {
   Badge,
@@ -115,6 +116,18 @@ export default async function LeavePage() {
         "Submit a request, attach the evidence, and follow the decision.",
       )}
     >
+      {/* Leave evidence is not identity evidence: the passport, visa and permit
+          scans live on Profile, and without this line a student hunting for
+          their passport upload had to guess that Profile was the place. */}
+      <p className="mb-3 text-[11.5px] leading-relaxed text-[#475569]">
+        <Link
+          href="/student/profile"
+          className="font-medium text-[#1d4ed8] underline"
+        >
+          {t("Manage passport, visa and residence permit in Profile")}
+        </Link>
+      </p>
+
       <div className="grid gap-2.5 sm:grid-cols-3">
         {downloadCards.map((doc) => (
           <a

@@ -147,6 +147,27 @@ export function kindLabel(kind: DocumentKind) {
 }
 
 /**
+ * What the number on a document is called.
+ *
+ * A passport, a visa and a residence permit each print a different name on
+ * their number. Calling a permit number a visa number was one of the findings
+ * of the interface review, so the label follows the document type instead of a
+ * passport-or-not test.
+ */
+export function documentNumberLabel(kind: DocumentKind) {
+  switch (kind) {
+    case "passport":
+      return "Passport number";
+    case "visa":
+      return "Visa number";
+    case "residence_permit":
+      return "Permit number";
+    default:
+      return "Document number";
+  }
+}
+
+/**
  * A passport, visa or permit number is shown in full only on Profile. Anywhere
  * a screen can be shared or photographed, keep the last four characters and
  * mask the rest, so "NO8049275" reads "•••••9275" and still proves which
