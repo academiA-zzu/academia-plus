@@ -49,6 +49,12 @@ exists. **Forgot password** sends a one-time Supabase link; its expiry is set in
 Supabase → Authentication (60 minutes by default), and the redirect URL must be
 configured there before a real email arrives.
 
+**Language.** The interface can be shown in any of five languages — `en` (English),
+`zh` (Chinese), `bn` (Bangla), `ar` (Arabic, right to left) and `fr` (French) — a
+first visit follows the browser's language, and a link can pick one with
+`?lang=<code>` (for example `?lang=bn`); the choice is remembered in that browser
+only. Detail: `docs/test-evidence/language-selection-2026-12-16.md`.
+
 ---
 
 ## 2. Take attendance (faculty)

@@ -149,6 +149,56 @@ commit that fixes DEF-08, DEF-09 and DEF-10.
 `docs/test-matrix.md`, `docs/test-plan.md` and `docs/siam-activities-uploads.md`
 still say 83 in seven files and need the same one-line change.
 
+`docs/test-evidence/ema-eval-2026-12-15.md` was measured on 15 December and keeps
+its 83; `docs/test-evidence/language-selection-2026-12-16.md` was measured on
+16 December and keeps its 98 in 9 files.
+
+## 17 December — 101 tests in 10 files
+
+On `main` at `0c74c8e`, 17 December 2026, Node `v26.15.0`, npm `11.21.3`,
+vitest `5.1.2`:
+
+```
+> academia-plus@0.1.0 test
+> vitest run
+
+ RUN  v5.1.2 E:/academia-plus
+
+ Test Files  10 passed (10)
+      Tests  101 passed (101)
+   Start at  15:32:36
+   Duration  740ms (import 53%, tests 17%, transform 15%, worker 14%)
+```
+
+`npm run typecheck`: no errors. `npm run build`: passes.
+
+Per-file counts from the vitest JSON report of the same run:
+
+| File | Cases |
+|---|---:|
+| `tests/attendance-core.test.ts` | 26 |
+| `tests/document-integrity.test.ts` | 9 |
+| `tests/i18n.test.ts` | 5 |
+| `tests/identity-labels.test.ts` | 3 |
+| `tests/identity-mask.test.ts` | 4 |
+| `tests/locale-codes.test.ts` | 11 |
+| `tests/migration.test.ts` | 21 |
+| `tests/notice-summary.test.ts` | 5 |
+| `tests/quiz-core.test.ts` | 12 |
+| `tests/uploads.test.ts` | 5 |
+| **Total** | **101** |
+
+Two files since the 16 December count: `tests/locale-codes.test.ts` (11 cases:
+`Accept-Language` parsing, weights, fallback to English, and the shared cookie
+name) and `tests/identity-labels.test.ts` (3 cases: document labels are named
+after the document and translated in every locale).
+
+Documents updated to 101 tests in 10 files (17 Dec 2026): `docs/qa-report.md`
+(§1, §6, new §8), `docs/test-matrix.md` (§10), `docs/test-plan.md` (§3),
+`docs/siam-activities-uploads.md` (§5), `docs/report-chapters.md` (§4, §6),
+`docs/test-report-appendix.tex` (A.2). Dated sections above keep their measured
+counts.
+
 ## Reproduce
 
 ```bash

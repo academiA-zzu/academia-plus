@@ -170,7 +170,7 @@ the URL by hand as a student and confirm a redirect, not a page.
 
 ## 10. Sign-off
 
-- Automated suite: `npm test` — 83 tests, 7 files, PASS (re-run 15 Dec 2026).
+- Automated suite: `npm test` — 101 tests, 10 files, PASS (re-run 17 Dec 2026).
 - Type check: `npm run typecheck` — PASS.
 - Production build: `npm run build` — all routes compile, PASS.
 - Live run: pending the Supabase project and a second tester. Record the date,

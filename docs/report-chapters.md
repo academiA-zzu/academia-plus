@@ -68,7 +68,7 @@ The schema holds 23 business tables plus `rate_limit_events` and `support_messag
 
 Pure domain rules are separated from the interface in `lib/attendance-core.ts`,
 `lib/quiz-core.ts`, `lib/document-integrity.ts`, `lib/notice-summary.ts` and
-`lib/uploads.ts`, so the server actions, the screens and the 87 unit tests share
+`lib/uploads.ts`, so the server actions, the screens and the 101 unit tests share
 one implementation.
 
 ## 4. Implementation notes by module
@@ -146,12 +146,12 @@ a Postgres counter function, so a serverless cold start cannot reset them.
 
 ## 6. Testing
 
-Eighty-seven unit tests in eight files cover attendance arithmetic including the
-exact 75 % boundary and the absences a student can still afford, quiz scoring and
-single-attempt rules, upload validation and magic-byte checks, document metadata
-and duplicate flags, notice summary extraction, the migration invariants, the
-translation dictionary, and the mask that keeps an identity number off the
-dashboard.
+One hundred and one unit tests in ten files cover attendance arithmetic including
+the exact 75 % boundary and the absences a student can still afford, quiz scoring
+and single-attempt rules, upload validation and magic-byte checks, document
+metadata and duplicate flags, notice summary extraction, the migration
+invariants, the translation dictionary, the mask that keeps an identity number
+off the dashboard, the document labels and the browser-language parser.
 `npm run typecheck` and `npm run build` are clean.
 
 The execution plan is `docs/test-plan.md`, the role-by-screen matrix with
@@ -159,9 +159,9 @@ pass/fail columns is `docs/test-matrix.md`, and EMA quality is scored against 20
 questions with known answers in `docs/ai-evaluation.md`, run once with the AI key
 and once without it. Results are logged in `docs/qa-report.md`.
 
-Status at the time of writing: on `main` (`a57c4c9`), on 16 December 2026,
-`npm run typecheck` reports no errors and `npm test` reports 87 passing tests in
-eight files, and the production build passes. The live browser run of 13 December
+Status at the time of writing: on `main` (`0c74c8e`), on 17 December 2026,
+`npm run typecheck` reports no errors and `npm test` reports 101 passing tests in
+ten files, and the production build passes. The live browser run of 13 December
 passed dashboard, notice, activity and EMA, and **failed** leave-evidence and
 identity-scan upload because the `documents` bucket had no object policies; the
 fix in `db/kenza-ai-documents.sql` has since been applied and verified on the

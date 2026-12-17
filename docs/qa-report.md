@@ -14,7 +14,7 @@ not a green live run.
 | Check | Command | Result |
 |---|---|---|
 | Type check | `npm run typecheck` | **PASS** — 0 errors |
-| Unit tests | `npm test` | **PASS** — 83 tests, 7 files (re-run 15 Dec 2026) |
+| Unit tests | `npm test` | **PASS** — 101 tests, 10 files (re-run 17 Dec 2026) |
 | Production build | `npm run build` | **PASS** — every route compiles |
 | Migration text assertions | `tests/migration.test.ts` | **PASS** — indexes, policies, security-definer functions |
 | Upload rules | `tests/uploads.test.ts` | **PASS** — type, size, magic bytes, safe names |
@@ -28,6 +28,11 @@ Test files:
 | `tests/document-integrity.test.ts` | PDF metadata, duplicate, date range, Hamming distance |
 | `tests/notice-summary.test.ts` | extraction, storage round-trip, model-output parsing |
 | `tests/migration.test.ts` | attendance/quiz/AI migration invariants |
+| `tests/i18n.test.ts` | every phrase passed to `t()` has a translation in all five locales |
+| `tests/identity-mask.test.ts` | identity number masked to at most the last four characters |
+| `tests/identity-labels.test.ts` | identity card labels named after their document and translated |
+| `tests/locale-codes.test.ts` | browser `Accept-Language` parsing, weights, fallback and shared cookie name |
+| `tests/uploads.test.ts` | upload type, size, magic bytes and safe file names |
 
 ---
 
@@ -146,7 +151,7 @@ in this run.
 | Gate | Status |
 |---|---|
 | `npm run typecheck` | PASS |
-| `npm test` | PASS (83, 7 files, 15 Dec) |
+| `npm test` | PASS (101, 10 files, 17 Dec) |
 | `npm run build` | PASS |
 | Migration files present and idempotent | PASS |
 | Live role test (student → `/faculty`) | Pending live credentials |
@@ -186,3 +191,20 @@ repeat on mobile data.
 | 21 | Medium | EMA's no-key fallback answered 7 of the 20 evaluation questions with “I could not verify that”, and answered “when are the exams” with the quiz rule | Fallback rules extended in `app/student/ema/actions.ts`; `absencesAllowed()` added to `lib/attendance-core.ts` with five tests |
 | 22 | Low | The alerts header said “1 alerts” | Singular key added | 
 | 23 | Low | The header clock printed `--:-- CST` for the first seconds of every page | `components/ChinaClock.tsx` starts from the render instant |
+
+---
+
+## 8. Re-run after the locale and identity changes — 17 December 2026
+
+On `main` at `0c74c8e` on 17 December 2026:
+
+- `npm test`: **101 tests passed in 10 files** (vitest 5.1.2, Node v26.15.0,
+  npm 11.21.3). Two files were added since 16 December:
+  `tests/locale-codes.test.ts` (11 cases) and `tests/identity-labels.test.ts`
+  (3 cases).
+- `npm run typecheck`: no errors.
+- `npm run build`: passes.
+
+Output and per-file counts are in `docs/test-evidence/test-count-2026-12-15.md`
+under "17 December — 101 tests in 10 files". The dated sections above keep the
+count that was measured on their own day.
