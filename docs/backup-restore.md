@@ -56,7 +56,7 @@ custom-format dump to `backups\academia-<stamp>.dump`:
 
 ```powershell
 # .env.local: SUPABASE_DB_URL=postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres
-.\db\backup-database.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\db\backup-database.ps1
 ```
 
 A custom-format dump is restored with `pg_restore`, not `psql`:
@@ -67,9 +67,13 @@ pg_restore --dbname="postgresql://postgres:<NEW_DB_PASSWORD>@db.<NEW_PROJECT_REF
 ```
 
 The plain-SQL commands in section 2 and section 3 are the alternative when
-`pg_dump`/`pg_restore` is not installed. On 18 December 2026 neither `pg_dump`
-nor `psql` was on the machine and `.env.local` had no `SUPABASE_DB_URL`, so the
-dump had not been taken yet.
+`pg_dump`/`pg_restore` is not installed. On 18 December 2026 PostgreSQL 17.12 client tools were installed under
+`C:\Users\ASUS\AppData\Local\Programs\pgsql-17\pgsql\bin` and added to the user
+PATH, so `pg_dump`, `pg_restore` and `psql` are available. The dump itself has
+not been taken yet because `.env.local` has no `SUPABASE_DB_URL`; the wrapper
+script reports that missing variable before running `pg_dump`. On a fresh
+Windows profile, bypass the script execution policy for the run with
+`powershell -NoProfile -ExecutionPolicy Bypass -File .\db\backup-database.ps1`.
 
 ### If `pg_dump` is not installed
 
