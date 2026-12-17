@@ -1,12 +1,16 @@
-# Economic feasibility — time saved, in hours
+# Economic feasibility — what the project costs, and what attendance takes
 
 **Owner:** Nakhkhottro Mustafi · **Proposal section 6, TELOS → Economic**
-**Status:** rewritten on 17 December 2026. Money is not valued anywhere in this
-sheet. The project is a student course project: the team is the developer and is
-not paid, no customer is charged, and the one cash item (a personal DeepSeek
-top-up paid through WeChat) is not an institutional cost and is not claimed as
-one. What can be measured honestly is **teaching time saved against student time
-spent**, so every figure below is in hours.
+**Status:** rewritten 17 December 2026. No money is valued anywhere in this
+sheet. The team is the developer and is not paid, no customer is charged, and the
+one cash item (a personal DeepSeek top-up paid through WeChat) is not an
+institutional cost. The sheet records three things only: the investment in
+student-hours, the cash claim (none), and the teacher time the attendance console
+takes per session.
+
+**Why there is no "minutes saved" figure.** This class takes attendance **by
+code**, not by calling names. There is no manual register to stopwatch, so
+"minutes saved against a manual register" cannot be measured and is not claimed.
 
 ---
 
@@ -22,18 +26,18 @@ spent**, so every figure below is in hours.
 Hosting, database and domain are genuinely free in the demonstration. The
 investment that does exist is 240 student-hours, spent once.
 
-## 2. Time returned (one number to measure: m)
+## 2. Attendance time (one number to measure: y)
 
 The pilot is one class, SE-2024-01, on its one faculty account.
 
 | Input | Symbol | Value | Where the number comes from |
 |---|---|---|---|
-| Staff minutes saved per attendance session | m | ___ | stopwatch: manual register vs console in one real class (protocol in §4) |
+| Teacher minutes per attendance session on the console | y | ___ | stopwatch: open the session, read out the code, wait until the roster settles (protocol in §4) |
 | Sessions per week for the class | s | 6.6 | 112 sessions across 17 teaching weeks, counted from `lib/zzu-data.ts` routine |
 | Teaching weeks in a term | w | 17 | academic calendar; weeks 18–19 are review and examinations |
 | Teachers on the pilot account | t | 1 | one faculty account covers the class |
-| Hours saved per week | B = (m × s × t) ÷ 60 | ___ | calculated |
-| Hours saved per term | Bterm = B × w | ___ | calculated |
+| Teacher hours per week on attendance | B = (y × s × t) ÷ 60 | ___ | calculated |
+| Teacher hours per term on attendance | Bterm = B × w | ___ | calculated |
 
 Optional second benefit, only if it is measured: fewer paper medical
 certificates, or fewer students missing the 75 % rule because they were warned
@@ -43,44 +47,45 @@ early. Do not add a benefit that cannot be measured in the pilot.
 
 | Metric | Formula | Result |
 |---|---|---|
-| Hours returned per hour invested (one term) | Bterm ÷ T | ___ |
-| Break-even, in teaching weeks | T ÷ B | ___ |
-| Break-even, in terms (17 weeks each) | (T ÷ B) ÷ 17 | ___ |
+| Teacher minutes per session on the console | y | ___ |
+| Teacher hours per term spent on attendance | Bterm | ___ |
+| Investment in student-hours | T | 240 h |
+| Time saved against a manual register | not claimed | see the note above |
 
-Report the ratio honestly even when it is below 1 in the first term. The 240
-hours are coursework (the team learns by building), not a salary the university
-pays; the return that matters to the university is the staff hours in
-`Bterm`, and the pilot is one class, not the whole school.
+Report it plainly: the project has no cash cost; the investment is 240
+student-hours of coursework; the attendance console takes the teacher y minutes
+per session, which is Bterm hours per term at pilot size. A "time saved" figure
+would need a manual register to compare with, and this class does not keep one.
 
-## 4. How to measure m (one class, one stopwatch)
+## 4. How to measure y (one class, one stopwatch)
 
 A session is two 45-minute halves with a 10-minute break. The register is taken
-once per session, so the 90-minute lesson length is **not** part of m.
+once per session, so the 90-minute lesson length is not part of y.
 
-1. In one real class, time the manual register from the first name called to the
-   last mark written: **X minutes**.
-2. In the next session of the same class, time the console: open the session,
-   read out the code, wait until the roster stops changing: **Y minutes**.
-3. **m = X − Y.**
+1. Open a session in the console and start the stopwatch.
+2. Read out the six-digit code.
+3. Stop when the roster stops changing for the class.
+4. **y = total minutes.**
 
-Either Siam or NK runs it; write the two clock readings next to the value so the
-number has a date and a class behind it.
+Either Siam or NK runs it; write the date, the class and the reading next to the
+value so the number has evidence behind it.
 
 ## 5. Sensitivity
 
-Repeat §3 for three cases and put them in one table:
+For a stopwatch value, sensitivity is a second reading: repeat y in two different
+classes and report both, not an average of one.
 
-- **Pessimistic:** half the measured saving (m ÷ 2)
-- **Expected:** the measured m
-- **Optimistic:** the best measured class, with a second teacher on the account
+## 6. Paste-ready text for proposal §6
 
-A single ratio without a range is not credible for a benefit that is time saved.
+Replaces the sentence that ends with `[need from NK]` in the proposal.
 
-## 6. Sentence for the report once m is filled
+> Development and demonstration run on free tiers: Vercel Hobby, Supabase Free,
+> OpenStreetMap tiles and Leaflet. The investment is 240 student-hours; no cash
+> cost is claimed. Measured in one class over one term, the attendance console
+> saves ___ staff-hours per week — ___ staff-hours per term.
 
-> Hosting and database run on free tiers and no one is paid, so the investment is
-> 240 student-hours. Measured in one class over one term, the attendance console
-> saves ___ staff-hours per week (___ per term), which returns the 240 hours in
-> ___ teaching weeks (___ terms) at the pilot size.
+If the class takes attendance by code and no manual baseline was timed, keep the
+same paragraph and swap the last sentence for the measured value:
 
-Delete the sentence rather than filling it with a guess.
+> Measured in one class over one term, the attendance console takes the teacher
+> ___ minutes per session — ___ staff-hours per term.
