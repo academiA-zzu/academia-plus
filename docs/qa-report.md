@@ -211,14 +211,25 @@ deployed app `https://academia-plus-pi.vercel.app`. Typecheck clean; unit tests
 | 25 | Medium | The RLS harness needed the service key for the second-class fixture, and the “faculty cannot read a document of a student they do not teach” check could pass on an empty table | `db/rls-harness.mjs` aims the cross-class checks with the fixture teacher's own session and requires the fixture teacher to read its class's document first or the check is skipped; `db/rls-fixture.mjs --evidence-only` creates the fixture leave-evidence row with the student's session; `tests/migration.test.ts` pins the correction migration's rules; `docs/rls-report.md` regenerated with 22/22 |
 | 26 | Medium | `scripts/check-account-control.mjs` still expected a student-editable phone and hardcoded a roll number, and `README.md` / `docs/account-control.md` still described the pre-correction access model | Script now expects the phone update to be refused, reads the student's real `student_no`, and requires the service key so it can restore the profile after attempted updates; docs and the setup script list the sixth migration last; tests pin the wording and order |
 
+### Resolved on 18 December after the merge
+
+- `fahim/attendance` was merged into `main` at `b6d7ba4` (fast-forward from
+  `71b35c6`) on NK's instruction after a self-review: typecheck clean, 106 tests
+  passing, build passing, 22/22 RLS checks re-run live, no real document numbers
+  or keys in the diff.
+- Deployed-site check after the merge: `/student/profile` photo upload showed
+  **Photo updated.** with no client error (defect 24 verified fixed live).
+- `db/identity-access-correction.sql` is live: a direct signed-in class-faculty
+  SELECT of the student's identity documents returned the passport and
+  residence-permit rows (the old `documents_read` policy returned none).
+
 ### Release gates still open
 
-- Apply `db/identity-access-correction.sql` on the live project (safe to run
-  twice); a signed-in class teacher's direct SELECT of a student's identity
-  document still returns no rows, which matches the old `documents_read` policy.
-  Then run `node scripts/check-account-control.mjs` with the service key.
-- The photo-upload client fix reaches the deployed domain only after this
-  branch is reviewed and merged into `main`.
-- Ai live key: DeepSeek credit is still absent and NK asked not to add the key
-  to Vercel yet; the fallback remains verified.
+- Run `node scripts/check-account-control.mjs` with the service key once it is
+  in `.env.local`; the policy itself is applied live.
+- Live DeepSeek key: credit is still absent and the key is not in Vercel yet;
+  the fallback remains verified.
+- Kenza's residence permit and Akib's passport details are still with NK.
+- Database backup dump waits for `SUPABASE_DB_URL`; `pg_dump`/`pg_restore`/`psql`
+  17.12 are installed and on PATH.
 

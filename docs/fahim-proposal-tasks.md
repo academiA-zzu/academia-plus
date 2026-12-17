@@ -50,20 +50,22 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\db\backup-database.ps1
 
 ## Release gates noticed on 18 December
 
-- `db/identity-access-correction.sql` is the last migration in the order. Live
-  faculty/student pages already serve the corrected model through the server's
-  service-role client, but a direct signed-in faculty SELECT of a student's
-  identity document still returned no rows on 18 Dec, which is what the old
-  `documents_read` policy would do. Apply the correction file in Supabase → SQL
-  Editor (it is safe to run twice), then confirm with
-  `node scripts/check-account-control.mjs`. That script now needs
-  `SUPABASE_SERVICE_ROLE_KEY` because it attempts updates and restores the demo
-  profile afterwards.
-- The photo-upload client bug is fixed in this branch (`AvatarUpload.tsx`, plus
-  the same pattern in `RegisterForm.tsx`). It only reaches the live site after
-  this branch is reviewed and merged into `main`.
+- `db/identity-access-correction.sql` is applied live: after the merge, a direct
+  signed-in class-faculty SELECT of the student's identity documents returned
+  the passport and residence-permit rows on 18 Dec, which is the corrected
+  `documents_read` policy. The student phone lock is enforced by the same file's
+  `guard_profile_fields`; the full `scripts/check-account-control.mjs` run still
+  needs `SUPABASE_SERVICE_ROLE_KEY` locally because the script attempts updates
+  and restores the demo profile afterwards.
+- The photo-upload client fix reached the deployed domain after the merge. On
+  18 Dec the live `/student/profile` upload showed **Photo updated.** with no
+  client error.
+- `fahim/attendance` was merged into `main` at `b6d7ba4` (Vercel auto-deployed)
+  on NK's instruction.
 - Akib's passport and Kenza's residence-permit values are not in the repository
   and are not on the live profile yet. Ask NK for them; do not invent them.
+- The backup dump and the live DeepSeek key still wait for `SUPABASE_DB_URL` and
+  `AI_API_KEY` in `.env.local`; PostgreSQL client tools (17.12) are installed.
 
 `db/identity-data.local.json` and `backups/` are gitignored. The repository is
 public, so real passport numbers, visa numbers and student phone numbers must
