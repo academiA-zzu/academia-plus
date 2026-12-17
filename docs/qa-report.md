@@ -186,3 +186,39 @@ repeat on mobile data.
 | 21 | Medium | EMA's no-key fallback answered 7 of the 20 evaluation questions with “I could not verify that”, and answered “when are the exams” with the quiz rule | Fallback rules extended in `app/student/ema/actions.ts`; `absencesAllowed()` added to `lib/attendance-core.ts` with five tests |
 | 22 | Low | The alerts header said “1 alerts” | Singular key added | 
 | 23 | Low | The header clock printed `--:-- CST` for the first seconds of every page | `components/ChinaClock.tsx` starts from the render instant |
+
+---
+
+## 8. Executed after this report — 17–18 December 2026
+
+Run on branch `fahim/attendance` against the live Supabase project and the
+deployed app `https://academia-plus-pi.vercel.app`. Typecheck clean; unit tests
+**106 passed, 10 files** (18 Dec).
+
+| What | Result | Evidence |
+|---|---|---|
+| Student signs in with roll number and views profile | **PASS** — roll-number sign-in resolves to the student account; profile renders identity details read-only | live browser run, 18 Dec |
+| Faculty saves phone and identity details for two students | **PASS** — phone saved for both students; passport and residence-permit details saved and shown on the student profile with expiry countdown | live browser run, 18 Dec |
+| Student photo upload | **FAIL (UI error) then fixed** — the private upload and profile update succeeded and the new photo showed, but the client threw after the await | defect 24 below |
+| EMA fallback | **PASS** — attendance question answered from the verified record with no AI key (`node scripts/check-ai.mjs` reports `AI_API_KEY is not set`) | live browser run + script, 18 Dec |
+| Row-level isolation, 22 checks | **22 passed, 0 failed, 0 skipped** with no service key; fixture class `SE-2024-02` present | `docs/rls-report.md` (18 Dec) |
+
+### Defects found and fixed in this round
+
+| # | Severity | Finding | Fix |
+|---|---|---|---|
+| 24 | Medium | Student photo upload saved the photo but showed “Cannot read properties of null (reading `reset`)” because the async submit handler used `event.currentTarget` after `await`; the admin register form had the same pattern | `app/student/profile/AvatarUpload.tsx` and `app/admin/register/RegisterForm.tsx` capture `event.currentTarget` into a local `form` before any `await` |
+| 25 | Medium | The RLS harness needed the service key for the second-class fixture, and the “faculty cannot read a document of a student they do not teach” check could pass on an empty table | `db/rls-harness.mjs` aims the cross-class checks with the fixture teacher's own session and requires the fixture teacher to read its class's document first or the check is skipped; `db/rls-fixture.mjs --evidence-only` creates the fixture leave-evidence row with the student's session; `tests/migration.test.ts` pins the correction migration's rules; `docs/rls-report.md` regenerated with 22/22 |
+| 26 | Medium | `scripts/check-account-control.mjs` still expected a student-editable phone and hardcoded a roll number, and `README.md` / `docs/account-control.md` still described the pre-correction access model | Script now expects the phone update to be refused, reads the student's real `student_no`, and requires the service key so it can restore the profile after attempted updates; docs and the setup script list the sixth migration last; tests pin the wording and order |
+
+### Release gates still open
+
+- Apply `db/identity-access-correction.sql` on the live project (safe to run
+  twice); a signed-in class teacher's direct SELECT of a student's identity
+  document still returns no rows, which matches the old `documents_read` policy.
+  Then run `node scripts/check-account-control.mjs` with the service key.
+- The photo-upload client fix reaches the deployed domain only after this
+  branch is reviewed and merged into `main`.
+- Ai live key: DeepSeek credit is still absent and NK asked not to add the key
+  to Vercel yet; the fallback remains verified.
+

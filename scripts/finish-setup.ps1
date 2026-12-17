@@ -10,7 +10,7 @@
       .\scripts\finish-setup.ps1
 
   What it does, in order:
-    a. applies the four SQL migrations with psql (or prints the dashboard steps)
+    a. applies the six SQL migrations with psql (or prints the dashboard steps)
     b. seeds the identity records
     c. runs the RLS harness and saves docs/rls-report.md
     d. checks the live AI model when a key is present
@@ -52,14 +52,14 @@ $psql = Get-Command psql -ErrorAction SilentlyContinue
 if ($SkipMigrations) {
   Write-Host "Skipped by -SkipMigrations."
 } elseif ($env:SUPABASE_DB_URL -and $psql) {
-  foreach ($file in @("db/schema.sql", "db/student-modules.sql", "db/fahim-attendance-quiz.sql", "db/kenza-ai-documents.sql")) {
+  foreach ($file in @("db/schema.sql", "db/student-modules.sql", "db/fahim-attendance-quiz.sql", "db/kenza-ai-documents.sql", "db/account-control.sql", "db/identity-access-correction.sql")) {
     Write-Host "Applying $file"
     & psql $env:SUPABASE_DB_URL --set ON_ERROR_STOP=1 --file=$file
     if ($LASTEXITCODE -ne 0) { throw "$file failed. Fix the SQL error, then run again." }
   }
 } else {
-  Write-Host "psql or SUPABASE_DB_URL is missing. Run these four files in Supabase -> SQL Editor instead:"
-  Write-Host "  db/schema.sql`n  db/student-modules.sql`n  db/fahim-attendance-quiz.sql`n  db/kenza-ai-documents.sql"
+  Write-Host "psql or SUPABASE_DB_URL is missing. Run these six files in Supabase -> SQL Editor instead:"
+  Write-Host "  db/schema.sql`n  db/student-modules.sql`n  db/fahim-attendance-quiz.sql`n  db/kenza-ai-documents.sql`n  db/account-control.sql`n  db/identity-access-correction.sql"
 }
 
 Write-Host "`n=== 2. Identity records ===" -ForegroundColor Cyan

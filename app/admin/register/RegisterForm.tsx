@@ -19,13 +19,16 @@ export function RegisterForm({ classes }: { classes: ClassOption[] }) {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // React clears currentTarget after the handler yields; capture the form
+    // before the await so it can still be reset on success.
+    const form = event.currentTarget;
     setBusy(true);
     setState(null);
     try {
-      const result = await registerPerson(new FormData(event.currentTarget));
+      const result = await registerPerson(new FormData(form));
       setState(result);
       if (result.ok) {
-        event.currentTarget.reset();
+        form.reset();
         router.refresh();
       }
     } catch (error) {

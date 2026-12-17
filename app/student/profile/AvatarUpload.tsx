@@ -19,17 +19,20 @@ export function AvatarUpload() {
       method="post"
       onSubmit={async (event) => {
         event.preventDefault();
+        // React clears currentTarget after the handler yields; keep the form
+        // now so reset() and the success state still work after the upload.
+        const form = event.currentTarget;
         setBusy(true);
         setMessage(null);
         try {
-          const result = await uploadAvatar(new FormData(event.currentTarget));
+          const result = await uploadAvatar(new FormData(form));
           if (result.error) {
             setFailed(true);
             setMessage(result.error);
           } else {
             setFailed(false);
             setMessage(t("Photo updated."));
-            event.currentTarget.reset();
+            form.reset();
             router.refresh();
           }
         } catch (error) {

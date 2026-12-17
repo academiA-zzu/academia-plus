@@ -9,6 +9,7 @@ const schema = read("db/schema.sql");
 const migration = read("db/fahim-attendance-quiz.sql");
 const aiMigration = read("db/kenza-ai-documents.sql");
 const accountMigration = read("db/account-control.sql");
+const identityAccessMigration = read("db/identity-access-correction.sql");
 
 /**
  * FA-6 asks for index checks, not just arithmetic tests. These assertions pin
@@ -166,5 +167,55 @@ describe("account control migration", () => {
 
   it("still lets the service key and seeds update profiles", () => {
     expect(accountMigration).toMatch(/auth\.uid\(\) is null or public\.is_admin\(\)/i);
+  });
+});
+
+describe("identity access correction migration", () => {
+  it("blocks a student from changing their own phone number", () => {
+    expect(identityAccessMigration).toMatch(
+      /old\.role = 'student' and new\.phone is distinct from old\.phone/i,
+    );
+    expect(identityAccessMigration).toMatch(/Phone number is updated by the faculty/i);
+  });
+
+  it("removes administrator access to identity documents and their files", () => {
+    expect(identityAccessMigration).toMatch(
+      /drop policy if exists documents_admin_all on storage\.objects/i,
+    );
+    expect(identityAccessMigration).not.toMatch(/create policy documents_admin_all/i);
+  });
+
+  it("lets class faculty read and update identity documents", () => {
+    expect(identityAccessMigration).toMatch(
+      /create policy documents_read on public\.documents/i,
+    );
+    expect(identityAccessMigration).toMatch(
+      /create policy documents_faculty_identity_update on public\.documents/i,
+    );
+    expect(identityAccessMigration).toMatch(
+      /documents\.leave_request_id is null[\s\S]{0,220}c\.faculty_id = auth\.uid\(\)/i,
+    );
+  });
+
+  it("lets a student insert only leave or activity evidence", () => {
+    expect(identityAccessMigration).toMatch(
+      /create policy documents_owner_insert on public\.documents/i,
+    );
+    expect(identityAccessMigration).toMatch(
+      /'leave_evidence', 'activity_evidence'/i,
+    );
+  });
+
+  it("is the last file in the documented migration order and the setup script", () => {
+    const readme = read("README.md");
+    const account = readme.indexOf("db/account-control.sql");
+    const correction = readme.indexOf("db/identity-access-correction.sql");
+    expect(account).toBeGreaterThan(-1);
+    expect(correction).toBeGreaterThan(account);
+    const setup = read("scripts/finish-setup.ps1");
+    expect(setup.indexOf("db/account-control.sql")).toBeGreaterThan(-1);
+    expect(setup.indexOf("db/identity-access-correction.sql")).toBeGreaterThan(
+      setup.indexOf("db/account-control.sql"),
+    );
   });
 });

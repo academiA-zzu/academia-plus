@@ -13,9 +13,12 @@
  *   node db/rls-harness.mjs
  *   node db/rls-harness.mjs --out docs/rls-report.md
  *
- * Reads .env.local: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
- * SUPABASE_SERVICE_ROLE_KEY (reference ids only), and optionally
- * TEST_STUDENT_A_EMAIL, TEST_STUDENT_B_EMAIL, TEST_FACULTY_EMAIL, DEMO_PASSWORD.
+ * Reads .env.local: NEXT_PUBLIC_SUPABASE_URL and
+ * NEXT_PUBLIC_SUPABASE_ANON_KEY. SUPABASE_SERVICE_ROLE_KEY is optional: without
+ * it the harness signs in as the second-class fixture teacher to aim the
+ * cross-class checks, so `node db/rls-fixture.mjs --evidence-only` is enough
+ * alongside the existing fixture. Also optional: TEST_STUDENT_A_EMAIL,
+ * TEST_STUDENT_B_EMAIL, TEST_FACULTY_EMAIL, TEST_FIXTURE_EMAIL, DEMO_PASSWORD.
  * Nothing is written to the database except the self-promotion attempt, which
  * must fail.
  */
@@ -87,11 +90,56 @@ async function main() {
   const b = await signIn(env.TEST_STUDENT_B_EMAIL || "fahim@zzu.edu.cn");
   const faculty = await signIn(env.TEST_FACULTY_EMAIL || "siam@zzu.edu.cn");
 
-  // Reference ids come from the service key. They are used only to aim the
-  // queries; every assertion below runs as the unprivileged user.
+  // Reference ids for the cross-class checks. They are used only to aim the
+  // queries; every assertion below runs as the unprivileged user. The second
+  // teacher's own session is enough, so the harness works without a service
+  // key when db/rls-fixture.mjs has created the second class. The service key
+  // remains the fallback.
+  let fixture = null;
+  const fixtureEmail = env.TEST_FIXTURE_EMAIL || "teacher2@zzu.edu.cn";
+  try {
+    fixture = await signIn(fixtureEmail);
+  } catch {
+    fixture = null;
+  }
+
+  let fixtureClass = null;
   let otherClassId = null;
   let foreignStudentId = null;
-  if (admin) {
+
+  if (fixture) {
+    const { data: classes } = await fixture.client
+      .from("classes")
+      .select("id, code")
+      .eq("faculty_id", fixture.id);
+    fixtureClass = (classes ?? [])[0] ?? null;
+    otherClassId = fixtureClass?.id ?? null;
+    if (otherClassId) {
+      const { data: roster } = await fixture.client
+        .from("class_members")
+        .select("student_id")
+        .eq("class_id", otherClassId);
+      const candidates = (roster ?? [])
+        .map((row) => row.student_id)
+        .filter((id) => id && id !== a.id && id !== faculty.id);
+      // Prefer a student whose document the fixture teacher can actually read:
+      // the negative check below must not pass on an empty table.
+      for (const id of candidates) {
+        const { data: docs } = await fixture.client
+          .from("documents")
+          .select("id")
+          .eq("owner_id", id)
+          .limit(1);
+        if ((docs ?? []).length > 0) {
+          foreignStudentId = id;
+          break;
+        }
+      }
+      if (!foreignStudentId) foreignStudentId = candidates[0] ?? null;
+    }
+  }
+
+  if (!fixture && admin) {
     const { data: memberships } = await admin
       .from("class_members")
       .select("class_id")
@@ -201,6 +249,26 @@ async function main() {
     if (!foreignStudentId) {
       return { status: "SKIP", detail: "both demo students are on this teacher's roster" };
     }
+    if (fixture) {
+      // Non-vacuity: the student's own teacher must be able to read a document
+      // of theirs first. If not, the negative check would pass on an empty
+      // table rather than on the policy.
+      const { data: readable, error: readableError } = await fixture.client
+        .from("documents")
+        .select("id")
+        .eq("owner_id", foreignStudentId)
+        .limit(5);
+      if (readableError) {
+        return { status: "FAIL", detail: `fixture teacher read failed: ${readableError.message}` };
+      }
+      if ((readable ?? []).length === 0) {
+        return {
+          status: "SKIP",
+          detail:
+            "the fixture student has no document the teaching faculty can read; run db/rls-fixture.mjs --evidence-only",
+        };
+      }
+    }
     return invisible(faculty.client, "documents", (query) =>
       query.eq("owner_id", foreignStudentId),
     );
@@ -239,6 +307,9 @@ async function main() {
     `Date: ${new Date().toISOString()}`,
     `Project: ${url}`,
     `Student A: ${a.email} · Student B: ${b.email} · Faculty: ${faculty.email}`,
+    fixture
+      ? `Fixture: ${fixture.email} · reference class ${fixtureClass?.code ?? "none"}`
+      : "Fixture: not signed in (service-key reference path or skipped checks)",
     "",
     `${passed} passed · ${failed.length} failed · ${skipped} skipped · ${results.length} checks`,
     "",

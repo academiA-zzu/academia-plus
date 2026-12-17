@@ -2,8 +2,10 @@
 
 **Requirement:** the university owns the platform. Students do not register
 themselves; an administrator creates every account and hands over the
-credentials. Students can edit their photo and phone number, never their name,
-roll number, role or email.
+credentials. Students can change their own photo; their name, roll number, role,
+email and account status belong to the administrator, and their phone number is
+updated by the faculty who teach them. This is the corrected access model in
+`db/identity-access-correction.sql`.
 
 This note describes the four pieces that implement it and how to switch them on.
 
@@ -73,24 +75,33 @@ The sign-in field now reads **Email or student / staff ID**.
 | Field | Who can change it |
 |---|---|
 | Profile photo | the student (`/student/profile`, private bucket, signed URL) |
-| Phone number | the student |
+| Phone number | faculty who teach the student (`/faculty/students/[id]`) |
 | Full name | administrator only |
 | Roll number / staff number | administrator only |
 | Role | administrator only (and never their own) |
 | Email, university, department | administrator only |
 | Active / deactivated | administrator only (and never their own) |
+| Passport, visa, residence permit | faculty who teach the student (`/faculty/students/[id]`) |
 
-This is enforced in Postgres by the `guard_profile_fields` trigger, not just by
-hiding inputs:
+This is enforced in Postgres, not just by hiding inputs:
 
 ```sql
-if auth.uid() is null or public.is_admin() then return new; end if;
+-- db/account-control.sql: guard_profile_fields
+-- db/identity-access-correction.sql replaces it with the stricter version:
+if old.role = 'student' and new.phone is distinct from old.phone then
+  raise exception 'Phone number is updated by the faculty who teach the student.';
+end if;
+if auth.uid() is null then return new; end if;
+if public.is_admin() then return new; end if;
 -- otherwise any change to name, ID, role, email, university,
 -- department or is_active raises an exception
 ```
 
 The `auth.uid() is null` branch keeps the service key, seeds and migrations
-working. `avatar_url` and `phone` are deliberately absent from the blocked list.
+working. `avatar_url` is deliberately absent from the blocked list. Administrators
+have no access to a student's identity documents; the faculty of the student's
+class can read and update them, and a student can insert only leave or activity
+evidence.
 
 ---
 
@@ -102,6 +113,7 @@ db/student-modules.sql
 db/fahim-attendance-quiz.sql
 db/kenza-ai-documents.sql
 db/account-control.sql      <-- this feature
+db/identity-access-correction.sql   <-- corrected phone/document access (must be last)
 ```
 
 Environment variables:
@@ -130,7 +142,7 @@ and cannot be seen in the interface:
 | ID lookup exists | `db/account-control.sql` has been applied |
 | ID lookup is not public | an anonymous caller gets `401`/`403`, never an email |
 | Roll number resolves | the sign-in action's service-role lookup finds `kenza@zzu.edu.cn` |
-| Phone editable | a student may still update their own phone |
+| Phone locked | a student cannot update their own phone; `db/identity-access-correction.sql` is applied |
 | Name, roll number, role locked | each update leaves the column unchanged |
 | Profile restored | the run leaves the demonstration data exactly as it was |
 

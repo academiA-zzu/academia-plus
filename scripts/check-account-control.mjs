@@ -1,9 +1,12 @@
 /**
- * Account-control checks — run after db/account-control.sql.
+ * Account-control checks — run after db/account-control.sql and
+ * db/identity-access-correction.sql.
  *
  *   1. the ID lookup function exists and is not open to anonymous callers;
- *   2. the ID lookup the sign-in action performs resolves a roll number;
- *   3. a student can still change their own phone number;
+ *   2. the ID lookup the sign-in action performs resolves the student's roll
+ *      number;
+ *   3. a student cannot change their own phone number (the faculty who teach
+ *      the student update it);
  *   4. a student can no longer change their own name, roll number or role;
  *   5. the demonstration profile is restored afterwards, through the service
  *      client, so a blocked field and an unblocked field both leave no trace.
@@ -11,8 +14,9 @@
  *   node scripts/check-account-control.mjs
  *
  * Reads .env.local: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
- * SUPABASE_SERVICE_ROLE_KEY, DEMO_PASSWORD. The service key stays in this
- * process and is never printed.
+ * SUPABASE_SERVICE_ROLE_KEY, DEMO_PASSWORD. The service key is required because
+ * the script attempts updates and must be able to restore the profile; it stays
+ * in this process and is never printed.
  */
 import { readFileSync } from "node:fs";
 
@@ -31,10 +35,15 @@ const anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const service = env.SUPABASE_SERVICE_ROLE_KEY;
 const password = env.DEMO_PASSWORD || "AcademiA#2026";
 const STUDENT = "kenza@zzu.edu.cn";
-const ROLL = "202480090150";
 
 if (!url || !anon) {
   console.error("Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local");
+  process.exit(1);
+}
+if (!service) {
+  console.error(
+    "Set SUPABASE_SERVICE_ROLE_KEY in .env.local: the checks attempt updates and restore the profile afterwards.",
+  );
   process.exit(1);
 }
 
@@ -75,6 +84,8 @@ const readProfile = async () => {
 
 const original = await readProfile();
 if (!original) throw new Error("could not read the student profile");
+const ROLL = original.student_no;
+if (!ROLL) throw new Error("the student profile has no student_no to test the ID lookup with");
 
 // 1. the lookup function, as an anonymous caller
 const anonRpc = await fetch(`${url}/rest/v1/rpc/login_email_for_id`, {
@@ -109,16 +120,21 @@ if (serviceHeaders) {
   record("roll number resolves to the account email", false, "SUPABASE_SERVICE_ROLE_KEY is not set");
 }
 
-// 3. phone stays editable
+// 3. phone is updated by the faculty who teach the student, not the student
 const phonePatch = await fetch(`${url}/rest/v1/profiles?id=eq.${studentId}`, {
   method: "PATCH",
   headers: studentHeaders,
   body: JSON.stringify({ phone: "13800000000" }),
 });
+await phonePatch.text();
+const afterPhone = await readProfile();
+const phoneBlocked = afterPhone?.phone === original.phone;
 record(
-  "student may change their own phone",
-  phonePatch.ok,
-  phonePatch.ok ? "update accepted" : `${phonePatch.status} ${(await phonePatch.text()).slice(0, 80)}`,
+  "student cannot change their own phone",
+  phoneBlocked,
+  phoneBlocked
+    ? `unchanged (${original.phone ?? "null"})`
+    : `CHANGED to ${JSON.stringify(afterPhone?.phone)}; apply db/identity-access-correction.sql`,
 );
 
 // 4. name, roll number and role are administrator-owned

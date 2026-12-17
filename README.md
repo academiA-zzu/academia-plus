@@ -65,9 +65,11 @@ roll number and university email, and hands over the credentials. Sign-in accept
 **either the university email or the roll number** — the ID is resolved to the
 account email server-side and the same domain rule is applied to it.
 
-A student can change their **profile photo** and phone number, but their name,
-roll number, role, email, department and active flag belong to the registrar and
-are blocked by the `guard_profile_fields` trigger in `db/account-control.sql`.
+A student can change their **profile photo**, but their name, roll number,
+role, email, department and active flag belong to the registrar and their phone
+number is updated by the faculty who teach them. The `guard_profile_fields`
+trigger in `db/account-control.sql` (replaced by the stricter version in
+`db/identity-access-correction.sql`) enforces this in Postgres.
 Creating accounts needs `SUPABASE_SERVICE_ROLE_KEY` on the server; on a public
 deployment the bootstrap page also requires `ADMIN_SETUP_KEY`. See
 `docs/account-control.md`.
@@ -236,7 +238,7 @@ is not on file yet, so the page says so instead of inventing a date.
 tables plus the geofence columns. Run it once in the Supabase SQL Editor.
 
 `db/seed-zzu-course-plan.ts` loads the real Software Engineering programme (36
-courses across 8 semesters, 125 credits) into `course_plan` and puts the
+courses across 8 semesters, 131 credits) into `course_plan` and puts the
 SE-2024-01 students on that programme. Run it with `npx tsx
 db/seed-zzu-course-plan.ts`; it upserts, so it is safe to repeat. Semesters 1–4
 show as completed and semester 5 as in progress, because that is where the 2024
@@ -327,6 +329,7 @@ db/student-modules.sql
 db/fahim-attendance-quiz.sql
 db/kenza-ai-documents.sql
 db/account-control.sql
+db/identity-access-correction.sql
 ```
 
 The app degrades honestly if the last file has not run: the rate limiter allows
@@ -340,5 +343,6 @@ the demo so the audit trail and cross-student duplicate detection are real.
 `AI_MODEL` and `AI_TIMEOUT_MS` on the server, times out after 5 seconds, retries
 a 429 or 5xx once, and writes an `ai_requests` row for every call. With no key,
 EMA answers from the verified record and the notice composer uses the extractive
-fallback; both label the result as rule-based rather than pretending a model
-answered. The API key is never imported into a client component.
+fallback and labels the summary as rule-based rather than pretending a model
+answered; every EMA call records its status in `ai_requests`. The API key is
+never imported into a client component.

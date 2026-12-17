@@ -38,7 +38,7 @@ result, a date and a tester — never when it is reported as "working".
 | Unit | `npm test` — 83 tests in 7 files across attendance, quiz, uploads, summary, integrity, i18n, migrations | before every commit |
 | Type check | `npm run typecheck` | before every commit |
 | Build | `npm run build` | before every pull request |
-| Security | `node db/rls-harness.mjs` — 18 checks with real user sessions | after every migration |
+| Security | `node db/rls-harness.mjs` — 22 checks with real user sessions | after every migration |
 | AI quality | `docs/ai-evaluation.md`, 20 questions, key on and key off | before the demo |
 | Manual UI | `docs/test-matrix.md`, role × screen and mobile rows | milestone M3 and before submission |
 

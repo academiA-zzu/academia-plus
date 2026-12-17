@@ -49,6 +49,28 @@ Select-String -Path backups\academia-*.sql -Pattern "create table if not exists 
 `backups/` is gitignored. Upload the file to private storage (a drive folder the
 team controls), not to the repository.
 
+### The wrapper script
+
+`db/backup-database.ps1` reads `SUPABASE_DB_URL` from `.env.local` and writes a
+custom-format dump to `backups\academia-<stamp>.dump`:
+
+```powershell
+# .env.local: SUPABASE_DB_URL=postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres
+.\db\backup-database.ps1
+```
+
+A custom-format dump is restored with `pg_restore`, not `psql`:
+
+```powershell
+pg_restore --dbname="postgresql://postgres:<NEW_DB_PASSWORD>@db.<NEW_PROJECT_REF>.supabase.co:5432/postgres" `
+  --no-owner --no-privileges "backups/academia-<stamp>.dump"
+```
+
+The plain-SQL commands in section 2 and section 3 are the alternative when
+`pg_dump`/`pg_restore` is not installed. On 18 December 2026 neither `pg_dump`
+nor `psql` was on the machine and `.env.local` had no `SUPABASE_DB_URL`, so the
+dump had not been taken yet.
+
 ### If `pg_dump` is not installed
 
 Supabase → **Database → Backups** offers scheduled and on-demand backups on paid

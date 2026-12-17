@@ -40,15 +40,21 @@ const env = Object.fromEntries(
 );
 
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
+const anon = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const service = env.SUPABASE_SERVICE_ROLE_KEY;
 const password = env.DEMO_PASSWORD || "AcademiA#2026";
+const EVIDENCE_ONLY = process.argv.includes("--evidence-only");
 
-if (!url || !service) {
+if (!url || (!service && !EVIDENCE_ONLY)) {
   console.error("Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local");
   process.exit(1);
 }
+if (EVIDENCE_ONLY && !anon) {
+  console.error("Set NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local");
+  process.exit(1);
+}
 
-const admin = createClient(url, service, { auth: { persistSession: false } });
+const admin = service ? createClient(url, service, { auth: { persistSession: false } }) : null;
 
 const CLASS_CODE = "SE-2024-02";
 const TEACHER = {
@@ -103,6 +109,89 @@ async function ensureUser(person) {
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
   throw new Error(`profile row for ${person.email} was not created by the trigger`);
+}
+
+/**
+ * Ensures the fixture student has one leave-evidence document that the teaching
+ * teacher can read. Without it the "faculty cannot read a document of a student
+ * they do not teach" check sees zero rows for every teacher — including the
+ * student's own teacher — and would pass without proving anything.
+ *
+ * Uses the fixture student's own session, so it needs no service key:
+ *   node db/rls-fixture.mjs --evidence-only
+ * Safe to run twice; the create run calls it too.
+ */
+async function ensureEvidence() {
+  if (!anon) throw new Error("NEXT_PUBLIC_SUPABASE_ANON_KEY is missing from .env.local");
+  const student = createClient(url, anon, { auth: { persistSession: false } });
+  const { data: auth, error: loginError } = await student.auth.signInWithPassword({
+    email: STUDENT.email,
+    password,
+  });
+  if (loginError || !auth.user) {
+    throw new Error(`student3 sign-in failed: ${loginError?.message ?? "no user"}`);
+  }
+  const studentId = auth.user.id;
+
+  const { data: classRow, error: classError } = await student
+    .from("classes")
+    .select("id")
+    .eq("code", CLASS_CODE)
+    .maybeSingle();
+  if (classError) throw new Error(`class lookup: ${classError.message}`);
+  if (!classRow) throw new Error(`class ${CLASS_CODE} is missing; run node db/rls-fixture.mjs first`);
+
+  const REASON = "RLS fixture evidence — a document the teaching faculty can read";
+  const { data: existing, error: readError } = await student
+    .from("leave_requests")
+    .select("id")
+    .eq("student_id", studentId)
+    .eq("reason", REASON);
+  if (readError) throw new Error(`leave request lookup: ${readError.message}`);
+
+  let leaveId = existing?.[0]?.id;
+  if (!leaveId) {
+    const { data, error } = await student
+      .from("leave_requests")
+      .insert({
+        student_id: studentId,
+        class_id: classRow.id,
+        type: "medical",
+        from_date: "2026-12-08",
+        to_date: "2026-12-08",
+        reason: REASON,
+        status: "pending",
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(`leave request insert: ${error.message}`);
+    leaveId = data.id;
+    console.log(`created fixture leave request ${leaveId}`);
+  }
+
+  const { data: docs, error: docReadError } = await student
+    .from("documents")
+    .select("id")
+    .eq("leave_request_id", leaveId);
+  if (docReadError) throw new Error(`document lookup: ${docReadError.message}`);
+
+  if (!docs?.length) {
+    const { error } = await student.from("documents").insert({
+      owner_id: studentId,
+      leave_request_id: leaveId,
+      file_path: "fixture/rls-leave-placeholder.txt",
+      file_name: "Fixture leave evidence — RLS harness only",
+      mime_type: "text/plain",
+      size_bytes: 0,
+      ai_status: "extracted",
+      ai_extract: { type: "leave_evidence" },
+    });
+    if (error) throw new Error(`leave evidence insert: ${error.message}`);
+    console.log("created fixture leave evidence document");
+  } else {
+    console.log(`fixture leave evidence already present (${docs[0].id})`);
+  }
+  console.log(`student3=${studentId} class=${classRow.id} leave=${leaveId}`);
 }
 
 async function remove() {
@@ -252,10 +341,15 @@ async function create() {
 
   console.log(`teacher2=${teacherId} student3=${studentId} class=${classId}`);
   console.log(`class contents: ${summary.join(" ")}`);
+  await ensureEvidence();
   console.log("Run: node db/rls-harness.mjs --out docs/rls-report.md");
 }
 
-const mode = process.argv.includes("--remove") ? remove : create;
+const mode = process.argv.includes("--remove")
+  ? remove
+  : EVIDENCE_ONLY
+    ? ensureEvidence
+    : create;
 mode().catch((error) => {
   console.error(error);
   process.exit(1);
