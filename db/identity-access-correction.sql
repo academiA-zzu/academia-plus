@@ -84,3 +84,41 @@ create policy documents_faculty_identity_update on public.documents
 
 -- 4. Storage: remove administrator access to the private documents bucket.
 drop policy if exists documents_admin_all on storage.objects;
+
+-- 5. Phone number: a student can no longer edit it, in the app or directly.
+--    The faculty editor updates it through the service-role client (where
+--    auth.uid() is null), so that path still works. Administrators keep the
+--    account fields they need (name, student ID, email, role, active flag) but
+--    cannot change a student's phone number.
+create or replace function public.guard_profile_fields()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null then
+    return new;
+  end if;
+
+  if old.role = 'student' and new.phone is distinct from old.phone then
+    raise exception 'Phone number is updated by the faculty who teach the student.';
+  end if;
+
+  if public.is_admin() then
+    return new;
+  end if;
+
+  if new.full_name  is distinct from old.full_name
+     or new.student_no is distinct from old.student_no
+     or new.staff_no   is distinct from old.staff_no
+     or new.role       is distinct from old.role
+     or new.email      is distinct from old.email
+     or new.university is distinct from old.university
+     or new.department is distinct from old.department
+     or new.is_active  is distinct from old.is_active then
+    raise exception 'Only an administrator can change your name, ID, role, email or account status.';
+  end if;
+
+  return new;
+end $$;

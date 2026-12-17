@@ -2,14 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
-import {
-  Badge,
-  Card,
-  EmptyState,
-  field,
-  label as labelClass,
-  primaryButton,
-} from "@/components/ui";
+import { Badge, Card, EmptyState } from "@/components/ui";
 import { facultyGroups, facultyLinks } from "@/lib/staff-nav";
 import { facultyTeachesStudent } from "@/lib/identity-access";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -20,13 +13,7 @@ import {
   type DocumentKind,
 } from "@/lib/student-records";
 import { saveStudentIdentity, saveStudentPhone } from "../actions";
-
-type FieldDef = {
-  name: string;
-  label: string;
-  type?: "text" | "date" | "textarea";
-  wide?: boolean;
-};
+import { IdentityForm, PhoneForm, type FieldDef } from "./IdentityForms";
 
 const FORMS: Record<DocumentKind, FieldDef[]> = {
   passport: [
@@ -91,14 +78,11 @@ const KIND_ORDER: DocumentKind[] = [
 
 export default async function FacultyStudentIdentityPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; error?: string }>;
 }) {
   const { supabase, user, profile } = await requireRole("faculty");
   const { id } = await params;
-  const query = await searchParams;
 
   const allowed = await facultyTeachesStudent(supabase, user.id, id);
   if (!allowed) notFound();
@@ -162,13 +146,6 @@ export default async function FacultyStudentIdentityPage({
     if (kind && !byKind.has(kind)) byKind.set(kind, doc);
   }
 
-  const savedMessage =
-    query.saved === "contact"
-      ? "Phone number saved."
-      : query.saved
-        ? `${kindLabel(query.saved as DocumentKind)} details saved.`
-        : null;
-
   return (
     <StaffShell
       profile={profile}
@@ -200,49 +177,18 @@ export default async function FacultyStudentIdentityPage({
         </Link>
       </div>
 
-      {query.error ? (
-        <p
-          role="alert"
-          className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-[12px] text-red-700"
-        >
-          {query.error}
-        </p>
-      ) : savedMessage ? (
-        <p
-          role="status"
-          className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[12px] text-emerald-700"
-        >
-          {savedMessage}
-        </p>
-      ) : null}
-
       <div className="grid items-start gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
-        <Card title="Contact" className="scroll-mt-24" >
-          <div id="contact" />
-          <form action={saveStudentPhone} className="space-y-3">
-            <input type="hidden" name="studentId" value={id} />
-            <div>
-              <label className={labelClass} htmlFor="student-phone">
-                Phone
-              </label>
-              <input
-                id="student-phone"
-                name="phone"
-                type="tel"
-                defaultValue={(student.phone as string | null) ?? ""}
-                className={field}
-                placeholder="Student phone number"
-              />
-            </div>
-            <button type="submit" className={primaryButton}>
-              Save phone
-            </button>
-            <p className="text-[11px] leading-relaxed text-[#64748b]">
-              Name, student ID and email stay with the university record. A
-              student can change only their profile photo; phone, passport,
-              visa and residence-permit details are updated here by faculty.
-            </p>
-          </form>
+        <Card title="Contact">
+          <PhoneForm
+            studentId={id}
+            initialPhone={(student.phone as string | null) ?? ""}
+            action={saveStudentPhone}
+          />
+          <p className="mt-3 text-[11px] leading-relaxed text-[#64748b]">
+            Name, student ID and email stay with the university record. A
+            student can change only their profile photo; phone, passport, visa
+            and residence-permit details are updated here by faculty.
+          </p>
 
           <dl className="mt-4 space-y-1.5 border-t border-[#f1f5f9] pt-3 text-[11.5px]">
             <div className="flex justify-between gap-3">
@@ -265,6 +211,13 @@ export default async function FacultyStudentIdentityPage({
             const doc = byKind.get(kind);
             const extract = (doc?.ai_extract ?? { type: kind }) as DocumentExtract;
             const verified = Boolean(extract.verified_at);
+            const values: Record<string, string> = {};
+            for (const def of FORMS[kind]) {
+              const raw = (extract as unknown as Record<string, unknown>)[
+                def.name
+              ];
+              values[def.name] = raw == null ? "" : String(raw);
+            }
             return (
               <Card
                 key={kind}
@@ -294,80 +247,22 @@ export default async function FacultyStudentIdentityPage({
                   </div>
                 }
               >
-                <div id={kind} />
                 {verified && extract.verified_at ? (
                   <p className="mb-3 text-[10.5px] text-[#64748b]">
-                    Last verified {documentDate(extract.verified_at.slice(0, 10)) ?? extract.verified_at}
+                    Last verified{" "}
+                    {documentDate(extract.verified_at.slice(0, 10)) ??
+                      extract.verified_at}
                   </p>
                 ) : null}
-                <form action={saveStudentIdentity} className="space-y-3">
-                  <input type="hidden" name="studentId" value={id} />
-                  <input type="hidden" name="kind" value={kind} />
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {FORMS[kind].map((def) => {
-                      const value = String(
-                        (extract as unknown as Record<string, unknown>)[
-                          def.name
-                        ] ?? "",
-                      );
-                      const inputId = `${kind}-${def.name}`;
-                      return (
-                        <div
-                          key={def.name}
-                          className={def.wide ? "sm:col-span-2" : ""}
-                        >
-                          <label className={labelClass} htmlFor={inputId}>
-                            {def.label}
-                          </label>
-                          {def.type === "textarea" ? (
-                            <textarea
-                              id={inputId}
-                              name={def.name}
-                              defaultValue={value}
-                              rows={3}
-                              className={field}
-                            />
-                          ) : (
-                            <input
-                              id={inputId}
-                              name={def.name}
-                              type={def.type ?? "text"}
-                              defaultValue={value}
-                              className={field}
-                            />
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex flex-wrap items-end justify-between gap-3 border-t border-[#f1f5f9] pt-3">
-                    <div className="min-w-[220px] flex-1">
-                      <label
-                        className={labelClass}
-                        htmlFor={`${kind}-scan`}
-                      >
-                        {doc?.file_path
-                          ? "Replace scan (optional)"
-                          : "Attach scan (optional)"}
-                      </label>
-                      <input
-                        id={`${kind}-scan`}
-                        name="scan"
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        className="mt-1 block w-full text-[11.5px] text-[#475569] file:mr-2 file:rounded-lg file:border file:border-[#e5e7eb] file:bg-white file:px-3 file:py-1.5 file:text-[11.5px] file:font-medium file:text-[#1d4ed8] hover:file:bg-[#eff6ff]"
-                      />
-                      <p className="mt-1 text-[10.5px] text-[#64748b]">
-                        PDF, JPG or PNG, up to 10 MB. Stored privately, opened
-                        by students and their class faculty only.
-                      </p>
-                    </div>
-                    <button type="submit" className={primaryButton}>
-                      Save {kind === "other" ? "document" : kindLabel(kind).toLowerCase()}
-                    </button>
-                  </div>
-                </form>
+                <IdentityForm
+                  studentId={id}
+                  kind={kind}
+                  title={kind === "other" ? "document" : kindLabel(kind)}
+                  fields={FORMS[kind]}
+                  values={values}
+                  hasScan={Boolean(doc?.file_path)}
+                  action={saveStudentIdentity}
+                />
               </Card>
             );
           })}

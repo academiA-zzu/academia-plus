@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { facultyTeachesStudent } from "@/lib/identity-access";
@@ -16,6 +15,8 @@ import {
   storagePath,
   uploadPrivate,
 } from "@/lib/uploads";
+
+type Result = { ok: boolean; message: string };
 
 const KINDS: DocumentKind[] = ["passport", "visa", "residence_permit", "other"];
 
@@ -67,15 +68,8 @@ const DATE_FIELDS = new Set([
   "enter_before",
 ]);
 
-function go(studentId: string, params: string): never {
-  redirect(`/faculty/students/${studentId}${params}`);
-}
-
-function fail(studentId: string, message: string, anchor = ""): never {
-  go(
-    studentId,
-    `?error=${encodeURIComponent(message)}${anchor ? `#${anchor}` : ""}`,
-  );
+function fail(message: string): Result {
+  return { ok: false, message };
 }
 
 /**
@@ -85,21 +79,21 @@ function fail(studentId: string, message: string, anchor = ""): never {
  * this is the only place they change. The teacher must share a class with the
  * student; the service-role client is used only after that check passes.
  */
-export async function saveStudentIdentity(formData: FormData): Promise<void> {
+export async function saveStudentIdentity(formData: FormData): Promise<Result> {
   const { supabase, user } = await requireRole("faculty");
   const studentId = String(formData.get("studentId") ?? "");
   const kind = String(formData.get("kind") ?? "") as DocumentKind;
   if (!studentId || !KINDS.includes(kind)) {
-    fail(studentId, "Invalid request.");
+    return fail("Invalid request.");
   }
 
   if (!(await facultyTeachesStudent(supabase, user.id, studentId))) {
-    fail(studentId, "That student is not on one of your class rosters.");
+    return fail("That student is not on one of your class rosters.");
   }
 
   const admin = createAdminClient();
   if (!admin) {
-    fail(studentId, "Identity updates are not configured on this server.");
+    return fail("Identity updates are not configured on this server.");
   }
 
   const { data: rows } = await admin
@@ -129,14 +123,10 @@ export async function saveStudentIdentity(formData: FormData): Promise<void> {
       continue;
     }
     if (DATE_FIELDS.has(field) && !/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
-      fail(
-        studentId,
-        `Use YYYY-MM-DD for ${field.replace(/_/g, " ")}.`,
-        kind,
-      );
+      return fail(`Use YYYY-MM-DD for ${field.replace(/_/g, " ")}.`);
     }
     if (raw.length > 600) {
-      fail(studentId, "One of the fields is too long.", kind);
+      return fail("One of the fields is too long.");
     }
     writable[field] = raw;
   }
@@ -154,11 +144,11 @@ export async function saveStudentIdentity(formData: FormData): Promise<void> {
   if (file instanceof File && file.size > 0) {
     const prepared = await prepareUpload(file);
     if (prepared.error || !prepared.upload) {
-      fail(studentId, prepared.error ?? "Could not read that scan.", kind);
+      return fail(prepared.error ?? "Could not read that scan.");
     }
     const path = storagePath("identity", studentId, prepared.upload.fileName);
     const uploadError = await uploadPrivate(admin, path, prepared.upload);
-    if (uploadError) fail(studentId, uploadError, kind);
+    if (uploadError) return fail(uploadError);
     payload.bucket = DOCUMENT_BUCKET;
     payload.file_path = path;
     payload.file_name = prepared.upload.fileName;
@@ -176,36 +166,35 @@ export async function saveStudentIdentity(formData: FormData): Promise<void> {
         ...payload,
       });
 
-  if (result.error) fail(studentId, result.error.message, kind);
+  if (result.error) return fail(result.error.message);
 
   revalidatePath(`/faculty/students/${studentId}`);
   revalidatePath("/faculty/progress");
   revalidatePath("/student/profile");
   revalidatePath("/student");
-  go(studentId, `?saved=${kind}#${kind}`);
+  return {
+    ok: true,
+    message: `${kind === "other" ? "Document" : kindLabel(kind)} details saved.`,
+  };
 }
 
 /** Faculty update the contact phone number shown on the student's profile. */
-export async function saveStudentPhone(formData: FormData): Promise<void> {
+export async function saveStudentPhone(formData: FormData): Promise<Result> {
   const { supabase, user } = await requireRole("faculty");
   const studentId = String(formData.get("studentId") ?? "");
   const phone = String(formData.get("phone") ?? "").trim();
 
-  if (!studentId) fail(studentId, "Invalid request.");
+  if (!studentId) return fail("Invalid request.");
   if (phone && !/^[0-9+\-\s()]{5,24}$/.test(phone)) {
-    fail(
-      studentId,
-      "Use digits, spaces, +, - or parentheses for the phone number.",
-      "contact",
-    );
+    return fail("Use digits, spaces, +, - or parentheses for the phone number.");
   }
   if (!(await facultyTeachesStudent(supabase, user.id, studentId))) {
-    fail(studentId, "That student is not on one of your class rosters.");
+    return fail("That student is not on one of your class rosters.");
   }
 
   const admin = createAdminClient();
   if (!admin) {
-    fail(studentId, "Profile updates are not configured on this server.");
+    return fail("Profile updates are not configured on this server.");
   }
 
   const { error } = await admin
@@ -214,10 +203,10 @@ export async function saveStudentPhone(formData: FormData): Promise<void> {
     .eq("id", studentId)
     .eq("role", "student");
 
-  if (error) fail(studentId, error.message, "contact");
+  if (error) return fail(error.message);
 
   revalidatePath(`/faculty/students/${studentId}`);
   revalidatePath("/student/profile");
   revalidatePath("/student");
-  go(studentId, "?saved=contact#contact");
+  return { ok: true, message: "Phone number saved." };
 }
