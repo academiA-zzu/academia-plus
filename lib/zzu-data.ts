@@ -419,7 +419,7 @@ export const zzuCoursePlan = {
     course("244127", "Network Security", 2, 7),
     course("244160", "Python Programming Technology", 2, 7),
     // Semester 8
-    course("245004", "Graduation Project", 10, 8),
+    course("245004", "Graduation Project", 16, 8),
   ] satisfies CoursePlanCourse[],
 };
 

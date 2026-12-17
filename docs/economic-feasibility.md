@@ -77,15 +77,12 @@ classes and report both, not an average of one.
 
 ## 6. Paste-ready text for proposal §6
 
-Replaces the sentence that ends with `[need from NK]` in the proposal.
+Replaces the sentence that ends with `[need from NK]` in the proposal. The second
+sentence is the one agreed on 17 December: the class takes attendance by code,
+so the console's measured cost is reported, not a saving against a register the
+class does not keep.
 
 > Development and demonstration run on free tiers: Vercel Hobby, Supabase Free,
 > OpenStreetMap tiles and Leaflet. The investment is 240 student-hours; no cash
 > cost is claimed. Measured in one class over one term, the attendance console
-> saves ___ staff-hours per week — ___ staff-hours per term.
-
-If the class takes attendance by code and no manual baseline was timed, keep the
-same paragraph and swap the last sentence for the measured value:
-
-> Measured in one class over one term, the attendance console takes the teacher
-> ___ minutes per session — ___ staff-hours per term.
+> takes the teacher ___ minutes per session — ___ staff-hours per term.
