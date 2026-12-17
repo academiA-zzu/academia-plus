@@ -256,6 +256,31 @@ export default async function FacultyPage() {
 
         <div className="space-y-5">
           <Card
+            title="Report to administration"
+            action={
+              <Link
+                href="/support"
+                className="text-[11.5px] font-medium text-[#1d4ed8] hover:underline"
+              >
+                Open support
+              </Link>
+            }
+          >
+            <p className="text-[12px] leading-relaxed text-[#475569]">
+              Raise an account, access or platform issue directly with
+              administration. Students can use the same support channel to
+              report account problems; teachers handle academic records such as
+              profile and visa details themselves.
+            </p>
+            <Link
+              href="/support"
+              className="mt-3 inline-flex rounded-lg bg-[#1d4ed8] px-3.5 py-2 text-[12px] font-medium text-white transition hover:bg-[#1e40af]"
+            >
+              Report to administration
+            </Link>
+          </Card>
+
+          <Card
             title="Messages"
             action={
               <Link

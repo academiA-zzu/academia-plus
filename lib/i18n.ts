@@ -1108,12 +1108,12 @@ const phrases: Record<string, Translation> = {
     ar: "تنتهي في {date} — تبقى {n} يومًا",
     fr: "Expire le {date} — {n} jours restants",
   },
-  "Your teacher has been told as well, so they can help you renew it in time. Upload the renewed document from your profile once you have it.":
+  "Your teacher has been told as well, so they can update the record when you get the renewed document.":
     {
-      zh: "你的老师也已收到通知，会帮你及时续签。拿到新证件后，请从个人页面上传。",
-      bn: "তোমার শিক্ষককেও জানানো হয়েছে, যাতে সময়মতো নবায়নে সাহায্য করেন। নতুন ডকুমেন্ট পেলে প্রোফাইল থেকে আপলোড করো।",
-      ar: "تم إبلاغ معلمك أيضًا ليساعدك على التجديد في الوقت المناسب. ارفع الوثيقة المجددة من ملفك عند استلامها.",
-      fr: "Votre enseignant a également été informé pour vous aider à renouveler à temps. Téléversez le nouveau document depuis votre profil.",
+      zh: "你的老师也已收到通知，拿到新证件后他们会更新记录。",
+      bn: "তোমার শিক্ষককেও জানানো হয়েছে, নতুন ডকুমেন্ট পেলে তিনি রেকর্ড হালনাগাদ করবেন।",
+      ar: "تم إبلاغ معلمك أيضًا ليحدّث السجل عند استلام الوثيقة المجددة.",
+      fr: "Votre enseignant a également été informé pour mettre le dossier à jour dès que vous recevrez le nouveau document.",
     },
   "Remind me tomorrow": {
     zh: "明天再提醒我",
@@ -2427,12 +2427,12 @@ const phrases: Record<string, Translation> = {
       ar: "العنوان",
       fr: "Adresse",
     },
-  "An X1 visa requires a residence permit within 30 days of entry. Adding the permit is what lets this page track how long you may stay — the visa itself has no stay expiry.":
+  "An X1 visa requires a residence permit within 30 days of entry. Once your teacher records the permit, this page tracks how long you may stay — the visa itself has no stay expiry.":
     {
-      zh: "X1 签证要求在入境后 30 天内办理居留许可。加上居留许可，本页才能跟踪你可以停留多久——签证本身没有停留期限。",
-      bn: "X1 ভিসায় প্রবেশের ৩০ দিনের মধ্যে বসবাসের অনুমতিপত্র নিতে হয়। পারমিট যোগ করলেই এই পেজ বুঝতে পারে আপনি কত দিন থাকতে পারবেন — ভিসার নিজের কোনো থাকার মেয়াদ নেই।",
-      ar: "تأشيرة X1 تتطلب تصريح إقامة خلال 30 يومًا من الدخول. إضافة التصريح هي ما يجعل هذه الصفحة تتتبّع مدة بقائك — التأشيرة نفسها ليس لها تاريخ انتهاء للإقامة.",
-      fr: "Un visa X1 exige un permis de séjour dans les 30 jours suivant l'entrée. C'est l'ajout du permis qui permet à cette page de suivre la durée de votre séjour — le visa lui-même n'a pas de date d'expiration de séjour.",
+      zh: "X1 签证要求在入境后 30 天内办理居留许可。老师记录居留许可后，本页就会跟踪你可以停留多久——签证本身没有停留期限。",
+      bn: "X1 ভিসায় প্রবেশের ৩০ দিনের মধ্যে বসবাসের অনুমতিপত্র নিতে হয়। শিক্ষক পারমিট রেকর্ড করলে এই পেজ বুঝতে পারে আপনি কত দিন থাকতে পারবেন — ভিসার নিজের কোনো থাকার মেয়াদ নেই।",
+      ar: "تأشيرة X1 تتطلب تصريح إقامة خلال 30 يومًا من الدخول. بعد أن يسجّل معلمك التصريح، تتتبّع هذه الصفحة مدة بقائك — التأشيرة نفسها ليس لها تاريخ انتهاء للإقامة.",
+      fr: "Un visa X1 exige un permis de séjour dans les 30 jours suivant l'entrée. Dès que votre enseignant enregistre le permis, cette page suit la durée de votre séjour — le visa lui-même n'a pas de date d'expiration de séjour.",
     },
   "Ask EMA":
     {
@@ -2525,12 +2525,12 @@ const phrases: Record<string, Translation> = {
       ar: "التواصل والدعم",
       fr: "Contact et assistance",
     },
-  "Contact details come from your university record. Ask an administrator to correct them if anything is wrong.":
+  "Profile and visa details are view-only. Ask your teacher to correct them if anything is wrong.":
     {
-      zh: "联系方式来自你的大学档案。如有错误，请让管理员更正。",
-      bn: "যোগাযোগের তথ্য আসে আপনার বিশ্ববিদ্যালয়ের রেকর্ড থেকে। কিছু ভুল থাকলে প্রশাসককে সংশোধন করতে বলুন।",
-      ar: "بيانات التواصل تأتي من سجلك الجامعي. اطلب من المسؤول تصحيحها إن كان فيها خطأ.",
-      fr: "Les coordonnées proviennent de votre dossier universitaire. Demandez à un administrateur de les corriger en cas d'erreur.",
+      zh: "个人资料和签证信息仅供查看。如有错误，请让你的老师更正。",
+      bn: "প্রোফাইল ও ভিসার তথ্য শুধু দেখার জন্য। কিছু ভুল থাকলে তোমার শিক্ষককে সংশোধন করতে বলো।",
+      ar: "تفاصيل الملف الشخصي والتأشيرة للاطلاع فقط. اطلب من معلمك تصحيحها إن كان فيها خطأ.",
+      fr: "Les détails du profil et du visa sont en lecture seule. Demandez à votre enseignant de les corriger en cas d'erreur.",
     },
   "Contact, account access and technical help":
     {
@@ -2546,12 +2546,12 @@ const phrases: Record<string, Translation> = {
       ar: "البلد",
       fr: "Pays",
     },
-  "Covered by your residence permit below. The permit is the stay authorisation now — the visa only set the original entry deadline. Add the visa as well if you want the full history on file.":
+  "Covered by your residence permit below. The permit is the stay authorisation now — the visa only set the original entry deadline.":
     {
-      zh: "已由下方的居留许可涵盖。现在居留许可就是停留授权——签证只确定了最初的入境期限。若想保留完整记录，也可以添加签证。",
-      bn: "নিচের বসবাসের অনুমতিপত্রই এটি কভার করে। এখন পারমিটই থাকার অনুমতি — ভিসা শুধু শুরুর প্রবেশ-সময়সীমা ঠিক করেছিল। পুরো ইতিহাস রাখতে চাইলে ভিসাও যোগ করুন।",
-      ar: "يغطيه تصريح الإقامة أدناه. التصريح هو إذن البقاء الآن — التأشيرة حدّدت فقط مهلة الدخول الأصلية. أضف التأشيرة أيضًا إن أردت السجل الكامل.",
-      fr: "Couvert par votre permis de séjour ci-dessous. Le permis est désormais l'autorisation de séjour — le visa n'a fixé que la date limite d'entrée initiale. Ajoutez aussi le visa si vous voulez l'historique complet.",
+      zh: "已由下方的居留许可涵盖。现在居留许可就是停留授权——签证只确定了最初的入境期限。",
+      bn: "নিচের বসবাসের অনুমতিপত্রই এটি কভার করে। এখন পারমিটই থাকার অনুমতি — ভিসা শুধু শুরুর প্রবেশ-সময়সীমা ঠিক করেছিল।",
+      ar: "يغطيه تصريح الإقامة أدناه. التصريح هو إذن البقاء الآن — التأشيرة حدّدت فقط مهلة الدخول الأصلية.",
+      fr: "Couvert par votre permis de séjour ci-dessous. Le permis est désormais l'autorisation de séjour — le visa n'a fixé que la date limite d'entrée initiale.",
     },
   "Current semester":
     {
@@ -2889,12 +2889,12 @@ const phrases: Record<string, Translation> = {
       ar: "لا يغيّر اسمك ورقمك الجامعي وبريدك إلا مسؤول.",
       fr: "Votre nom, votre numéro et votre e-mail ne peuvent être modifiés que par un administrateur.",
     },
-  "Your passport number, issue and expiry dates appear here once they are recorded. You can attach the scan now.":
+  "Your passport number, issue and expiry dates appear here once your teacher records them.":
     {
-      zh: "护照号码、签发日期和到期日期记录后会显示在这里。你现在就可以附上扫描件。",
-      bn: "পাসপোর্ট নম্বর, ইস্যু ও মেয়াদের তারিখ রেকর্ড হলে এখানে দেখা যাবে। আপনি এখনই স্ক্যান সংযুক্ত করতে পারেন।",
-      ar: "يظهر رقم جواز سفرك وتاريخا إصداره وانتهائه هنا بمجرد تسجيلها. يمكنك إرفاق المسح الآن.",
-      fr: "Votre numéro de passeport et ses dates d'émission et d'expiration apparaissent ici dès qu'ils sont enregistrés. Vous pouvez joindre le scan dès maintenant.",
+      zh: "护照号码、签发日期和到期日期由老师记录后会显示在这里。",
+      bn: "পাসপোর্ট নম্বর, ইস্যু ও মেয়াদের তারিখ তোমার শিক্ষক রেকর্ড করলে এখানে দেখা যাবে।",
+      ar: "يظهر رقم جواز سفرك وتاريخا إصداره وانتهائه هنا بمجرد أن يسجّلها معلمك.",
+      fr: "Votre numéro de passeport et ses dates d'émission et d'expiration apparaissent ici dès que votre enseignant les enregistre.",
     },
   "Your record is complete: contact details, documents and scans.":
     {
@@ -2903,12 +2903,12 @@ const phrases: Record<string, Translation> = {
       ar: "سجلك مكتمل: بيانات التواصل والمستندات والمسوحات.",
       fr: "Votre dossier est complet : coordonnées, documents et scans.",
     },
-  "Your visa category, number and entry deadline appear here once they are recorded.":
+  "Your visa category, number and entry deadline appear here once your teacher records them.":
     {
-      zh: "签证类别、号码和入境期限记录后会显示在这里。",
-      bn: "ভিসার শ্রেণি, নম্বর ও প্রবেশের সময়সীমা রেকর্ড হলে এখানে দেখা যাবে।",
-      ar: "تظهر فئة تأشيرتك ورقمها ومهلة الدخول هنا بمجرد تسجيلها.",
-      fr: "La catégorie, le numéro et la date limite d'entrée de votre visa apparaissent ici dès qu'ils sont enregistrés.",
+      zh: "签证类别、号码和入境期限由老师记录后会显示在这里。",
+      bn: "ভিসার শ্রেণি, নম্বর ও প্রবেশের সময়সীমা তোমার শিক্ষক রেকর্ড করলে এখানে দেখা যাবে।",
+      ar: "تظهر فئة تأشيرتك ورقمها ومهلة الدخول هنا بمجرد أن يسجّلها معلمك.",
+      fr: "La catégorie, le numéro et la date limite d'entrée de votre visa apparaissent ici dès que votre enseignant les enregistre.",
     },
   "opens your email application":
     {

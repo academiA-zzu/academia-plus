@@ -10,9 +10,9 @@ import { ZZU_UNIVERSITY } from "@/lib/zzu-data";
  * document facts); `ai_status` is "extracted" and `source` says who read them,
  * because nothing here came from an AI model.
  *
- * A row without a file_path has details but no scan yet — the student attaches
- * the scan from their profile page. Owner-only RLS means a teacher cannot open
- * a student's passport, which is how it should be.
+ * A row without a file_path has details but no scan yet. Students view these
+ * records read-only; the faculty who teach their class update and verify them
+ * (app/faculty/students). Administrators have no access to these records.
  */
 export type DocumentKind = "passport" | "visa" | "residence_permit" | "other";
 
@@ -39,6 +39,9 @@ export type DocumentExtract = {
   notes?: string;
   /** Set once the teachers of the student's classes have been told. */
   faculty_notified?: boolean;
+  /** The faculty member who last updated or verified the record. */
+  verified_by?: string | null;
+  verified_at?: string | null;
 };
 
 export type StudentDocument = {

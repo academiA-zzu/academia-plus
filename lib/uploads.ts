@@ -74,7 +74,7 @@ export function safeFileName(name: string) {
 }
 
 export function storagePath(
-  area: "leave" | "activity" | "profile",
+  area: "leave" | "activity" | "profile" | "identity",
   userId: string,
   fileName: string,
 ) {

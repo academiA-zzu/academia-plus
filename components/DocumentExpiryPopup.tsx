@@ -101,7 +101,7 @@ export function DocumentExpiryPopup({ items }: { items: ExpiryNotice[] }) {
 
         <p className="mt-3 text-[12px] leading-relaxed text-[#475569]">
           {t(
-            "Your teacher has been told as well, so they can help you renew it in time. Upload the renewed document from your profile once you have it.",
+            "Your teacher has been told as well, so they can update the record when you get the renewed document.",
           )}
         </p>
 

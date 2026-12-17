@@ -95,7 +95,7 @@ export async function notifyDocumentExpiries(
         user_id: studentId,
         kind: "document",
         title,
-        body: `${days} days left. Renew it in time, then upload the new document from your profile.`,
+        body: `${days} days left. Renew it in time, then ask your teacher to update the document on your profile.`,
         link: "/student/profile",
       });
     }

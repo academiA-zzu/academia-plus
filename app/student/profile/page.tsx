@@ -20,7 +20,6 @@ import {
 import { getLocale } from "@/lib/locale";
 import { translate } from "@/lib/i18n";
 import { ZZU_UNIVERSITY, zzuCoursePlan } from "@/lib/zzu-data";
-import { ScanUpload } from "./ScanUpload";
 
 type Translate = (source: string, vars?: Record<string, string | number>) => string;
 
@@ -190,7 +189,6 @@ function DocumentCard({
         ) : null}
       </div>
 
-      <ScanUpload kind={d.type} hasScan={Boolean(document.file_path)} />
     </Card>
   );
 }
@@ -305,12 +303,12 @@ export default async function ProfilePage() {
             <Field label={t("Phone")} value={contact.phone} t={t} />
             <p className="mt-3 text-[10.5px] leading-relaxed text-[#64748b]">
               {t(
-                "Contact details come from your university record. Ask an administrator to correct them if anything is wrong.",
+                "Profile and visa details are view-only. Ask your teacher to correct them if anything is wrong.",
               )}
             </p>
           </Card>
 
-          <Card title={t("Still to add")}>
+          <Card title={t("Not on file")}>
             {missing.length === 0 ? (
               <p className="text-[12px] text-[#15803d]">
                 {t(
@@ -343,10 +341,9 @@ export default async function ProfilePage() {
             <Card title={t("Passport")}>
               <EmptyState title={t("No passport on file")}>
                 {t(
-                  "Your passport number, issue and expiry dates appear here once they are recorded. You can attach the scan now.",
+                  "Your passport number, issue and expiry dates appear here once your teacher records them.",
                 )}
               </EmptyState>
-              <ScanUpload kind="passport" hasScan={false} />
             </Card>
           )}
 
@@ -356,19 +353,17 @@ export default async function ProfilePage() {
             <Card title={t("Visa")}>
               <p className="text-[12px] leading-relaxed text-[#475569]">
                 {t(
-                  "Covered by your residence permit below. The permit is the stay authorisation now — the visa only set the original entry deadline. Add the visa as well if you want the full history on file.",
+                  "Covered by your residence permit below. The permit is the stay authorisation now — the visa only set the original entry deadline.",
                 )}
               </p>
-              <ScanUpload kind="visa" hasScan={false} />
             </Card>
           ) : (
             <Card title={t("Visa")}>
               <EmptyState title={t("No visa on file")}>
                 {t(
-                  "Your visa category, number and entry deadline appear here once they are recorded.",
+                  "Your visa category, number and entry deadline appear here once your teacher records them.",
                 )}
               </EmptyState>
-              <ScanUpload kind="visa" hasScan={false} />
             </Card>
           )}
 
@@ -378,10 +373,9 @@ export default async function ProfilePage() {
             <Card title={t("Residence permit")}>
               <EmptyState title={t("No residence permit on file")}>
                 {t(
-                  "An X1 visa requires a residence permit within 30 days of entry. Adding the permit is what lets this page track how long you may stay — the visa itself has no stay expiry.",
+                  "An X1 visa requires a residence permit within 30 days of entry. Once your teacher records the permit, this page tracks how long you may stay — the visa itself has no stay expiry.",
                 )}
               </EmptyState>
-              <ScanUpload kind="residence_permit" hasScan={false} />
             </Card>
           )}
 

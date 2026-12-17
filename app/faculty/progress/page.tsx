@@ -591,12 +591,20 @@ export default async function FacultyProgressPage({
                       <Badge tone={standing.tone}>{standing.label}</Badge>
                     </td>
                     <td className="py-2.5 text-right">
-                      <Link
-                        href={`/faculty/messages?with=${row.id}`}
-                        className="whitespace-nowrap text-[11.5px] font-medium text-[#1d4ed8] hover:underline"
-                      >
-                        Message
-                      </Link>
+                      <div className="flex flex-col items-end gap-1">
+                        <Link
+                          href={`/faculty/students/${row.id}`}
+                          className="whitespace-nowrap text-[11.5px] font-medium text-[#1d4ed8] hover:underline"
+                        >
+                          Profile &amp; visa
+                        </Link>
+                        <Link
+                          href={`/faculty/messages?with=${row.id}`}
+                          className="whitespace-nowrap text-[11.5px] font-medium text-[#1d4ed8] hover:underline"
+                        >
+                          Message
+                        </Link>
+                      </div>
                     </td>
                   </tr>
                 );
