@@ -77,10 +77,9 @@ classes and report both, not an average of one.
 
 ## 6. Paste-ready text for proposal §6
 
-Replaces the sentence that ends with `[need from NK]` in the proposal. The second
-sentence is the one agreed on 17 December: the class takes attendance by code,
-so the console's measured cost is reported, not a saving against a register the
-class does not keep.
+Replaces the placeholder sentence in the proposal. The wording was agreed on
+17 December: the class takes attendance by code, so the console's measured cost
+is reported, not a saving against a register the class does not keep.
 
 > Development and demonstration run on free tiers: Vercel Hobby, Supabase Free,
 > OpenStreetMap tiles and Leaflet. The investment is 240 student-hours; no cash

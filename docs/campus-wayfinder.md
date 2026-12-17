@@ -49,8 +49,8 @@ Search is a name match on the building table (`ilike`), not semantic search.
 2. **GPS is accurate to roughly 10–20 m outdoors and not at all indoors.** The "you are here"
    dot must snap to the nearest path node, and the interface must say so.
 3. **The coordinates must be real.** They come from a phone taken around campus, or from the
-   university's own campus map — `[need from NK]`. They are never invented, because a route
-   built on guessed positions is worse than no route.
+   university's own campus map. They are never invented, because a route built on guessed
+   positions is worse than no route.
 
 ### 4.1 What already exists in OpenStreetMap (checked 3 December 2026)
 
