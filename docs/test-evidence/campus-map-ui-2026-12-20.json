@@ -1,0 +1,123 @@
+{
+  "date": "2026-12-20",
+  "build": "local production build (Next.js 15.5.29) on http://localhost:3111",
+  "scope": "Campus map UI refresh with branded watermark artwork; map logic, coordinates, permissions and routes unchanged",
+  "staticChecks": {
+    "tsc": "clean",
+    "vitest": { "files": 11, "tests": 113, "passed": 113 },
+    "i18n": { "dictionaryKeys": 636, "phrasesUsed": 463, "missing": 0 },
+    "nextBuild": "success"
+  },
+  "changedFiles": [
+    "app/student/map/CampusMap.tsx",
+    "app/student/map/page.tsx",
+    "app/globals.css",
+    "docs/test-evidence/campus-map-ui-2026-12-20.md",
+    "docs/test-evidence/campus-map-ui-2026-12-20.json"
+  ],
+  "uiChanges": {
+    "mapPlaque": "Dark navy-to-blue gradient header inside the map card with pin icon, university name, Campus map eyebrow, You — not stored legend, topographic contour SVG, blueprint grid and faint A+ brand watermark.",
+    "mapWatermark": "Faint circular campus seal over the tiles (compass rose + circular ACADEMIA+ lettering), pointer-events none, aria-hidden, multiply blend at 0.13 opacity.",
+    "mapControls": "Leaflet zoom, attribution and scale controls restyled to rounded design-system surfaces; map background set to soft blue.",
+    "actionBar": "Location, hand-place, recentre and coordinate-copy buttons use shared button styling with icons; status line is a tinted aria-live banner with a tone dot.",
+    "directionsPanel": "Rounded cards with accent heading, dashed empty prompt, tinted destination box, clear-route pill, icon mode buttons, route summary tile and bike note.",
+    "directoryPanel": "Search input with icon, pill filter chips, softened active/hover rows, pill Go buttons, styled no-match state, pending confirmation card and confirmed-copy button.",
+    "savedMap": "Offline map disclosure is now a rounded card with map icon, chevron animation, framed image and unchanged copy.",
+    "desktopSticky": "Map column stays stuck at 68 px while scrolling the directory on screens at least 1280 px wide and 900 px tall.",
+    "noNewStrings": "All visible copy reuses existing lib/i18n.ts keys; decorative watermark text lives inside aria-hidden SVG only."
+  },
+  "browserChecks": {
+    "desktop": {
+      "viewport": { "width": 1440, "height": 1150 },
+      "scrollWidth": 1440,
+      "stagePosition": "sticky",
+      "stickyTopAfterScroll700": 68,
+      "watermark": {
+        "box": { "width": 112, "height": 112 },
+        "opacity": "0.13",
+        "color": "rgb(11, 59, 143)",
+        "pointerEvents": "none",
+        "decorativeText": "ACADEMIA+ circular lettering"
+      },
+      "zoomControl": { "width": 34, "height": 68, "styled": true }
+    },
+    "interactions": {
+      "pickMode": {
+        "crosshair": true,
+        "hintShown": true,
+        "buttonSwitchesToCancel": true
+      },
+      "handPlace": {
+        "mapClickWorksThroughWatermark": true,
+        "status": "Pinned by hand. This is your guess, not a GPS reading, and it stays on this device.",
+        "coordsShown": true,
+        "yourLocationPillShown": true,
+        "buttonReturns": true
+      },
+      "destination": {
+        "goButtonsOnFirstPage": 14,
+        "destinationShown": true,
+        "clearRouteShown": true,
+        "activeRowHighlighted": true,
+        "walkingEnabled": true,
+        "ebikeEnabled": true,
+        "status": "Destination set. Choose walking or e-bike."
+      },
+      "diningFilterActive": true,
+      "noMatchMessageShown": true,
+      "savedMapDetails": {
+        "opens": true,
+        "hasImage": true,
+        "summary": "Saved map — works offline OpenStreetMap"
+      },
+      "pageErrors": 0
+    },
+    "mobileEnglish": {
+      "viewport": { "width": 390, "height": 844 },
+      "scrollWidth": 390,
+      "stageWidth": 358,
+      "watermarkVisibleWithinViewport": true,
+      "headerText": "Zhengzhou University CAMPUS MAP You — not stored"
+    },
+    "mobileArabicRtl": {
+      "viewport": { "width": 390, "height": 844 },
+      "dir": "rtl",
+      "scrollWidth": 390,
+      "stageX": 16,
+      "stageWidth": 358,
+      "mapWrapperDir": "ltr",
+      "heading": "خريطة الحرم الجامعي",
+      "legendShown": true,
+      "pageErrors": 0
+    }
+  },
+  "mobileLayoutRegression": {
+    "script": "scripts/check-mobile.mjs (same checks; navigation wait changed from networkidle to load because Supabase-backed server actions keep networkidle pending)",
+    "en": { "pagesPassed": 14, "pagesTotal": 14, "mapPagePassed": true, "supportMarkTucksAway": true, "checks": "15/15" },
+    "ar": { "pagesPassed": 14, "pagesTotal": 14, "mapPagePassed": true, "rtl": true, "supportMarkTucksAway": true, "checks": "15/15" }
+  },
+  "visualReview": {
+    "screenshots": [
+      "/tmp/nk-map/before-desktop.png",
+      "/tmp/nk-map/before-mobile.png",
+      "/tmp/nk-map/after-desktop.png",
+      "/tmp/nk-map/after-mobile.png",
+      "/tmp/nk-map/after-destination-desktop.png",
+      "/tmp/nk-map/after-savedmap-desktop.png",
+      "/tmp/nk-map/after-mobile-controls.png",
+      "/tmp/nk-map/after-mobile-ar.png",
+      "/tmp/nk-map/after-mobile-ar-controls.png"
+    ],
+    "notes": [
+      "The map plaque and circular seal are visible but quiet enough that road names, pins and building labels remain readable.",
+      "The watermark does not intercept clicks, drag or Leaflet controls.",
+      "At 390 px the legend wraps neatly under the title inside the gradient plaque; the map frame keeps its horizontal fit with no document overflow.",
+      "Arabic RTL mirrors the plaque (icon and heading on the right, legend on the left) while the Leaflet canvas itself stays dir=ltr for map rendering."
+    ]
+  },
+  "notExercised": [
+    "Live OSRM walking/e-bike route fetching was not called in this UI pass; existing route code and status strings were left unchanged.",
+    "Live browser geolocation permission prompt was not granted; hand-placement flow was exercised instead.",
+    "Live Vercel domain remains unreachable from the agent network; NK should review the deployed map page."
+  ]
+}

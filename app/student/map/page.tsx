@@ -67,36 +67,77 @@ export default async function MapPage() {
         university={profile.university ?? t("University")}
       />
 
-      <p className="mt-3 text-[11px] leading-relaxed text-[#64748b]">
-        {t(
-          "Building positions come from OpenStreetMap, so each pin sits on the real footprint. The tiles underneath keep their original place labels; the English names are drawn by AcademiA+.",
-        )}
+      <p className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#e3e8f1] bg-white/75 px-4 py-3 text-[11px] leading-relaxed text-[#526077] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <span
+          aria-hidden
+          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#dbeafe] bg-[#eff6ff] text-[10px] font-bold text-[#1d4ed8]"
+        >
+          i
+        </span>
+        <span>
+          {t(
+            "Building positions come from OpenStreetMap, so each pin sits on the real footprint. The tiles underneath keep their original place labels; the English names are drawn by AcademiA+.",
+          )}
+        </span>
       </p>
 
       {isZzu ? (
-        <details className="mt-4 rounded-xl border border-[#e5e7eb] bg-white px-4 py-3">
-          <summary className="cursor-pointer text-[12.5px] font-medium text-[#334155]">
-            {t("Saved map — works offline")}
-            <span className="ml-2 font-normal text-[#64748b]">
-              OpenStreetMap
+        <details className="group mt-4 overflow-hidden rounded-2xl border border-[#e3e8f1] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_34px_-28px_rgba(15,23,42,0.3)]">
+          <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-[12.5px] font-semibold text-[#0f172a] transition hover:bg-[#f8fafc] sm:px-5 [&::-webkit-details-marker]:hidden">
+            <span
+              aria-hidden
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                className="h-4 w-4"
+              >
+                <path
+                  d="M4 7.5 9 5l6 2.5L20 5v11.5L15 19l-6-2.5L4 19V7.5Z"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path d="M9 5v11.5M15 7.5V19" strokeLinecap="round" />
+              </svg>
             </span>
+            <span className="min-w-0 flex-1">
+              <span className="block">{t("Saved map — works offline")}</span>
+              <span className="mt-0.5 block text-[10.5px] font-normal text-[#64748b]">
+                OpenStreetMap
+              </span>
+            </span>
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              className="h-4 w-4 shrink-0 text-[#94a3b8] transition group-open:rotate-180"
+            >
+              <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
           </summary>
-          <div className="mt-3 overflow-hidden rounded-lg border border-[#e5e7eb]">
-            <Image
-              src="/universities/zzu-map.webp"
-              alt={t(
-                "Zhengzhou University main campus map, OpenStreetMap contributors",
+          <div className="border-t border-[#eef2f7] px-4 pb-4 pt-4 sm:px-5 sm:pb-5">
+            <div className="overflow-hidden rounded-xl border border-[#e3e8f1] bg-[#f8fafc]">
+              <Image
+                src="/universities/zzu-map.webp"
+                alt={t(
+                  "Zhengzhou University main campus map, OpenStreetMap contributors",
+                )}
+                width={1200}
+                height={784}
+                className="w-full"
+              />
+            </div>
+            <p className="mt-2.5 text-[11px] leading-relaxed text-[#64748b]">
+              {t(
+                "Zhengzhou University main campus, saved locally so the map still opens when a tile server is unreachable. Map data © OpenStreetMap contributors.",
               )}
-              width={1200}
-              height={784}
-              className="w-full"
-            />
+            </p>
           </div>
-          <p className="mt-2 text-[11px] leading-relaxed text-[#64748b]">
-            {t(
-              "Zhengzhou University main campus, saved locally so the map still opens when a tile server is unreachable. Map data © OpenStreetMap contributors.",
-            )}
-          </p>
         </details>
       ) : null}
     </StudentShell>

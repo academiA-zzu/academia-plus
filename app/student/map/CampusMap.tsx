@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import { useT } from "@/components/LocaleProvider";
+import { primaryButton, quietButton } from "@/components/ui";
 import type { CampusPlace, CampusPlaceKind } from "@/lib/zzu-campus";
 
 type Status = {
@@ -44,13 +45,24 @@ const KIND_LABEL: Record<CampusPlaceKind, string> = {
   service: "Services",
 };
 
-const toneClass: Record<Status["tone"], string> = {
-  idle: "text-[#64748b]",
-  working: "text-[#1d4ed8]",
-  ok: "text-emerald-700",
-  warn: "text-[#92400e]",
-  bad: "text-red-700",
+const toneShell: Record<Status["tone"], string> = {
+  idle: "border-[#e6edf5] bg-[#f8fafc] text-[#526077]",
+  working: "border-[#bfdbfe] bg-[#eff6ff] text-[#1e40af]",
+  ok: "border-emerald-200 bg-emerald-50/70 text-emerald-800",
+  warn: "border-amber-200 bg-amber-50/80 text-[#92400e]",
+  bad: "border-red-200 bg-red-50/80 text-red-800",
 };
+
+const toneDot: Record<Status["tone"], string> = {
+  idle: "bg-[#94a3b8]",
+  working: "animate-pulse bg-[#1d4ed8] motion-reduce:animate-none",
+  ok: "bg-emerald-500",
+  warn: "bg-amber-500",
+  bad: "bg-red-500",
+};
+
+const PANEL =
+  "rounded-2xl border border-[#e3e8f1] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_34px_-28px_rgba(15,23,42,0.3)]";
 
 const CONFIRM_KEY = "academia_confirmed_buildings";
 
@@ -718,137 +730,342 @@ export function CampusMap({
   const shown = matches.slice(0, limit);
 
   return (
-    <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_356px]">
       {/* ---------- Map ---------- */}
-      <section className="overflow-hidden rounded-xl border border-[#e5e7eb] bg-white">
-        <div className="relative" dir="ltr">
+      <section className="map-stage overflow-hidden rounded-2xl border border-[#dbe4ef] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_50px_-34px_rgba(15,23,42,0.42)]">
+        {/* Branded map plaque with the watermark artwork. */}
+        <div className="relative overflow-hidden bg-[linear-gradient(118deg,#071e48_0%,#0c327a_46%,#1d4ed8_100%)] px-4 py-4 text-white sm:px-5">
+          <div
+            aria-hidden
+            className="map-header-grid pointer-events-none absolute inset-0"
+          />
+          <svg
+            aria-hidden
+            viewBox="0 0 420 160"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-y-0 end-0 h-full w-[58%] text-white opacity-[0.16]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.1"
+          >
+            <path d="M-20 128 C 70 88, 130 150, 230 102 S 360 42, 450 92" />
+            <path d="M-20 146 C 82 104, 144 166, 248 118 S 372 62, 450 108" />
+            <path d="M-20 108 C 62 70, 118 128, 220 82 S 350 22, 450 74" />
+            <path d="M-20 86 C 56 54, 110 104, 208 62 S 338 6, 450 56" />
+            <circle cx="306" cy="84" r="46" />
+            <circle cx="306" cy="84" r="64" strokeDasharray="3 5" />
+          </svg>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -end-1 -top-9 select-none text-[112px] font-black leading-none tracking-[-0.08em] text-white/[0.07]"
+          >
+            A+
+          </span>
+
+          <div className="relative flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/[0.12] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_8px_18px_-10px_rgba(0,0,0,0.6)] backdrop-blur">
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  className="h-[19px] w-[19px]"
+                >
+                  <path
+                    d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="12" cy="10" r="2.4" />
+                </svg>
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[15px] font-semibold tracking-[-0.015em] text-white">
+                  {university}
+                </span>
+                <span className="mt-0.5 flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/65">
+                  <span
+                    aria-hidden
+                    className="h-1 w-1 rounded-full bg-sky-300"
+                  />
+                  {t("Campus map")}
+                </span>
+              </span>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10.5px] font-medium text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur">
+              <span
+                aria-hidden
+                className="h-2.5 w-2.5 rounded-full border-2 border-white bg-[#60a5fa] shadow-[0_0_0_3px_rgba(96,165,250,0.25)]"
+              />
+              {t("You — not stored")}
+            </span>
+          </div>
+        </div>
+
+        <div className="relative bg-[#e9f0f8]" dir="ltr">
           <div
             className={pick !== "none" || confirming ? "cursor-crosshair" : ""}
           >
-            <div ref={ref} className="h-[420px] w-full sm:h-[560px]" />
+            <div
+              ref={ref}
+              className="campus-map h-[420px] w-full sm:h-[560px]"
+            />
+          </div>
+
+          {/* Faint circular campus seal over the tiles; purely decorative. */}
+          <div
+            aria-hidden
+            className="map-watermark pointer-events-none absolute end-3 top-3 z-[450] h-[112px] w-[112px] select-none"
+          >
+            <svg viewBox="0 0 160 160" fill="none" className="h-full w-full">
+              <defs>
+                <path
+                  id="campus-watermark-ring"
+                  d="M 80,80 m -55,0 a 55,55 0 1,1 110,0 a 55,55 0 1,1 -110,0"
+                />
+              </defs>
+              <circle
+                cx="80"
+                cy="80"
+                r="74"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeDasharray="2.5 5"
+              />
+              <circle cx="80" cy="80" r="64" stroke="currentColor" strokeWidth="0.9" />
+              <circle cx="80" cy="80" r="43" stroke="currentColor" strokeWidth="0.9" />
+              <path
+                d="M80 42 L87.5 72.5 L118 80 L87.5 87.5 L80 118 L72.5 87.5 L42 80 L72.5 72.5 Z"
+                fill="currentColor"
+              />
+              <circle cx="80" cy="80" r="10" fill="white" stroke="currentColor" strokeWidth="1.5" />
+              <circle cx="80" cy="80" r="3" fill="currentColor" />
+              <text fill="currentColor" fontSize="7.4" fontWeight="700" letterSpacing="2.1">
+                <textPath href="#campus-watermark-ring" startOffset="2%">
+                  ACADEMIA+ · ACADEMIA+ · ACADEMIA+ · ACADEMIA+ · ACADEMIA+ ·
+                </textPath>
+              </text>
+            </svg>
           </div>
 
           {pick !== "none" || confirming ? (
-            <div className="pointer-events-none absolute inset-x-3 top-14 z-[500] rounded-lg bg-[#0f172a]/90 px-3 py-2 text-[11.5px] text-white shadow-lg">
-              {confirming
-                ? t("Tap the middle of {name} on the map.", {
-                    name: confirming,
-                  })
-                : pick === "me"
-                  ? t(
-                      "Tap your position on the map. This pin never leaves your device.",
-                    )
-                  : t("Tap a building or the map to set a destination.")}
+            <div className="pointer-events-none absolute inset-x-3 top-14 z-[500] flex justify-center">
+              <p className="max-w-full rounded-xl border border-white/10 bg-[#071e48]/90 px-3.5 py-2 text-center text-[11.5px] leading-snug text-white shadow-[0_16px_36px_-16px_rgba(2,6,23,0.8)] backdrop-blur">
+                {confirming
+                  ? t("Tap the middle of {name} on the map.", {
+                      name: confirming,
+                    })
+                  : pick === "me"
+                    ? t(
+                        "Tap your position on the map. This pin never leaves your device.",
+                      )
+                    : t("Tap a building or the map to set a destination.")}
+              </p>
             </div>
           ) : null}
-
-          <div className="pointer-events-none absolute left-16 top-3 z-[500] rounded-md border border-[#e5e7eb] bg-white/95 px-2.5 py-1.5 text-[11px] font-medium text-[#334155] shadow-sm">
-            {university}
-          </div>
-
-          <div className="absolute right-3 top-3 z-[500] flex items-center gap-2 rounded-md border border-[#e5e7eb] bg-white/95 px-2.5 py-1.5 text-[10.5px] text-[#475569] shadow-sm">
-            <span className="h-2.5 w-2.5 rounded-full border-2 border-white bg-[#1d4ed8] shadow-[0_0_0_3px_rgba(29,78,216,0.18)]" />
-            {t("You — not stored")}
-          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-[#eef0f3] px-4 py-3">
-          <button
-            type="button"
-            onClick={locate}
-            className="rounded-lg bg-[#1d4ed8] px-3.5 py-2 text-[12px] font-medium text-white transition hover:bg-[#1e40af]"
-          >
-            {t("Use my location")}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const next = pick === "me" ? "none" : "me";
-              setPick(next);
-              setConfirming(null);
-              setStatus({
-                tone: "idle",
-                text:
-                  next === "none"
-                    ? t("Location is opt-in. It is read once and never stored.")
-                    : t("Tap the map to place yourself. Nothing is uploaded."),
-              });
-            }}
-            className={`rounded-lg border px-3.5 py-2 text-[12px] font-medium transition ${
-              pick === "me"
-                ? "border-[#b45309] bg-amber-50 text-[#92400e]"
-                : "border-[#e5e7eb] text-[#475569] hover:bg-[#f5f7fa]"
-            }`}
-          >
-            {pick === "me" ? t("Cancel placing") : t("Place me on the map")}
-          </button>
-          <button
-            type="button"
-            onClick={() => mapRef.current?.setView(center, 16)}
-            className="rounded-lg border border-[#e5e7eb] px-3 py-2 text-[12px] text-[#475569] transition hover:bg-[#f5f7fa]"
-          >
-            {t("Recentre campus")}
-          </button>
-          {coords ? (
+        <div className="border-t border-[#e9eef5] bg-white px-4 pb-4 pt-4 sm:px-5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => copyText(coords)}
-              className="tabular text-[10.5px] text-[#64748b] underline decoration-dotted underline-offset-2 transition hover:text-[#1d4ed8]"
-              title={t("Copy coordinates")}
+              onClick={locate}
+              className={`${primaryButton} min-h-[38px] px-3.5`}
             >
-              {copied ? t("Copied") : coords}
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-3.5 w-3.5"
+              >
+                <circle cx="12" cy="12" r="3.2" />
+                <path
+                  d="M12 2.5v3.2M12 18.3v3.2M2.5 12h3.2M18.3 12h3.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+              {t("Use my location")}
             </button>
-          ) : null}
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                const next = pick === "me" ? "none" : "me";
+                setPick(next);
+                setConfirming(null);
+                setStatus({
+                  tone: "idle",
+                  text:
+                    next === "none"
+                      ? t("Location is opt-in. It is read once and never stored.")
+                      : t(
+                          "Tap the map to place yourself. Nothing is uploaded.",
+                        ),
+                });
+              }}
+              className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-[12px] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition duration-150 active:translate-y-px ${
+                pick === "me"
+                  ? "border-[#f59e0b]/60 bg-amber-50 text-[#92400e]"
+                  : "border-[#dfe6f0] bg-white text-[#475569] hover:border-[#cbd6e5] hover:bg-[#f8fafc] hover:text-[#1e293b]"
+              }`}
+            >
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-3.5 w-3.5"
+              >
+                <path
+                  d="M12 21s6.5-5 6.5-10.2A6.5 6.5 0 0 0 5.5 10.8C5.5 16 12 21 12 21Z"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path d="M12 8v5M9.5 10.5h5" strokeLinecap="round" />
+              </svg>
+              {pick === "me"
+                ? t("Cancel placing")
+                : t("Place me on the map")}
+            </button>
+            <button
+              type="button"
+              onClick={() => mapRef.current?.setView(center, 16)}
+              className={`${quietButton} min-h-[38px] px-3.5`}
+            >
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                className="h-3.5 w-3.5"
+              >
+                <circle cx="12" cy="12" r="7.2" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+                <path
+                  d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
+              {t("Recentre campus")}
+            </button>
+            {coords ? (
+              <button
+                type="button"
+                onClick={() => copyText(coords)}
+                className="tabular inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#dfe6f0] bg-[#f8fafc] px-3 text-[10.5px] font-medium text-[#475569] transition hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#1d4ed8]"
+                title={t("Copy coordinates")}
+              >
+                <svg
+                  aria-hidden
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  className="h-3 w-3"
+                >
+                  <rect x="8" y="8" width="11" height="11" rx="2" />
+                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                </svg>
+                {copied ? t("Copied") : coords}
+              </button>
+            ) : null}
+          </div>
 
-        <p
-          className={`px-4 pb-3.5 text-[11.5px] leading-relaxed ${toneClass[status.tone]}`}
-        >
-          {status.text}
-        </p>
+          <p
+            role="status"
+            aria-live="polite"
+            className={`mt-3 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-[11.5px] leading-relaxed ${toneShell[status.tone]}`}
+          >
+            <span
+              aria-hidden
+              className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${toneDot[status.tone]}`}
+            />
+            <span>{status.text}</span>
+          </p>
+        </div>
       </section>
 
       {/* ---------- Directions and the directory ---------- */}
-      <div className="space-y-4">
-        <section className="rounded-xl border border-[#e5e7eb] bg-white p-4">
-          <h2 className="text-[13px] font-semibold text-[#1e293b]">
-            {t("Directions")}
-          </h2>
+      <div className="space-y-5">
+        <section className={PANEL}>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.01em] text-[#0f172a]">
+              <span
+                aria-hidden
+                className="h-3.5 w-[3px] shrink-0 rounded-full bg-[#1d4ed8]/80"
+              />
+              {t("Directions")}
+            </h2>
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#e3e8f1] bg-[#f8fafc] text-[#64748b]">
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                className="h-4 w-4"
+              >
+                <path
+                  d="M6.5 19.5 10 5.5l3.5 7 4-1.5-3 8.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="10" cy="5.5" r="1.3" fill="currentColor" stroke="none" />
+                <circle cx="17.5" cy="19.5" r="1.3" fill="currentColor" stroke="none" />
+              </svg>
+            </span>
+          </div>
 
           {!me ? (
-            <p className="mt-2 text-[11.5px] leading-relaxed text-[#64748b]">
+            <p className="mt-3 rounded-xl border border-dashed border-[#d8e2ee] bg-[#f8fafc] px-3.5 py-3 text-[11.5px] leading-relaxed text-[#64748b]">
               {t(
                 "Use my location first, then choose a place from the list below.",
               )}
             </p>
           ) : (
-            <p className="mt-2 flex items-center gap-2 text-[11.5px] text-[#475569]">
-              <span className="h-2 w-2 rounded-full bg-[#1d4ed8]" />
+            <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#dbeafe] bg-[#eff6ff]/70 px-3.5 py-2.5 text-[11.5px] font-medium text-[#1e40af]">
+              <span
+                aria-hidden
+                className="h-2.5 w-2.5 rounded-full border-2 border-white bg-[#1d4ed8] shadow-[0_0_0_3px_rgba(29,78,216,0.18)]"
+              />
               {t("Your location")}
               {coords ? (
-                <span className="tabular text-[10px] text-[#64748b]">
+                <span className="tabular ms-auto rounded-full border border-[#dbeafe] bg-white px-2 py-0.5 text-[10px] font-medium text-[#475569]">
                   {coords}
                 </span>
               ) : null}
             </p>
           )}
 
-          <div className="mt-3 rounded-lg border border-[#eef0f3] px-3 py-2.5">
-            <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#64748b]">
+          <div className="mt-3 rounded-xl border border-[#e6edf5] bg-[#f8fafc] px-3.5 py-3">
+            <p className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#7b8aa0]">
               {t("Destination")}
             </p>
-            <p className="mt-0.5 text-[12.5px] font-medium text-[#1e293b]">
-              {destination ? destination.label : t("Nothing selected yet")}
-            </p>
-            {destination ? (
-              <button
-                type="button"
-                onClick={clearRoute}
-                className="mt-1 text-[11px] text-[#64748b] underline decoration-[#d5dae1] underline-offset-2 hover:text-[#1d4ed8]"
-              >
-                {t("Clear route")}
-              </button>
-            ) : null}
+            <div className="mt-1 flex items-start justify-between gap-3">
+              <p className="text-[12.5px] font-semibold leading-snug text-[#0f172a]">
+                {destination ? (
+                  destination.label
+                ) : (
+                  <span className="font-medium text-[#64748b]">
+                    {t("Nothing selected yet")}
+                  </span>
+                )}
+              </p>
+              {destination ? (
+                <button
+                  type="button"
+                  onClick={clearRoute}
+                  className="shrink-0 rounded-full border border-[#e3e8f1] bg-white px-2.5 py-1 text-[10px] font-medium text-[#64748b] transition hover:border-[#fecaca] hover:bg-red-50 hover:text-red-700"
+                >
+                  {t("Clear route")}
+                </button>
+              ) : null}
+            </div>
           </div>
 
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -856,12 +1073,26 @@ export function CampusMap({
               type="button"
               disabled={!me || !destination || routing !== null}
               onClick={() => fetchRoute("foot")}
-              className={`rounded-lg border px-3 py-2 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:border-[#e5e7eb] disabled:bg-white disabled:text-[#64748b] ${
+              className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:border-[#e6edf5] disabled:bg-[#f8fafc] disabled:text-[#94a3b8] ${
                 route?.mode === "foot"
-                  ? "border-[#1d4ed8] bg-[#eff6ff] text-[#1d4ed8]"
-                  : "border-[#e5e7eb] text-[#475569] enabled:hover:border-[#1d4ed8] enabled:hover:text-[#1d4ed8]"
+                  ? "border-[#1d4ed8] bg-[#eff6ff] text-[#1d4ed8] shadow-[inset_0_0_0_1px_rgba(29,78,216,0.12)]"
+                  : "border-[#dfe6f0] bg-white text-[#475569] enabled:hover:border-[#1d4ed8] enabled:hover:text-[#1d4ed8]"
               }`}
             >
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                className="h-3.5 w-3.5"
+              >
+                <path
+                  d="M9.5 4.5c1 0 1.6.8 1.5 1.8-.1 1-.8 1.9-1.8 1.9S7.6 7.4 7.7 6.4c.1-1 .8-1.9 1.8-1.9ZM7.4 10.5l2.5-.8 2.2 3.4 2 1.4M7.5 11l-1.3 4.2M10.2 13.2l-1.4 6.1M13.6 14.6l1.2 4.7"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
               {routing === "foot"
                 ? t("Finding a walking route…")
                 : t("Walking")}
@@ -870,28 +1101,53 @@ export function CampusMap({
               type="button"
               disabled={!me || !destination || routing !== null}
               onClick={() => fetchRoute("bike")}
-              className={`rounded-lg border px-3 py-2 text-[12px] font-medium transition disabled:cursor-not-allowed disabled:border-[#e5e7eb] disabled:bg-white disabled:text-[#64748b] ${
+              className={`flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:border-[#e6edf5] disabled:bg-[#f8fafc] disabled:text-[#94a3b8] ${
                 route?.mode === "bike"
-                  ? "border-[#b45309] bg-amber-50 text-[#92400e]"
-                  : "border-[#e5e7eb] text-[#475569] enabled:hover:border-[#b45309] enabled:hover:text-[#92400e]"
+                  ? "border-[#b45309] bg-amber-50 text-[#92400e] shadow-[inset_0_0_0_1px_rgba(180,83,9,0.1)]"
+                  : "border-[#dfe6f0] bg-white text-[#475569] enabled:hover:border-[#b45309] enabled:hover:text-[#92400e]"
               }`}
             >
-              {routing === "bike" ? t("Finding an e-bike route…") : t("E-bike")}
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                className="h-3.5 w-3.5"
+              >
+                <circle cx="6" cy="16.5" r="3" />
+                <circle cx="18" cy="16.5" r="3" />
+                <path
+                  d="M6 16.5 10 8h4l4 8.5M10 8h4M9 12h6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {routing === "bike"
+                ? t("Finding an e-bike route…")
+                : t("E-bike")}
             </button>
           </div>
 
           {route ? (
-            <p className="mt-3 text-[15px] font-semibold text-[#0f172a]">
-              {distanceLabel}
-              <span className="mx-1.5 font-normal text-[#64748b]">·</span>
-              <span className="text-[12px] font-medium text-[#475569]">
+            <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#c7ddfb] bg-[linear-gradient(135deg,#eff6ff_0%,#f8fbff_100%)] px-3.5 py-3">
+              <div className="min-w-0">
+                <p className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
+                  {route.mode === "foot" ? t("Walking") : t("E-bike")}
+                </p>
+                <p className="tabular mt-1 text-[19px] font-semibold leading-none tracking-[-0.02em] text-[#0f172a]">
+                  {distanceLabel}
+                </p>
+              </div>
+              <span aria-hidden className="h-8 w-px bg-[#cfe0f7]" />
+              <p className="tabular text-[12.5px] font-medium text-[#475569]">
                 {timeLabel}
-              </span>
-            </p>
+              </p>
+            </div>
           ) : null}
 
           {route?.mode === "bike" ? (
-            <p className="mt-1.5 text-[10.5px] leading-relaxed text-[#64748b]">
+            <p className="mt-2 text-[10.5px] leading-relaxed text-[#64748b]">
               {t(
                 "Bike paths, not e-bike law: the route uses OpenStreetMap's bicycle profile. Check campus rules before riding.",
               )}
@@ -899,38 +1155,56 @@ export function CampusMap({
           ) : null}
         </section>
 
-        <section className="rounded-xl border border-[#e5e7eb] bg-white p-4">
+        <section className={PANEL}>
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-[13px] font-semibold text-[#1e293b]">
+            <h2 className="flex items-center gap-2 text-[13.5px] font-semibold tracking-[-0.01em] text-[#0f172a]">
+              <span
+                aria-hidden
+                className="h-3.5 w-[3px] shrink-0 rounded-full bg-[#1d4ed8]/80"
+              />
               {t("Campus places")}
             </h2>
-            <span className="text-[10.5px] text-[#64748b]">
+            <span className="rounded-full border border-[#e3e8f1] bg-[#f8fafc] px-2.5 py-0.5 text-[10px] font-medium text-[#64748b]">
               {t("{n} on the map", { n: placed.length })}
             </span>
           </div>
 
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setLimit(14);
-            }}
-            placeholder={t("Search a building, place or room")}
-            className="mt-3 w-full rounded-lg border border-[#e5e7eb] bg-white px-2.5 py-2 text-[12px] text-[#1e293b] placeholder:text-[#64748b]"
-          />
+          <div className="relative mt-4">
+            <svg
+              aria-hidden
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94a3b8]"
+            >
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" strokeLinecap="round" />
+            </svg>
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setLimit(14);
+              }}
+              placeholder={t("Search a building, place or room")}
+              aria-label={t("Search a building, place or room")}
+              className="min-h-[40px] w-full rounded-xl border border-[#dfe6f0] bg-white py-2.5 pe-3.5 ps-9 text-[12px] text-[#1e293b] outline-none transition duration-150 placeholder:text-[#94a3b8] hover:border-[#cbd6e5] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
+            />
+          </div>
 
-          <div className="mt-2.5 flex flex-wrap gap-1.5">
+          <div className="mt-3 flex flex-wrap gap-1.5">
             <button
               type="button"
               onClick={() => {
                 setFilter("all");
                 setLimit(14);
               }}
-              className={`rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition ${
+              className={`inline-flex min-h-[30px] items-center rounded-full border px-3 py-1 text-[10.5px] font-semibold transition ${
                 filter === "all"
-                  ? "border-[#0f172a] bg-[#0f172a] text-white"
-                  : "border-[#e5e7eb] text-[#475569] hover:bg-[#f5f7fa]"
+                  ? "border-[#1d4ed8] bg-[#1d4ed8] text-white shadow-[0_4px_12px_-6px_rgba(29,78,216,0.8)]"
+                  : "border-[#dfe6f0] bg-white text-[#475569] hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#1d4ed8]"
               }`}
             >
               {t("All")}
@@ -943,34 +1217,36 @@ export function CampusMap({
                   setFilter(kind);
                   setLimit(14);
                 }}
-                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-medium transition ${
+                className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-full border px-3 py-1 text-[10.5px] font-semibold transition ${
                   filter === kind
-                    ? "border-[#0f172a] bg-[#0f172a] text-white"
-                    : "border-[#e5e7eb] text-[#475569] hover:bg-[#f5f7fa]"
+                    ? "border-[#1d4ed8] bg-[#1d4ed8] text-white shadow-[0_4px_12px_-6px_rgba(29,78,216,0.8)]"
+                    : "border-[#dfe6f0] bg-white text-[#475569] hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#1d4ed8]"
                 }`}
               >
                 <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: KIND_COLOR[kind] }}
+                  className="h-1.5 w-1.5 rounded-full ring-2 ring-white/40"
+                  style={{ background: filter === kind ? "#fff" : KIND_COLOR[kind] }}
                 />
                 {t(KIND_LABEL[kind])}
               </button>
             ))}
           </div>
 
-          <ul className="mt-3 divide-y divide-[#f1f5f9]">
+          <ul className="mt-3 space-y-0.5">
             {shown.map((place) => {
               const noted = confirmed.find((item) => item.name === place.name);
               const active = destination?.label === place.name;
               return (
                 <li
                   key={place.id}
-                  className={`flex items-start justify-between gap-2 px-0.5 py-2 ${
-                    active ? "bg-[#eff6ff]" : ""
+                  className={`flex items-start justify-between gap-2 rounded-xl px-2 py-2.5 transition-colors ${
+                    active
+                      ? "bg-[#eff6ff] shadow-[inset_0_0_0_1px_rgba(29,78,216,0.12)]"
+                      : "hover:bg-[#f8fafc]"
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className="flex items-center gap-1.5 text-[12px] font-medium text-[#1e293b]">
+                    <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#1e293b]">
                       <span
                         className="h-1.5 w-1.5 shrink-0 rounded-full"
                         style={{ background: KIND_COLOR[place.kind] }}
@@ -997,7 +1273,7 @@ export function CampusMap({
                         label: place.name,
                       })
                     }
-                    className="shrink-0 rounded-md px-1.5 py-0.5 text-[10.5px] font-medium text-[#1d4ed8] transition hover:bg-[#eff6ff]"
+                    className="shrink-0 rounded-lg border border-[#dbeafe] bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#1d4ed8] transition hover:border-[#1d4ed8] hover:bg-[#1d4ed8] hover:text-white"
                   >
                     {t("Go")}
                   </button>
@@ -1007,7 +1283,7 @@ export function CampusMap({
           </ul>
 
           {shown.length === 0 ? (
-            <p className="mt-3 text-[11.5px] text-[#64748b]">
+            <p className="mt-3 rounded-xl border border-dashed border-[#d8e2ee] bg-[#f8fafc] px-3.5 py-3 text-[11.5px] text-[#64748b]">
               {t("No place matches that search.")}
             </p>
           ) : null}
@@ -1016,15 +1292,16 @@ export function CampusMap({
             <button
               type="button"
               onClick={() => setLimit((current) => current + 30)}
-              className="mt-2 w-full rounded-lg border border-[#e5e7eb] px-3 py-2 text-[11.5px] font-medium text-[#475569] transition hover:bg-[#f5f7fa]"
+              className="mt-3 flex min-h-[38px] w-full items-center justify-center rounded-xl border border-[#dfe6f0] bg-white px-3 py-2 text-[11.5px] font-semibold text-[#475569] transition hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#1d4ed8]"
             >
               {t("Show {n} more", { n: matches.length - shown.length })}
             </button>
           ) : null}
 
           {pending.length > 0 ? (
-            <div className="mt-3 border-t border-[#eef0f3] pt-3">
-              <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#64748b]">
+            <div className="mt-4 rounded-xl border border-dashed border-[#d8e2ee] bg-[#f8fafc] p-3.5">
+              <p className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#7b8aa0]">
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-400" />
                 {t("Not placed yet")}
               </p>
               {pending.map((place) => {
@@ -1032,10 +1309,10 @@ export function CampusMap({
                   (item) => item.name === place.name,
                 );
                 return (
-                  <div key={place.id} className="mt-2">
-                    <p className="text-[12px] font-medium text-[#1e293b]">
+                  <div key={place.id} className="mt-3 first:mt-2">
+                    <p className="text-[12px] font-semibold text-[#1e293b]">
                       {place.name}
-                      <span className="ml-1.5 text-[10.5px] font-normal text-[#64748b]">
+                      <span className="ms-1.5 text-[10.5px] font-normal text-[#64748b]">
                         {place.nameZh}
                       </span>
                     </p>
@@ -1063,10 +1340,10 @@ export function CampusMap({
                           setConfirming(place.name);
                           setPick("none");
                         }}
-                        className={`mt-1 text-[11px] font-medium ${
+                        className={`mt-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
                           confirming === place.name
-                            ? "text-[#92400e]"
-                            : "text-[#1d4ed8] hover:underline"
+                            ? "bg-amber-100 text-[#92400e]"
+                            : "text-[#1d4ed8] hover:bg-[#eff6ff]"
                         }`}
                       >
                         {confirming === place.name
@@ -1093,7 +1370,7 @@ export function CampusMap({
                     .join("\n"),
                 )
               }
-              className="mt-3 w-full rounded-lg border border-[#e5e7eb] px-3 py-2 text-[11.5px] font-medium text-[#1d4ed8] transition hover:bg-[#eff6ff]"
+              className="mt-3 flex min-h-[38px] w-full items-center justify-center rounded-xl border border-[#bfdbfe] bg-[#eff6ff]/60 px-3 py-2 text-[11.5px] font-semibold text-[#1d4ed8] transition hover:border-[#1d4ed8] hover:bg-[#eff6ff]"
             >
               {copied
                 ? t("Copied")
