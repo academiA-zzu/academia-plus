@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-20",
+  "build": "local production build (Next.js 15.5.29) on http://localhost:3111",
+  "scope": "App-wide UI/UX refresh over existing architecture; routes, permissions, data logic and role isolation unchanged",
+  "staticChecks": {
+    "tsc": "clean",
+    "vitest": { "files": 11, "tests": 113, "passed": 113 },
+    "i18n": { "dictionaryKeys": 636, "phrasesUsed": 462, "missing": 0 },
+    "nextBuild": "success"
+  },
+  "routeSweep": {
+    "script": "06-srs/sweep-routes.mjs",
+    "pagesChecked": { "student": 16, "faculty": 12, "admin": 9, "total": 37 },
+    "pageErrors": 0,
+    "consoleErrors": 0,
+    "errorBoundaries": 0,
+    "horizontalOverflowPages": 0,
+    "unexpectedRedirects": 0,
+    "negativeAccess": {
+      "otherFaculty": {
+        "seesKenzaOnProgress": false,
+        "seesPassportNumber": false,
+        "seesPassportForm": false
+      },
+      "studentOnFacultyPage": {
+        "finalPath": "/student",
+        "seesPassportForm": false,
+        "seesFacultyEditorHeading": false
+      }
+    }
+  },
+  "adminOperationsRegression": {
+    "script": "06-srs/check-admin-operations.mjs",
+    "adminRoutesChecked": 30,
+    "adminRoutesStatus200": 30,
+    "adminRoutesExpectedTextPresent": 30,
+    "crashed": 0,
+    "phoneInputs": 0,
+    "sensitiveIdentityInputs": 0,
+    "heuristicFlagged": ["/admin/people/new-admin", "/admin/register"],
+    "heuristicFlaggedFocusedRecheck": {
+      "/admin/register": {
+        "status": 200,
+        "heading": "Register a student or teacher",
+        "hasAdminShellLinks": true,
+        "hasSignInHeading": false,
+        "passwordInputs": 0,
+        "emailInputs": 1,
+        "phoneInputs": 0,
+        "fileInputs": 0
+      },
+      "/admin/people/new-admin": {
+        "status": 200,
+        "heading": "Add an administrator",
+        "hasAdminShellLinks": true,
+        "hasSignInHeading": false,
+        "passwordInputs": 0,
+        "emailInputs": 1,
+        "phoneInputs": 0,
+        "fileInputs": 0
+      }
+    },
+    "roleIsolation": {
+      "studentProbedRoutes": 9,
+      "studentAllRedirectedTo": "/student",
+      "studentAdminContentLeaked": false,
+      "studentExportStatus": 403,
+      "facultyProbedRoutes": 9,
+      "facultyAllRedirectedTo": "/faculty",
+      "facultyAdminContentLeaked": false,
+      "facultyExportStatus": 403
+    },
+    "exports": {
+      "people": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false },
+      "classes": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false },
+      "rosters": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false },
+      "attendance": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false },
+      "leave": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false },
+      "audit": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false },
+      "unknownDatasetStatus": 400,
+      "invalidRecordStatus": 400,
+      "validRecordStatus": 200,
+      "unauthenticatedStatus": 401
+    },
+    "account360": {
+      "hasForceSignOut": true,
+      "hasForcePasswordReset": true,
+      "hasPassportWord": false,
+      "hasVisaWord": false,
+      "hasTelInput": false
+    },
+    "pageErrors": 0
+  },
+  "offlineLogout": {
+    "student": {
+      "script": "06-srs/check-offline-logout.mjs",
+      "overlayShown": true,
+      "overlayMentionsSecurity": true,
+      "signInPageShown": true,
+      "protectedRedirected": true,
+      "signedInAgain": true,
+      "pageErrors": 0
+    },
+    "faculty": {
+      "script": "06-srs/check-offline-logout-faculty.mjs",
+      "overlayShown": true,
+      "overlayMentionsSecurity": true,
+      "signInPageShown": true,
+      "protectedRedirected": true,
+      "signedInAgain": true,
+      "pageErrors": 0
+    }
+  },
+  "akibReviewFixes": {
+    "profile": {
+      "en": { "dir": "ltr", "scrollWidth": 390, "nameClips": false },
+      "zh": { "dir": "ltr", "scrollWidth": 390, "nameClips": false },
+      "ar": { "dir": "rtl", "scrollWidth": 390, "nameClips": false }
+    },
+    "leave": {
+      "scrollWidth": 390,
+      "profileLinkText": "Manage passport, visa and residence permit in Profile",
+      "profileLinkAboveDownloads": true
+    },
+    "today": {
+      "scrollWidth": 390,
+      "adviceFontSize": "14px",
+      "adviceBelowRing": true,
+      "completeNumbersOnPage": false
+    }
+  },
+  "mobileLayout": {
+    "script": "scripts/check-mobile.mjs (same checks; navigation wait changed from networkidle to load because Supabase-backed server actions kept networkidle pending past 30 s)",
+    "en": { "pagesPassed": 14, "pagesTotal": 14, "supportMarkTucksAway": true, "checks": "15/15" },
+    "ar": { "pagesPassed": 14, "pagesTotal": 14, "rtl": true, "supportMarkTucksAway": true, "checks": "15/15" }
+  },
+  "mobileMenu": {
+    "afterOpen": {
+      "activeElement": "Close menu button inside dialog",
+      "insideDialog": true
+    },
+    "tabStaysInsideDialog": true,
+    "tabWrapsFromLastToFirst": true,
+    "escapeClosesDialog": true,
+    "focusReturnsToTrigger": true,
+    "rtlArabic": {
+      "dir": "rtl",
+      "drawerOnLeftEdge": true,
+      "drawerX": 0,
+      "drawerWidth": 336,
+      "triggerAriaExpanded": "true",
+      "bodyScrollLocked": true
+    },
+    "pageErrors": 0
+  },
+  "notFound": {
+    "english": {
+      "status": 404,
+      "heading": "This page does not exist",
+      "hasHomeLink": true,
+      "scrollWidth": 1280,
+      "viewport": 1280
+    },
+    "arabic": {
+      "dir": "rtl",
+      "heading": "هذه الصفحة غير موجودة",
+      "hasHomeLink": true
+    },
+    "mobile": { "scrollWidth": 390, "viewport": 390 },
+    "pageErrors": 0
+  },
+  "visualReview": {
+    "desktop": [
+      "welcome",
+      "signin",
+      "student-today",
+      "student-attendance",
+      "faculty-home",
+      "admin-home",
+      "admin-people",
+      "admin-exports",
+      "not-found"
+    ],
+    "mobile390": [
+      "signin",
+      "student-today",
+      "student-menu",
+      "student-menu-ar-rtl",
+      "admin-home"
+    ],
+    "notes": [
+      "Light workspace rail, active nav marker and user footer render consistently across all three roles.",
+      "Sticky utility bar holds area label, unread badge, language switcher and China clock without crowding page content.",
+      "Mobile masthead and full-height drawer work in LTR and RTL; Arabic drawer opens from the left edge.",
+      "Support button keeps its tucking behaviour and remains clear of mobile content on scroll."
+    ]
+  }
+}

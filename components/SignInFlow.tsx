@@ -53,7 +53,7 @@ const roleChoices: {
   {
     role: "admin",
     label: "Administrator",
-    line: "People, classes, documents and the audit trail",
+    line: "People, classes, support and the audit trail",
   },
 ];
 
@@ -295,7 +295,7 @@ export function SignInFlow({
       {/* ---------- Layers 2 and 3: role, then credentials ---------- */}
       <section
         id="signin-panel"
-        className="relative flex items-start justify-center overflow-hidden bg-white px-4 py-9 sm:px-6 md:h-screen md:items-center md:overflow-y-auto"
+        className="auth-panel relative flex items-start justify-center overflow-hidden px-4 py-9 sm:px-6 md:h-screen md:items-center md:overflow-y-auto"
       >
         <div className="absolute right-4 top-4 z-20">
           <LanguageSwitcher />
@@ -314,7 +314,7 @@ export function SignInFlow({
             </p>
           ) : null}
           {!university ? (
-            <div className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div className="motion-panel rounded-2xl border border-[#e3e8f1] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_48px_-32px_rgba(15,23,42,0.35)]">
               <AuthSteps current={1} />
               <h1 className="mt-4 text-lg font-medium">
                 {t("Choose university")}
@@ -332,7 +332,7 @@ export function SignInFlow({
                   its own name, so the person can see which door this is before
                   reading a single label. The oversized copy behind the text is
                   the same file, not a second asset. */}
-              <div className="relative overflow-hidden rounded-2xl bg-[#0b4a8f] px-5 py-4 text-white shadow-sm">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b4a8f] to-[#0d5db5] px-5 py-4 text-white shadow-[0_16px_34px_-24px_rgba(11,74,143,0.8)]">
                 <div className="relative flex items-start gap-3">
                   <span className="relative flex h-14 w-[142px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0e3a6d] ring-1 ring-white/25">
                     <Wordmark
@@ -368,7 +368,7 @@ export function SignInFlow({
                 </div>
               </div>
 
-              <div className="mt-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="mt-4 rounded-2xl border border-[#e3e8f1] bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_20px_48px_-32px_rgba(15,23,42,0.35)]">
                 <AuthSteps current={stepNumber} labels={stepLabels} />
 
                 {university.status !== "live" ? (
@@ -493,7 +493,7 @@ function RoleStep({ onChoose }: { onChoose: (role: Role) => void }) {
             <button
               type="button"
               onClick={() => onChoose(choice.role)}
-              className="group flex w-full items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-left transition hover:border-[#0b4a8f] hover:bg-[#0b4a8f]/5"
+              className="group flex w-full items-center gap-3 rounded-xl border border-[#e3e8f1] bg-white px-4 py-3.5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition duration-150 hover:-translate-y-px hover:border-[#0b4a8f]/50 hover:bg-[#f8fbff] hover:shadow-[0_12px_26px_-20px_rgba(11,74,143,0.5)]"
             >
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-medium text-slate-900">
@@ -563,7 +563,7 @@ function SchoolStep({
         onChange={(event) => setQuery(event.target.value)}
         placeholder={t("Search school")}
         aria-label={t("Search school")}
-        className="mt-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
+        className="mt-4 w-full rounded-xl border border-[#d8e0ec] px-3.5 py-2.5 text-sm outline-none transition placeholder:text-[#94a3b8] hover:border-[#bcc9db] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
       />
 
       <p className="mt-3 text-[11px] uppercase tracking-wider text-slate-400">
@@ -586,8 +586,8 @@ function SchoolStep({
                 className={[
                   "flex h-full w-full items-start rounded-xl border px-2.5 py-2.5 text-left text-[11.5px] font-medium leading-snug transition duration-200",
                   active
-                    ? "border-[#0b4a8f] bg-[#0b4a8f] text-white shadow-md"
-                    : "border-slate-200 bg-white text-slate-700 hover:-translate-y-0.5 hover:border-[#0b4a8f] hover:bg-[#0b4a8f]/5 hover:text-[#0b4a8f]",
+                    ? "border-[#1d4ed8] bg-gradient-to-br from-[#1d4ed8] to-[#0b4a8f] text-white shadow-[0_10px_22px_-16px_rgba(29,78,216,0.9)]"
+                    : "border-[#e3e8f1] bg-white text-[#475569] hover:-translate-y-0.5 hover:border-[#1d4ed8]/50 hover:bg-[#f8fbff] hover:text-[#1d4ed8]",
                 ].join(" ")}
               >
                 {s.name}
@@ -723,7 +723,7 @@ function CredentialStep({
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder={`yourname@${university.domains[0]} or your roll number`}
-          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
+          className="mt-1 w-full rounded-xl border border-[#d8e0ec] px-3.5 py-2.5 text-sm outline-none transition placeholder:text-[#94a3b8] hover:border-[#bcc9db] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
         />
         <p className="mt-1 text-xs text-slate-500">
           {t(
@@ -749,7 +749,7 @@ function CredentialStep({
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            className="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-16 text-sm outline-none focus:border-[#0b4a8f] focus:ring-2 focus:ring-[#0b4a8f]/20"
+            className="w-full rounded-xl border border-[#d8e0ec] py-2.5 pl-3.5 pr-16 text-sm outline-none transition hover:border-[#bcc9db] focus:border-[#1d4ed8] focus:ring-4 focus:ring-[#1d4ed8]/10"
           />
           <button
             type="button"
@@ -773,7 +773,7 @@ function CredentialStep({
 
         <button
           type="submit"
-          className="mt-5 w-full rounded-lg bg-[#0b4a8f] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#093a72]"
+          className="mt-5 w-full rounded-xl bg-gradient-to-r from-[#0b4a8f] to-[#1d4ed8] px-4 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgba(29,78,216,0.75)] transition duration-150 hover:-translate-y-px hover:brightness-105 active:translate-y-0"
         >
           {t("Sign in / Log in")}
         </button>

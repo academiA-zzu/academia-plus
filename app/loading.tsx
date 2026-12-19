@@ -1,37 +1,31 @@
 export default function Loading() {
   return (
-    <div className="min-h-screen bg-[#f5f7fa] lg:grid lg:grid-cols-[264px_1fr]">
-      <div className="hidden bg-[#0b1526] lg:block" />
-      <div>
-        <header className="bg-[#0b1526] px-4 py-4 lg:hidden">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 animate-pulse rounded-xl bg-white/10" />
-            <div className="space-y-1.5">
-              <div className="h-3 w-24 animate-pulse rounded bg-white/15" />
-              <div className="h-2.5 w-32 animate-pulse rounded bg-white/10" />
-            </div>
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-[1120px] px-4 py-8 sm:px-7 lg:px-10 lg:py-9">
-          <div className="h-2.5 w-28 animate-pulse rounded bg-[#e2d9c6]" />
-          <div className="mt-3 h-8 w-56 animate-pulse rounded bg-[#e5e7eb]" />
-          <div className="mt-2 h-3 w-72 animate-pulse rounded bg-[#e9edf1]" />
-
-          <div className="mt-8 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-            <div className="h-52 animate-pulse rounded-[18px] bg-[#e9e4d9]" />
-            <div className="h-52 animate-pulse rounded-[18px] bg-[#e9edf1]" />
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-24 animate-pulse rounded-[14px] bg-[#e9edf1]"
-              />
-            ))}
-          </div>
-        </main>
+    <div
+      aria-busy="true"
+      className="app-canvas flex min-h-screen items-center justify-center px-6"
+    >
+      <span role="status" className="sr-only">
+        Loading
+      </span>
+      <div className="w-full max-w-sm text-center">
+        <div className="relative mx-auto flex h-16 w-16 items-center justify-center">
+          <span className="absolute inset-0 rounded-2xl border border-[#bfdbfe] bg-[#eff6ff]" />
+          <span
+            dir="ltr"
+            className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2563eb] to-[#0b3b9e] text-[16px] font-bold text-white shadow-[0_14px_30px_-14px_rgba(29,78,216,0.85)]"
+          >
+            A+
+          </span>
+        </div>
+        <p className="mt-5 text-[15px] font-semibold tracking-[-0.02em] text-[#0f172a]">
+          AcademiA+
+        </p>
+        <p className="mt-1 text-[11px] font-medium uppercase tracking-[0.16em] text-[#7b8aa0]">
+          Smart Campus Student Support
+        </p>
+        <div className="mx-auto mt-5 h-1 w-44 overflow-hidden rounded-full bg-[#e6ebf3]">
+          <div className="skeleton h-full w-full rounded-full" />
+        </div>
       </div>
     </div>
   );

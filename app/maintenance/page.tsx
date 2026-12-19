@@ -29,17 +29,17 @@ export default async function MaintenancePage() {
   const message = row?.maintenance_message?.trim() || DEFAULT_MESSAGE;
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f5f7fa] px-4 py-10 text-[#0f172a]">
+    <main className="app-canvas flex min-h-screen items-center justify-center px-4 py-10 text-[#0f172a]">
       <SessionGuard />
       <div className="w-full max-w-lg">
         <div className="mb-4 flex items-center gap-2.5">
           <span
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1d4ed8] text-[13px] font-bold text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563eb] to-[#0b3b9e] text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_rgba(29,78,216,0.9)]"
             dir="ltr"
           >
             A+
           </span>
-          <span className="text-[16px] font-semibold tracking-tight">
+          <span className="text-[16px] font-semibold tracking-[-0.02em]">
             AcademiA+
           </span>
         </div>
@@ -67,7 +67,7 @@ export default async function MaintenancePage() {
             {profile?.role === "admin" ? (
               <Link
                 href="/admin/system"
-                className="rounded-lg bg-[#1d4ed8] px-3 py-2 font-medium text-white hover:bg-[#1e40af]"
+                className="inline-flex items-center justify-center rounded-xl bg-[#1d4ed8] px-3.5 py-2.5 text-[12px] font-semibold text-white shadow-[0_6px_16px_-10px_rgba(29,78,216,0.85)] transition hover:-translate-y-px hover:bg-[#1a44c2]"
               >
                 Open system health
               </Link>
@@ -92,7 +92,7 @@ export default async function MaintenancePage() {
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="rounded-lg border border-[#e5e7eb] px-3 py-2 font-medium text-[#475569] hover:bg-[#f8fafc]"
+                  className="rounded-xl border border-[#dfe6f0] bg-white px-3.5 py-2.5 font-semibold text-[#475569] transition hover:bg-[#f8fafc]"
                 >
                   Sign out
                 </button>

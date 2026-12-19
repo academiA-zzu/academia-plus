@@ -275,11 +275,11 @@ const phrases: Record<string, Translation> = {
     ar: "الجلسات ورموز الحضور المتغيرة والموافقات",
     fr: "Séances, codes de présence tournants, approbations",
   },
-  "People, classes, documents and the audit trail": {
-    zh: "人员、班级、文件和审计记录",
-    bn: "ব্যক্তি, ক্লাস, নথি ও অডিট ট্রেইল",
-    ar: "الأشخاص والصفوف والمستندات وسجل التدقيق",
-    fr: "Personnes, classes, documents et piste d'audit",
+  "People, classes, support and the audit trail": {
+    zh: "人员、班级、支持与审计记录",
+    bn: "ব্যক্তি, ক্লাস, সহায়তা ও অডিট ট্রেইল",
+    ar: "الأشخاص والصفوف والدعم وسجل التدقيق",
+    fr: "Personnes, classes, assistance et piste d'audit",
   },
   "Sign in as {role}": {
     zh: "以{role}身份登录",
@@ -3337,6 +3337,92 @@ const phrases: Record<string, Translation> = {
     bn: "রক্ষণাবেক্ষণ",
     ar: "الصيانة",
     fr: "Maintenance",
+  },
+  "Skip to content": {
+    zh: "跳到主要内容",
+    bn: "মূল কনটেন্টে যান",
+    ar: "الانتقال إلى المحتوى",
+    fr: "Aller au contenu",
+  },
+  "Open menu": {
+    zh: "打开菜单",
+    bn: "মেনু খুলুন",
+    ar: "فتح القائمة",
+    fr: "Ouvrir le menu",
+  },
+  "Close menu": {
+    zh: "关闭菜单",
+    bn: "মেনু বন্ধ করুন",
+    ar: "إغلاق القائمة",
+    fr: "Fermer le menu",
+  },
+  Navigation: {
+    zh: "导航",
+    bn: "নেভিগেশন",
+    ar: "التنقل",
+    fr: "Navigation",
+  },
+  "Something went wrong": {
+    zh: "出错了",
+    bn: "কিছু একটা ভুল হয়েছে",
+    ar: "حدث خطأ ما",
+    fr: "Une erreur est survenue",
+  },
+  "This page does not exist": {
+    zh: "此页面不存在",
+    bn: "এই পৃষ্ঠাটি নেই",
+    ar: "هذه الصفحة غير موجودة",
+    fr: "Cette page n'existe pas",
+  },
+  "Try again": {
+    zh: "重试",
+    bn: "আবার চেষ্টা করুন",
+    ar: "حاول مرة أخرى",
+    fr: "Réessayer",
+  },
+  "Back to start": {
+    zh: "返回首页",
+    bn: "শুরুতে ফিরুন",
+    ar: "العودة إلى البداية",
+    fr: "Retour au début",
+  },
+  "Back to my dashboard": {
+    zh: "返回我的仪表盘",
+    bn: "আমার ড্যাশবোর্ডে ফিরুন",
+    ar: "العودة إلى لوحتي",
+    fr: "Retour à mon tableau de bord",
+  },
+  "The page could not be loaded. Your data has not been changed. Try again, and if it keeps happening send the reference below to the administrator.":
+    {
+      zh: "页面无法加载。你的数据未被更改。请重试；若问题持续，请将下方参考编号发给管理员。",
+      bn: "পৃষ্ঠাটি লোড করা যায়নি। আপনার ডেটা পরিবর্তন হয়নি। আবার চেষ্টা করুন, আর বারবার হলে নিচের রেফারেন্সটি অ্যাডমিনিস্টারকে পাঠান।",
+      ar: "تعذّر تحميل الصفحة. لم تتغيّر بياناتك. حاول مرة أخرى، وإذا تكرّر ذلك فأرسل المرجع أدناه إلى المسؤول.",
+      fr: "La page n'a pas pu être chargée. Vos données n'ont pas été modifiées. Réessayez et, si le problème persiste, envoyez la référence ci-dessous à l'administrateur.",
+    },
+  "Reference:": {
+    zh: "参考编号",
+    bn: "রেফারেন্স",
+    ar: "المرجع",
+    fr: "Référence",
+  },
+  "The address may be mistyped, or the page may have moved. Your account and your data are unaffected.":
+    {
+      zh: "地址可能输入有误，或页面已移动。你的账户和数据不受影响。",
+      bn: "ঠিকানাটি ভুল হতে পারে, বা পৃষ্ঠাটি সরানো হয়েছে। আপনার অ্যাকাউন্ট ও ডেটা অক্ষত আছে।",
+      ar: "قد يكون العنوان مكتوبًا خطأً، أو ربما نُقلت الصفحة. حسابك وبياناتك غير متأثرين.",
+      fr: "L'adresse est peut-être mal saisie ou la page a été déplacée. Votre compte et vos données ne sont pas affectés.",
+    },
+  "Open system health": {
+    zh: "打开系统健康",
+    bn: "সিস্টেম হেলথ খুলুন",
+    ar: "فتح صحة النظام",
+    fr: "Ouvrir l'état du système",
+  },
+  "Tap anywhere to continue": {
+    zh: "点击任意处继续",
+    bn: "চালিয়ে যেতে যেকোনো জায়গায় ট্যাপ করুন",
+    ar: "انقر في أي مكان للمتابعة",
+    fr: "Touchez n'importe où pour continuer",
   },
 };
 

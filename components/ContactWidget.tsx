@@ -59,12 +59,12 @@ export function ContactWidget() {
         <section
           role="dialog"
           aria-label={t("AcademiA+ contact and support")}
-          className="motion-panel mb-3 w-[min(23rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-[#e5e7eb] bg-white shadow-[0_28px_65px_-25px_rgba(8,38,66,0.5)]"
+          className="motion-panel mb-3 w-[min(22.5rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-[#e3e8f1] bg-white shadow-[0_28px_65px_-25px_rgba(8,38,66,0.5)]"
         >
-          <div className="flex items-center gap-3 bg-[#0b1526] px-4 py-4 text-white">
+          <div className="flex items-center gap-3 bg-gradient-to-br from-[#0b1526] to-[#12294d] px-4 py-4 text-white">
             <span
               dir="ltr"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[13px] font-bold text-[#1d4ed8]"
+              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[13px] font-bold text-[#1d4ed8] shadow-sm"
             >
               A+
             </span>
@@ -162,7 +162,7 @@ export function ContactWidget() {
         aria-label={
           open ? t("Close AcademiA+ support") : t("Contact AcademiA+ support")
         }
-        className="group relative flex h-14 w-14 items-center justify-center rounded-2xl bg-[#1d4ed8] text-white shadow-[0_14px_32px_-12px_rgba(29,78,216,0.75)] transition hover:-translate-y-0.5 hover:bg-[#1e40af]"
+        className="group relative flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1d4ed8] text-white shadow-[0_14px_32px_-12px_rgba(29,78,216,0.75)] ring-1 ring-white/25 transition hover:-translate-y-0.5 hover:bg-[#1e40af] sm:h-14 sm:w-14"
       >
         <span
           aria-hidden
@@ -170,7 +170,7 @@ export function ContactWidget() {
         />
         <span
           aria-hidden
-          className="contact-orbit absolute h-16 w-16 rounded-full"
+          className="contact-orbit absolute h-14 w-14 rounded-full sm:h-16 sm:w-16"
         >
           <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-[#93c5fd]" />
         </span>

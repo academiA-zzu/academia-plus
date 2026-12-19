@@ -6,6 +6,7 @@ import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/auth";
 import { ChinaClock } from "@/components/ChinaClock";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { MobileMenu } from "@/components/MobileMenu";
 import { SessionGuard } from "@/components/SessionGuard";
 import { UnreadBadge } from "@/components/UnreadBadge";
 import { useT } from "@/components/LocaleProvider";
@@ -29,9 +30,10 @@ function initials(name: string | null | undefined) {
 /**
  * The staff shell — shared by the faculty workspace and the administration.
  *
- * It is the student shell's twin on purpose: same 248 px rail, same hairline
- * borders, same single accent. Only the navigation and the area label change,
- * so a person moving between the two consoles never has to relearn the layout.
+ * It is the student shell's twin on purpose: same 264 px rail, same hairline
+ * borders, same single accent. Only the navigation, the area label and the
+ * unread destination change, so a person moving between the two consoles never
+ * has to relearn the layout.
  */
 export function StaffShell({
   profile,
@@ -55,41 +57,66 @@ export function StaffShell({
   children: ReactNode;
 }) {
   const t = useT();
+  const unreadHref = links[0]?.href.startsWith("/admin")
+    ? "/admin/support"
+    : "/faculty/messages";
+  const menuGroups = groups.map((group) => ({
+    label: t(group.label),
+    links: group.links.map((href) => ({
+      href,
+      label: t(links.find((link) => link.href === href)?.label ?? href),
+      icon: staffIcon(href),
+    })),
+  }));
 
   return (
-    <div className="min-h-screen bg-[#f5f7fa] text-[#0f172a] lg:grid lg:grid-cols-[248px_1fr]">
+    <div className="app-canvas min-h-screen text-[#0f172a] lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
       <SessionGuard />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[2000] focus:rounded-xl focus:bg-[#1d4ed8] focus:px-4 focus:py-2.5 focus:text-[12px] focus:font-semibold focus:text-white focus:shadow-lg"
+      >
+        {t("Skip to content")}
+      </a>
+
       {/* Desktop rail */}
-      <aside className="hidden flex-col border-r border-[#e5e7eb] bg-white px-4 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
-        <Link href={links[0].href} className="flex items-center gap-2.5 px-2">
+      <aside className="hidden flex-col border-e border-[#e4e9f2] bg-white/95 px-3.5 pb-4 pt-5 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen">
+        <Link
+          href={links[0].href}
+          className="flex items-center gap-2.5 rounded-xl px-2 py-1.5"
+        >
           <span
-            className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1d4ed8] text-[13px] font-bold tracking-tight text-white"
+            className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563eb] to-[#0b3b9e] text-[13px] font-bold tracking-tight text-white shadow-[0_8px_18px_-10px_rgba(29,78,216,0.9)] ring-1 ring-white/20"
             dir="ltr"
           >
             A+
           </span>
           <span className="leading-tight">
-            <span className="block text-[15px] font-semibold tracking-tight text-[#0f172a]">
+            <span className="block text-[15.5px] font-semibold tracking-[-0.02em] text-[#0f172a]">
               <span dir="ltr">AcademiA+</span>
             </span>
-            <span className="block text-[11px] text-[#64748b]">{t(area)}</span>
+            <span className="mt-0.5 block text-[10.5px] font-medium uppercase tracking-[0.12em] text-[#7b8aa0]">
+              {t(area)}
+            </span>
           </span>
         </Link>
 
-        <div className="mx-2 mt-5 border-y border-[#eef0f3] py-3">
-          <p className="text-[11px] text-[#64748b]">{t("Signed in at")}</p>
-          <p className="mt-0.5 text-[12.5px] font-medium leading-snug text-[#1e293b]">
+        <div className="mt-4 rounded-xl border border-[#e8edf5] bg-[#f8fafc] px-3 py-2.5">
+          <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#7b8aa0]">
+            {t("Signed in at")}
+          </p>
+          <p className="mt-1 text-[12.5px] font-semibold leading-snug text-[#1e293b]">
             {profile.university ?? t("University")}
           </p>
         </div>
 
         <nav
-          className="mt-4 flex-1 space-y-5 overflow-y-auto pr-1"
+          className="nav-scroll mt-4 flex-1 space-y-5 overflow-y-auto py-1 pe-1"
           aria-label={t(area)}
         >
           {groups.map((group) => (
             <div key={group.label}>
-              <p className="px-2.5 text-[11px] font-medium text-[#64748b]">
+              <p className="px-3 text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#94a3b8]">
                 {t(group.label)}
               </p>
               <ul className="mt-1.5 space-y-0.5">
@@ -102,20 +129,28 @@ export function StaffShell({
                       <Link
                         href={href}
                         aria-current={active ? "page" : undefined}
-                        className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition ${
+                        className={`group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] transition-colors duration-150 ${
                           active
-                            ? "bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                            : "text-[#475569] hover:bg-[#f5f7fa] hover:text-[#0f172a]"
+                            ? "bg-gradient-to-r from-[#eff6ff] to-[#f8fbff] font-semibold text-[#1d4ed8] shadow-[inset_0_0_0_1px_rgba(29,78,216,0.12)]"
+                            : "font-medium text-[#526077] hover:bg-[#f4f7fb] hover:text-[#0f172a]"
                         }`}
                       >
+                        {active ? (
+                          <span
+                            aria-hidden
+                            className="absolute start-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-e-full bg-[#1d4ed8]"
+                          />
+                        ) : null}
                         <span
                           className={
-                            active ? "text-[#1d4ed8]" : "text-[#64748b]"
+                            active
+                              ? "text-[#1d4ed8]"
+                              : "text-[#7b8aa0] transition-colors group-hover:text-[#475569]"
                           }
                         >
                           <NavIcon path={staffIcon(href)} />
                         </span>
-                        {t(label)}
+                        <span className="truncate">{t(label)}</span>
                       </Link>
                     </li>
                   );
@@ -125,153 +160,174 @@ export function StaffShell({
           ))}
         </nav>
 
-        <div className="mt-4 border-t border-[#eef0f3] pt-4">
-          <div className="flex items-center gap-2.5 px-1.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eff6ff] text-[11px] font-semibold text-[#1d4ed8]">
-              {initials(profile.full_name)}
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-[12.5px] font-medium leading-tight text-[#1e293b]">
-                {profile.full_name}
-              </p>
-              <p className="tabular text-[10.5px] text-[#64748b]">
-                {profile.staff_no ?? t("Staff")}
-              </p>
+        <div className="mt-3 border-t border-[#eef2f7] pt-3">
+          <div className="rounded-2xl border border-[#e8edf5] bg-[#f8fafc] p-3">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#dbeafe] to-[#eff6ff] text-[11px] font-bold text-[#1d4ed8] ring-2 ring-white">
+                {initials(profile.full_name)}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-[12.5px] font-semibold leading-tight text-[#1e293b]">
+                  {profile.full_name}
+                </p>
+                <p className="tabular mt-0.5 text-[10.5px] text-[#64748b]">
+                  {profile.staff_no ?? t("Staff")}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="mt-3 flex items-center gap-3 px-1.5 text-[11.5px]">
-            <Link
-              href="/account/password"
-              className="text-[#64748b] transition hover:text-[#1d4ed8]"
-            >
-              {t("Password")}
-            </Link>
-            <form action={signOut}>
-              <button
-                type="submit"
-                className="text-[#64748b] transition hover:text-[#1d4ed8]"
+            <div className="mt-3 grid grid-cols-2 gap-1.5">
+              <Link
+                href="/account/password"
+                className="flex min-h-[32px] items-center justify-center rounded-lg border border-[#e3e9f2] bg-white px-2 py-1.5 text-[11px] font-medium text-[#475569] transition hover:border-[#bfdbfe] hover:text-[#1d4ed8]"
               >
-                {t("Sign out")}
-              </button>
-            </form>
-          </div>
-        </div>
-      </aside>
-
-      {/* Mobile masthead */}
-      <div className="lg:hidden">
-        <header className="border-b border-[#e5e7eb] bg-white px-4 py-3">
-          <div className="flex items-center justify-between gap-3">
-            <Link href={links[0].href} className="flex items-center gap-2.5">
-              <span
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1d4ed8] text-[12px] font-bold text-white"
-                dir="ltr"
-              >
-                A+
-              </span>
-              <span>
-                <span className="block text-[14px] font-semibold leading-tight text-[#0f172a]">
-                  AcademiA+
-                </span>
-                <span className="block max-w-[190px] truncate text-[10.5px] text-[#64748b]">
-                  {t(area)} · {profile.university}
-                </span>
-              </span>
-            </Link>
-            <div className="flex items-center gap-2">
-              <UnreadBadge href="/faculty/messages" />
-              <LanguageSwitcher />
+                {t("Password")}
+              </Link>
               <form action={signOut}>
                 <button
                   type="submit"
-                  className="rounded-lg border border-[#e5e7eb] px-2.5 py-1 text-[11px] text-[#475569]"
+                  className="flex min-h-[32px] w-full items-center justify-center rounded-lg border border-[#e3e9f2] bg-white px-2 py-1.5 text-[11px] font-medium text-[#475569] transition hover:border-[#fecaca] hover:bg-red-50 hover:text-red-700"
                 >
                   {t("Sign out")}
                 </button>
               </form>
             </div>
           </div>
-          <p className="mt-2 text-[10.5px] text-[#64748b]">
-            <ChinaClock />
-          </p>
-        </header>
-        <nav
-          className="flex gap-1.5 overflow-x-auto border-b border-[#e5e7eb] bg-white px-3 py-2.5"
-          aria-label={t(area)}
-        >
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              aria-current={current === link.href ? "page" : undefined}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] transition ${
-                current === link.href
-                  ? "bg-[#eff6ff] font-medium text-[#1d4ed8]"
-                  : "text-[#475569] hover:bg-[#f5f7fa]"
-              }`}
-            >
-              {t(link.label)}
-            </Link>
-          ))}
-        </nav>
-      </div>
+        </div>
+      </aside>
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="display text-[24px] font-semibold leading-tight tracking-tight text-[#0f172a] sm:text-[28px]">
-              {t(title)}
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#475569]">
-              {t(subtitle)}
-            </p>
-          </div>
-          <div className="hidden text-right lg:block">
-            <div className="mb-2 flex items-center justify-end gap-2">
-              <UnreadBadge href="/faculty/messages" />
-              <LanguageSwitcher />
-              {badge ? <Badge tone="info">{badge}</Badge> : null}
+      <div className="min-w-0">
+        {/* Mobile masthead */}
+        <div className="lg:hidden">
+          <header className="sticky top-0 z-40 border-b border-[#e4e9f2] bg-white/90 px-4 py-3 backdrop-blur-xl">
+            <div className="flex items-center justify-between gap-3">
+              <Link href={links[0].href} className="flex min-w-0 items-center gap-2.5">
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563eb] to-[#0b3b9e] text-[12px] font-bold text-white shadow-[0_6px_14px_-8px_rgba(29,78,216,0.9)]"
+                  dir="ltr"
+                >
+                  A+
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-[14px] font-semibold leading-tight tracking-[-0.015em] text-[#0f172a]">
+                    AcademiA+
+                  </span>
+                  <span className="block max-w-[170px] truncate text-[10.5px] text-[#64748b]">
+                    {t(area)} · {profile.university}
+                  </span>
+                </span>
+              </Link>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <UnreadBadge href={unreadHref} />
+                <LanguageSwitcher />
+                <MobileMenu
+                  area={t(area)}
+                  groups={menuGroups}
+                  profile={profile}
+                  homeHref={links[0].href}
+                />
+              </div>
             </div>
-            <p className="text-[11.5px] text-[#64748b]">
+            <div className="mt-2 flex items-center justify-between gap-2 text-[10.5px] text-[#64748b]">
               <ChinaClock />
-            </p>
-            <p className="mt-1 text-[12px] font-medium text-[#334155]">
-              {profile.full_name}
-            </p>
-            <Link
-              href="/account/password"
-              className="text-[11px] text-[#64748b] underline decoration-[#d5dae1] underline-offset-2 hover:text-[#1d4ed8]"
-            >
-              {t("Change password")}
-            </Link>
+              <span className="truncate font-medium text-[#475569]">
+                {profile.full_name}
+              </span>
+            </div>
+          </header>
+          <nav
+            className="hide-scrollbar flex gap-1.5 overflow-x-auto border-b border-[#e4e9f2] bg-white/85 px-3 py-2.5 backdrop-blur-xl lg:hidden"
+            aria-label={t(area)}
+          >
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={current === link.href ? "page" : undefined}
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] transition ${
+                  current === link.href
+                    ? "border-[#bfdbfe] bg-[#eff6ff] font-semibold text-[#1d4ed8] shadow-[0_1px_2px_rgba(29,78,216,0.08)]"
+                    : "border-transparent text-[#526077] hover:bg-[#f5f8fc]"
+                }`}
+              >
+                {t(link.label)}
+              </Link>
+            ))}
+          </nav>
+        </div>
+
+        {/* Desktop utility bar */}
+        <div className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b border-[#e4e9f2] bg-[#f5f8fc]/85 px-6 py-3 backdrop-blur-xl lg:flex lg:px-9">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#e3e9f2] bg-white px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#475569] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#1d4ed8]" />
+              {t(area)}
+            </span>
+            {badge ? <Badge tone="info">{badge}</Badge> : null}
+          </div>
+          <div className="flex shrink-0 items-center gap-2.5">
+            <UnreadBadge href={unreadHref} />
+            <LanguageSwitcher />
+            <span aria-hidden className="h-4 w-px bg-[#dbe3ee]" />
+            <span className="text-[11px] font-medium text-[#64748b]">
+              <ChinaClock />
+            </span>
           </div>
         </div>
 
-        {children}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="app-main mx-auto w-full max-w-[1160px] px-4 py-6 pb-28 outline-none sm:px-7 lg:px-9 lg:py-8"
+        >
+          <header className="mb-7 max-w-3xl">
+            <h1 className="display text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#0f172a] sm:text-[32px]">
+              {t(title)}
+            </h1>
+            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#5b6b82]">
+              {t(subtitle)}
+            </p>
+          </header>
 
-        <footer className="mt-10 border-t border-[#e5e7eb] pt-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="max-w-3xl">
-              <p className="text-[12px] font-semibold text-[#334155]">
-                {t("About AcademiA+")}
-              </p>
-              <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#475569]">
-                {t(
-                  "AcademiA+ is one login for the whole campus day: attendance, routine, notices, leave documents, quizzes, results, a campus map and EMA — built by five Software Engineering students at Zhengzhou University. Numbers on this page are counted from the database, never estimated.",
-                )}
-              </p>
+          {children}
+
+          <footer className="mt-12 border-t border-[#e2e8f1] pt-6">
+            <div className="flex flex-wrap items-start justify-between gap-5">
+              <div className="max-w-3xl">
+                <p className="text-[12px] font-semibold text-[#334155]">
+                  {t("About AcademiA+")}
+                </p>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#5b6b82]">
+                  {t(
+                    "AcademiA+ is one login for the whole campus day: attendance, routine, notices, leave documents, quizzes, results, a campus map and EMA — built by five Software Engineering students at Zhengzhou University. Numbers on this page are counted from the database, never estimated.",
+                  )}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-[11.5px]">
+                <Link
+                  href="/feedback"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#dbe4f0] bg-white px-3.5 py-1.5 font-semibold text-[#1d4ed8] shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition hover:border-[#bfdbfe] hover:bg-[#eff6ff]"
+                >
+                  <svg
+                    aria-hidden
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    className="h-3.5 w-3.5"
+                  >
+                    <path
+                      d="M5.5 5.5h13A1.5 1.5 0 0 1 20 7v8.5a1.5 1.5 0 0 1-1.5 1.5H11l-4.5 3v-3h-1A1.5 1.5 0 0 1 4 15.5V7a1.5 1.5 0 0 1 1.5-1.5Z"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {t("Send feedback")}
+                </Link>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-[11.5px]">
-              <Link
-                href="/feedback"
-                className="font-medium text-[#1d4ed8] hover:underline"
-              >
-                {t("Send feedback")}
-              </Link>
-            </div>
-          </div>
-        </footer>
-      </main>
+          </footer>
+        </main>
+      </div>
     </div>
   );
 }

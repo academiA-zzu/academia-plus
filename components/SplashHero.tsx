@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { SplashWordmark } from "@/components/SplashWordmark";
+import { useT } from "@/components/LocaleProvider";
 
 /**
  * The welcome hero is one large door. Clicking anywhere lets the wordmark
@@ -11,6 +12,7 @@ import { SplashWordmark } from "@/components/SplashWordmark";
  */
 export function SplashHero() {
   const router = useRouter();
+  const t = useT();
   const [leaving, setLeaving] = useState(false);
 
   function enter() {
@@ -55,6 +57,10 @@ export function SplashHero() {
       >
         <SplashWordmark />
       </div>
+
+      <p className="splash-hint pointer-events-none absolute bottom-8 left-1/2 -translate-x-1/2 rounded-full border border-white/15 bg-white/[0.06] px-4 py-2 text-[10.5px] font-medium uppercase tracking-[0.16em] text-white/75 backdrop-blur-sm">
+        {t("Tap anywhere to continue")}
+      </p>
     </section>
   );
 }

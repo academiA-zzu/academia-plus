@@ -440,15 +440,19 @@ export default async function StudentPage() {
           <Link
             key={item.label}
             href={item.href}
-            className="group rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] px-4 py-3.5 transition hover:border-[#cbd5e1] hover:shadow-[0_10px_24px_-20px_rgba(20,37,61,0.5)]"
+            className="group relative overflow-hidden rounded-2xl border border-[#e3e8f1] bg-white px-4 py-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#cbd6e5] hover:shadow-[0_16px_34px_-24px_rgba(15,23,42,0.35)]"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#64748b]">
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#1d4ed8]/70 to-transparent opacity-0 transition group-hover:opacity-100"
+            />
+            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
               {item.label}
             </p>
-            <p className="display mt-1.5 truncate text-[22px] font-semibold capitalize leading-none text-[#0f172a]">
+            <p className="display mt-2 truncate text-[24px] font-semibold capitalize leading-none tracking-[-0.02em] text-[#0f172a]">
               {item.value}
             </p>
-            <p className="mt-1 truncate text-[10.5px] text-[#64748b]">
+            <p className="mt-1.5 truncate text-[10.5px] text-[#64748b]">
               {item.note}
             </p>
           </Link>
@@ -571,17 +575,17 @@ export default async function StudentPage() {
           <Link
             key={item.href}
             href={item.href}
-            className="group flex items-start gap-3 rounded-[14px] border border-[#e5e7eb] bg-[#ffffff] p-3.5 transition hover:-translate-y-px hover:border-[#cbd5e1] hover:shadow-[0_14px_28px_-22px_rgba(20,37,61,0.55)]"
+            className="group flex items-start gap-3 rounded-2xl border border-[#e3e8f1] bg-white p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#cbd6e5] hover:shadow-[0_16px_34px_-24px_rgba(15,23,42,0.35)]"
           >
             {item.href === "/student/ema" ? (
-              <EmaMark size={36} className="mt-0.5 shrink-0 rounded-[10px]" />
+              <EmaMark size={38} className="mt-0.5 shrink-0 rounded-xl" />
             ) : (
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#f1f5f9] text-[#1d4ed8] transition group-hover:bg-[#0b1526] group-hover:text-[#bfdbfe]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#eff6ff] to-[#f8fbff] text-[#1d4ed8] ring-1 ring-[#dbeafe] transition group-hover:from-[#1d4ed8] group-hover:to-[#0b3b9e] group-hover:text-white group-hover:ring-[#1d4ed8]">
                 <NavIcon path={moduleIcon(item.href)} />
               </span>
             )}
-            <span className="min-w-0">
-              <span className="block text-[13px] font-medium text-[#1e293b]">
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-semibold text-[#1e293b]">
                 {t(item.title)}
               </span>
               <span className="mt-0.5 block text-[11px] leading-snug text-[#64748b]">
@@ -590,7 +594,7 @@ export default async function StudentPage() {
             </span>
             <span
               aria-hidden
-              className="ml-auto text-[#cbd5e1] opacity-0 transition group-hover:opacity-100"
+              className="ms-auto translate-x-0 text-[#94a3b8] opacity-40 transition group-hover:translate-x-0.5 group-hover:text-[#1d4ed8] group-hover:opacity-100"
             >
               →
             </span>

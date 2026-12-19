@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getLocale } from "@/lib/locale";
 import { localeMeta } from "@/lib/i18n";
@@ -9,6 +9,12 @@ export const metadata: Metadata = {
   title: "AcademiA+ · Smart Campus Student Support",
   description:
     "Attendance, notices, leave requests and AI help for university students, faculty and administrators.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0b4a8f",
 };
 
 export default async function RootLayout({

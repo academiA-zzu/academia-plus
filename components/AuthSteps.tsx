@@ -29,12 +29,12 @@ export function AuthSteps({
           <li key={label} className="flex items-center gap-2">
             <span
               className={[
-                "flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold",
+                "flex h-6 w-6 items-center justify-center rounded-full text-[10.5px] font-semibold transition",
                 active
-                  ? "bg-[#0b4a8f] text-white"
+                  ? "bg-[#1d4ed8] text-white shadow-[0_4px_10px_-4px_rgba(29,78,216,0.75)] ring-4 ring-[#1d4ed8]/10"
                   : done
-                    ? "bg-[#0b4a8f]/10 text-[#0b4a8f]"
-                    : "bg-slate-100 text-slate-400",
+                    ? "bg-[#eff6ff] text-[#1d4ed8] ring-1 ring-[#bfdbfe]"
+                    : "bg-[#f1f5f9] text-[#94a3b8]",
               ].join(" ")}
             >
               {done ? "✓" : number}
@@ -42,16 +42,16 @@ export function AuthSteps({
             <span
               className={
                 active
-                  ? "font-medium text-slate-900"
+                  ? "font-semibold text-[#0f172a]"
                   : done
-                    ? "text-slate-600"
-                    : "text-slate-400"
+                    ? "text-[#475569]"
+                    : "text-[#94a3b8]"
               }
             >
               {t(label)}
             </span>
             {number < steps.length ? (
-              <span aria-hidden className="px-1 text-slate-300">
+              <span aria-hidden className="px-1 text-[#cbd5e1]">
                 /
               </span>
             ) : null}
