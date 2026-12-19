@@ -2,6 +2,7 @@ import { type ReactNode } from "react";
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { roleLabel, type Profile } from "@/lib/auth";
+import { SessionGuard } from "@/components/SessionGuard";
 
 export function DashboardShell({
   profile,
@@ -16,6 +17,7 @@ export function DashboardShell({
 }) {
   return (
     <div className="min-h-screen">
+      <SessionGuard />
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">

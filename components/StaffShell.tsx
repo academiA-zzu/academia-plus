@@ -6,6 +6,7 @@ import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/auth";
 import { ChinaClock } from "@/components/ChinaClock";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { SessionGuard } from "@/components/SessionGuard";
 import { UnreadBadge } from "@/components/UnreadBadge";
 import { useT } from "@/components/LocaleProvider";
 import { NavIcon, staffIcon } from "@/components/module-icons";
@@ -57,6 +58,7 @@ export function StaffShell({
 
   return (
     <div className="min-h-screen bg-[#f5f7fa] text-[#0f172a] lg:grid lg:grid-cols-[248px_1fr]">
+      <SessionGuard />
       {/* Desktop rail */}
       <aside className="hidden flex-col border-r border-[#e5e7eb] bg-white px-4 pb-5 pt-6 lg:sticky lg:top-0 lg:flex lg:h-screen">
         <Link href={links[0].href} className="flex items-center gap-2.5 px-2">

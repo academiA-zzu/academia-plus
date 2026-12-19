@@ -305,6 +305,14 @@ export function SignInFlow({
             needsSchool && !schoolPicked ? "max-w-3xl" : "max-w-md"
           }`}
         >
+          {error && !university ? (
+            <p
+              role="alert"
+              className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-relaxed text-red-700 shadow-sm"
+            >
+              {error}
+            </p>
+          ) : null}
           {!university ? (
             <div className="motion-panel rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
               <AuthSteps current={1} />
