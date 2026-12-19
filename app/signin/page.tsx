@@ -43,7 +43,11 @@ export default async function SignInPage({
       initialError={
         reason === "offline"
           ? "Your session ended because the internet connection was lost. Sign in again to continue."
-          : (error ?? null)
+          : reason === "revoked"
+            ? "An administrator ended your previous sessions. Sign in again to continue."
+            : reason === "disabled"
+              ? "This account has been disabled. Contact your administrator if you think this is a mistake."
+              : (error ?? null)
       }
       next={next ?? null}
     />

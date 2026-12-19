@@ -3254,6 +3254,90 @@ const phrases: Record<string, Translation> = {
       ar: "AcademiA+ تسجيل دخول واحد ليوم الحرم كاملًا: الحضور والجدول والإعلانات ومستندات الإجازة والاختبارات والنتائج وخريطة الحرم وEMA — بناه خمسة طلاب هندسة برمجيات في جامعة تشنغتشو. أرقام هذه الصفحة محسوبة من قاعدة البيانات ولا تُقدَّر أبدًا.",
       fr: "AcademiA+ réunit toute la journée du campus en un seul accès : présence, emploi du temps, annonces, documents de congé, quiz, résultats, plan du campus et EMA — développé par cinq étudiants en génie logiciel de l'université de Zhengzhou. Les nombres de cette page sont comptés depuis la base de données, jamais estimés.",
     },
+  /* ---------- Administration console ---------- */
+  Register: { zh: "注册", bn: "নিবন্ধন", ar: "تسجيل", fr: "Inscription" },
+  Search: { zh: "搜索", bn: "খুঁজুন", ar: "بحث", fr: "Recherche" },
+  "Bulk register": {
+    zh: "批量注册",
+    bn: "বাল্ক নিবন্ধন",
+    ar: "تسجيل جماعي",
+    fr: "Inscription en lot",
+  },
+  Academics: {
+    zh: "教学",
+    bn: "একাডেমিক",
+    ar: "الشؤون الأكاديمية",
+    fr: "Vie académique",
+  },
+  "Leave overview": {
+    zh: "请假概览",
+    bn: "ছুটির সারসংক্ষেপ",
+    ar: "نظرة عامة على الإجازات",
+    fr: "Aperçu des congés",
+  },
+  "Support inbox": {
+    zh: "支持收件箱",
+    bn: "সহায়তা ইনবক্স",
+    ar: "صندوق الدعم",
+    fr: "Boîte de support",
+  },
+  "Support chat": {
+    zh: "支持聊天",
+    bn: "সহায়তা চ্যাট",
+    ar: "دردشة الدعم",
+    fr: "Chat de support",
+  },
+  Announcements: {
+    zh: "公告",
+    bn: "ঘোষণা",
+    ar: "الإعلانات",
+    fr: "Annonces",
+  },
+  "Feedback inbox": {
+    zh: "反馈收件箱",
+    bn: "মতামত ইনবক্স",
+    ar: "صندوق الملاحظات",
+    fr: "Boîte de retours",
+  },
+  Exports: { zh: "导出", bn: "এক্সপোর্ট", ar: "التصدير", fr: "Exports" },
+  Security: { zh: "安全", bn: "নিরাপত্তা", ar: "الأمان", fr: "Sécurité" },
+  "AI monitor": {
+    zh: "AI 监控",
+    bn: "AI মনিটর",
+    ar: "مراقبة الذكاء الاصطناعي",
+    fr: "Supervision IA",
+  },
+  "System health": {
+    zh: "系统状态",
+    bn: "সিস্টেম স্বাস্থ্য",
+    ar: "صحة النظام",
+    fr: "Santé du système",
+  },
+  "Admin guide": {
+    zh: "管理员指南",
+    bn: "অ্যাডমিন গাইড",
+    ar: "دليل المسؤول",
+    fr: "Guide administrateur",
+  },
+  Operations: {
+    zh: "运营",
+    bn: "কার্যক্রম",
+    ar: "العمليات",
+    fr: "Opérations",
+  },
+  "Send feedback": {
+    zh: "发送反馈",
+    bn: "মতামত পাঠাও",
+    ar: "أرسل ملاحظات",
+    fr: "Envoyer un retour",
+  },
+  Feedback: { zh: "反馈", bn: "মতামত", ar: "الملاحظات", fr: "Retour" },
+  Maintenance: {
+    zh: "维护",
+    bn: "রক্ষণাবেক্ষণ",
+    ar: "الصيانة",
+    fr: "Maintenance",
+  },
 };
 
 function interpolate(text: string, vars?: Record<string, string | number>) {

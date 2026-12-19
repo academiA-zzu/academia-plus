@@ -45,21 +45,57 @@ export const facultyGroups: StaffGroup[] = [
 
 export const adminLinks: StaffLink[] = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/search", label: "Search" },
   { href: "/admin/people", label: "People" },
   { href: "/admin/register", label: "Register" },
+  { href: "/admin/register/bulk", label: "Bulk register" },
   { href: "/admin/classes", label: "Classes" },
+  { href: "/admin/academics", label: "Academics" },
+  { href: "/admin/leave", label: "Leave overview" },
   { href: "/admin/universities", label: "Universities" },
+  { href: "/admin/support", label: "Support inbox" },
+  { href: "/admin/announcements", label: "Announcements" },
+  { href: "/admin/feedback", label: "Feedback inbox" },
+  { href: "/admin/exports", label: "Exports" },
   { href: "/admin/audit", label: "Audit trail" },
-  { href: "/admin/support", label: "Support chat" },
+  { href: "/admin/security", label: "Security" },
+  { href: "/admin/ai", label: "AI monitor" },
+  { href: "/admin/system", label: "System health" },
+  { href: "/admin/guide", label: "Admin guide" },
 ];
 
 export const adminGroups: StaffGroup[] = [
   {
     label: "Campus",
-    links: ["/admin", "/admin/people", "/admin/register", "/admin/classes"],
+    links: [
+      "/admin",
+      "/admin/people",
+      "/admin/register",
+      "/admin/register/bulk",
+      "/admin/classes",
+      "/admin/academics",
+      "/admin/leave",
+    ],
+  },
+  {
+    label: "Operations",
+    links: [
+      "/admin/support",
+      "/admin/announcements",
+      "/admin/feedback",
+      "/admin/universities",
+    ],
   },
   {
     label: "Governance",
-    links: ["/admin/universities", "/admin/audit", "/admin/support"],
+    links: [
+      "/admin/search",
+      "/admin/audit",
+      "/admin/exports",
+      "/admin/security",
+      "/admin/ai",
+      "/admin/system",
+      "/admin/guide",
+    ],
   },
 ];

@@ -21,11 +21,13 @@ export function SupportChat({
   initialMessages,
   initialSelfId,
   admin = false,
+  cannedReplies = [],
 }: {
   ownerId: string;
   initialMessages: SupportMessage[];
   initialSelfId: string;
   admin?: boolean;
+  cannedReplies?: { id: string; title: string; body: string }[];
 }) {
   const [messages, setMessages] = useState(initialMessages);
   const [selfId] = useState(initialSelfId);
@@ -123,6 +125,26 @@ export function SupportChat({
       <div className="border-t border-[#e5e7eb] p-3">
         {error ? (
           <p className="mb-2 text-[11px] text-red-600">{error}</p>
+        ) : null}
+        {admin && cannedReplies.length > 0 ? (
+          <div className="mb-2.5">
+            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#64748b]">
+              Canned replies
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {cannedReplies.map((reply) => (
+                <button
+                  key={reply.id}
+                  type="button"
+                  onClick={() => setBody(reply.body)}
+                  title={reply.body}
+                  className="rounded-full border border-[#e5e7eb] bg-[#f8fafc] px-2.5 py-1 text-[10.5px] text-[#334155] transition hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#1d4ed8]"
+                >
+                  {reply.title}
+                </button>
+              ))}
+            </div>
+          </div>
         ) : null}
         <div className="flex items-end gap-2">
           <textarea

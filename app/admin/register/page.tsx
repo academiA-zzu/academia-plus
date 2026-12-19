@@ -47,8 +47,9 @@ export default async function AdminRegisterPage() {
               the email, whichever they remember.
             </li>
             <li>
-              4. They can change their photo and phone number, but not their
-              name, roll number, role or email — those stay with you.
+              4. They can change their photo, but cannot edit their name, roll
+              number, role or email. Faculty who teach their class manage
+              phone and identity details.
             </li>
           </ol>
           <p className="mt-4 rounded-lg border border-[#e5e7eb] bg-[#f8fafc] px-3 py-2 text-[11px] leading-relaxed text-[#64748b]">
@@ -56,6 +57,12 @@ export default async function AdminRegisterPage() {
             SUPABASE_SERVICE_ROLE_KEY to the environment. It is required to
             create Auth users and it never reaches the browser.
           </p>
+          <Link
+            href="/admin/register/bulk"
+            className="mt-3 inline-block rounded-lg bg-[#1d4ed8] px-3 py-2 text-[11.5px] font-medium text-white hover:bg-[#1e40af]"
+          >
+            Bulk register from CSV →
+          </Link>
           <Link
             href="/admin/people"
             className="mt-3 inline-block text-[11.5px] font-medium text-[#1d4ed8]"

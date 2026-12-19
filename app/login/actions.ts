@@ -163,7 +163,10 @@ export async function signIn(formData: FormData) {
     );
   }
 
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
 
   if (error) {
     // Same message for a wrong password and an unknown account: telling them
@@ -175,6 +178,27 @@ export async function signIn(formData: FormData) {
       next,
       school,
     );
+  }
+
+  // A disabled account must not keep a session, even if the person knows a
+  // valid password. Email sign-in does not pass through the roll-number lookup
+  // above, so the active flag is checked explicitly here.
+  if (signedIn.user) {
+    const { data: account } = await supabase
+      .from("profiles")
+      .select("is_active")
+      .eq("id", signedIn.user.id)
+      .maybeSingle();
+    if (account && account.is_active === false) {
+      await supabase.auth.signOut();
+      back(
+        "This account has been disabled. Contact your administrator.",
+        university.slug,
+        role,
+        next,
+        school,
+      );
+    }
   }
 
   // The chosen school is a display preference for the faculty workspace, not a

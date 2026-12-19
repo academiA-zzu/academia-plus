@@ -102,15 +102,6 @@ export function RegisterForm({ classes }: { classes: ClassOption[] }) {
           />
         </div>
         <div>
-          <label className={label} htmlFor="register-phone">
-            Phone (optional)
-          </label>
-          <input id="register-phone" name="phone" placeholder="166…" className={field} />
-        </div>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
           <label className={label} htmlFor="register-department">
             Department (optional)
           </label>
@@ -121,21 +112,26 @@ export function RegisterForm({ classes }: { classes: ClassOption[] }) {
             className={field}
           />
         </div>
-        <div>
-          <label className={label} htmlFor="register-password">
-            Temporary password
-          </label>
-          <input
-            id="register-password"
-            name="password"
-            type="text"
-            required
-            minLength={8}
-            autoComplete="off"
-            placeholder="At least 8 characters"
-            className={field}
-          />
-        </div>
+      </div>
+
+      <div>
+        <label className={label} htmlFor="register-password">
+          Temporary password
+        </label>
+        <input
+          id="register-password"
+          name="password"
+          type="text"
+          required
+          minLength={8}
+          autoComplete="off"
+          placeholder="At least 8 characters"
+          className={field}
+        />
+        <p className="mt-1 text-[10.5px] leading-relaxed text-[#64748b]">
+          Do not enter a phone number or identity document here. Faculty of the
+          student&apos;s class update identity and contact details later.
+        </p>
       </div>
 
       {role === "student" ? (

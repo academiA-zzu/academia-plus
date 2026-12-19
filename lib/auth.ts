@@ -14,6 +14,11 @@ export type Profile = {
   avatar_url?: string | null;
   /** Which university the account belongs to. Null until the column is filled. */
   university?: string | null;
+  /** Set by db/admin-operations.sql; absent before the migration runs. */
+  must_change_password?: boolean | null;
+  session_revoked_at?: string | null;
+  password_changed_at?: string | null;
+  is_active?: boolean | null;
 };
 
 /**
@@ -56,6 +61,10 @@ export async function requireRole(role: Role) {
   if (!session.profile) {
     // Signed in but no profile row — the seed or the trigger has not run.
     redirect("/no-profile");
+  }
+
+  if (session.profile.is_active === false) {
+    redirect("/signin?reason=disabled");
   }
 
   if (session.profile.role !== role) {

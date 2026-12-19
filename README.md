@@ -330,12 +330,27 @@ db/fahim-attendance-quiz.sql
 db/kenza-ai-documents.sql
 db/account-control.sql
 db/identity-access-correction.sql
+db/admin-operations.sql
 ```
 
-The app degrades honestly if the last file has not run: the rate limiter allows
+The app degrades honestly if any file has not run: the rate limiter allows
 the action and marks itself degraded, a duplicate check falls back to the
-student's own history, and the activity/leave screens still work. Run it before
+student's own history, the activity/leave screens still work, and the
+administration console shows setup notes instead of failing. Run them before
 the demo so the audit trail and cross-student duplicate detection are real.
+
+`db/admin-operations.sql` must run **last**, after
+`db/identity-access-correction.sql`, because it extends the profile guard with
+the account-security flags. It adds forced sign-out, forced password reset,
+maintenance mode, tenant display settings, canned support replies, broadcast
+history and the feedback/bug inbox. All new routes and actions are
+administrator-only, checked in middleware, in `requireRole("admin")` on the
+server and again in Row Level Security. Administrators still never see phone
+numbers, identity documents, storage paths or leave reasons. Without the
+migration, forced sign-out, forced password reset, maintenance mode, feedback,
+canned replies, broadcasts and tenant settings stay inactive and their screens
+say which SQL file to run; the offline logout, role boundaries and existing
+console keep working.
 
 ### AI configuration
 

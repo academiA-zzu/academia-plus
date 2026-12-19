@@ -55,6 +55,24 @@ const staffIcons: Record<string, string> = {
   "/admin/audit": "M9 4h6l3 3v13H6V4zM9 4v3h6V4M9 11h6M9 14.5h6M9 18h4",
   "/admin/universities":
     "M3 20h18M5 20V9l7-4 7 4v11M9.5 20v-4.5h5V20M8 12h1M12 12h1M16 12h1",
+  "/admin/search": "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13M15.5 15.5 21 21",
+  "/admin/register":
+    "M12 5v14M5 12h14M4 4h16v16H4z",
+  "/admin/register/bulk": "M4 6h16M4 12h16M4 18h10M18 15v6M15 18h6",
+  "/admin/academics": "M4 19V9M9 19V5M14 19v-7M19 19V3M2 21h20",
+  "/admin/leave":
+    "M7 3v3M17 3v3M4 8h16M5 6h14v15H5zM9 12h6M9 16h4",
+  "/admin/support": "M4 5h16v10H9l-5 4zM8 8.5h8M8 11.5h5",
+  "/admin/announcements":
+    "M4 10v4h3l2 5h3l-1.5-5L18 17V5L10.5 8H4zM20 10v4",
+  "/admin/feedback": "M4 5h16v11H9l-5 4zM9 9h6M9 12h4M18 15l2 3",
+  "/admin/exports": "M12 4v11M8 11l4 4 4-4M5 20h14",
+  "/admin/security":
+    "M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6zM9.5 12l2 2 3.5-4",
+  "/admin/ai": "M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2M9 9h6v6H9z",
+  "/admin/system":
+    "M4 6h16v5H4zM4 13h16v5H4zM7 8.5h.01M7 15.5h.01M10 8.5h6M10 15.5h6",
+  "/admin/guide": "M5 4h14v16H5zM9 8h6M9 12h6M9 16h4M8 4v16",
 };
 
 export function staffIcon(href: string) {

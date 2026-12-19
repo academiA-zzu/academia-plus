@@ -18,7 +18,7 @@ async function count(
 }
 
 export default async function AdminPage() {
-  const { supabase, profile } = await requireRole("admin");
+  const { supabase, user, profile } = await requireRole("admin");
 
   const [
     people,
@@ -29,6 +29,10 @@ export default async function AdminPage() {
     sessions,
     pendingLeave,
     recentAudit,
+    openFeedback,
+    unreadSupport,
+    atRiskEnrolments,
+    maintenanceResult,
   ] = await Promise.all([
     count(supabase, "profiles"),
     count(supabase, "profiles", { column: "role", value: "student" }),
@@ -42,7 +46,35 @@ export default async function AdminPage() {
       .select("id, actor_id, action, entity, entity_id, created_at, after")
       .order("created_at", { ascending: false })
       .limit(8),
+    count(supabase, "feedback_reports", { column: "status", value: "open" }),
+    supabase
+      .from("support_messages")
+      .select("id", { count: "exact", head: true })
+      .is("read_by_admin_at", null)
+      .neq("sender_id", user.id),
+    supabase
+      .from("attendance_stats")
+      .select("student_id", { count: "exact", head: true })
+      .eq("below_threshold", true),
+    supabase
+      .from("platform_settings")
+      .select("maintenance_mode")
+      .eq("id", true)
+      .maybeSingle(),
   ]);
+
+  const unreadSupportCount = unreadSupport.error
+    ? 0
+    : (unreadSupport.count ?? 0);
+  const atRiskCount = atRiskEnrolments.error
+    ? 0
+    : (atRiskEnrolments.count ?? 0);
+  const maintenanceOn =
+    !maintenanceResult.error &&
+    Boolean(
+      (maintenanceResult.data as { maintenance_mode?: boolean } | null)
+        ?.maintenance_mode,
+    );
 
   const audit = (recentAudit.data ?? []) as {
     id: string;
@@ -127,6 +159,58 @@ export default async function AdminPage() {
           tone={pendingLeave > 0 ? "warn" : "good"}
           hint="Waiting for a teacher"
         />
+      </div>
+
+      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat
+          label="Open feedback"
+          value={openFeedback}
+          tone={openFeedback > 0 ? "warn" : "good"}
+          hint="Waiting for triage"
+        />
+        <Stat
+          label="Unread support"
+          value={unreadSupportCount}
+          tone={unreadSupportCount > 0 ? "info" : "good"}
+          hint="Messages from campus users"
+        />
+        <Stat
+          label="Attendance risk"
+          value={atRiskCount}
+          tone={atRiskCount > 0 ? "bad" : "good"}
+          hint="Enrolments below 75%"
+        />
+        <Stat
+          label="Maintenance"
+          value={maintenanceOn ? "ON" : "Off"}
+          tone={maintenanceOn ? "warn" : "good"}
+          hint={
+            maintenanceOn
+              ? "Non-admins held on notice"
+              : "Campus platform available"
+          }
+        />
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2 text-[11.5px]">
+        {[
+          ["/admin/academics", "Attendance & sessions"],
+          ["/admin/leave", "Leave overview"],
+          ["/admin/feedback", "Feedback inbox"],
+          ["/admin/announcements", "Announcements"],
+          ["/admin/exports", "Export centre"],
+          ["/admin/security", "Login lockouts"],
+          ["/admin/system", "System health"],
+          ["/admin/guide", "Admin guide"],
+        ].map(([href, label]) => (
+          <Link
+            key={href}
+            href={href}
+            className="rounded-full border border-[#e5e7eb] bg-white px-3 py-1.5 font-medium text-[#475569] transition hover:border-[#bfdbfe] hover:bg-[#eff6ff] hover:text-[#1d4ed8]"
+          >
+            {label}
+          </Link>
+        ))}
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">

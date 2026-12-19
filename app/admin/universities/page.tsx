@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
 import { Badge, Card, Stat } from "@/components/ui";
@@ -108,6 +109,12 @@ export default async function AdminUniversitiesPage() {
                   ) : (
                     <Badge tone="neutral">Preview</Badge>
                   )}
+                  <Link
+                    href={`/admin/universities/${university.slug}`}
+                    className="text-[10.5px] font-medium text-[#1d4ed8] hover:underline"
+                  >
+                    Settings →
+                  </Link>
                 </div>
               </div>
             </div>

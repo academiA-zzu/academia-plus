@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-19",
+  "build": "local production build (Next.js 15.5.29) on http://localhost:3111",
+  "script": "06-srs/check-admin-operations.mjs (plus focused recheck of two flagged registration pages)",
+  "staticChecks": {
+    "tsc": "clean",
+    "vitest": { "files": 11, "tests": 113, "passed": 113 },
+    "i18n": { "dictionaryKeys": 622, "phrasesUsed": 450, "missing": 0 },
+    "nextBuild": "success"
+  },
+  "adminPages": {
+    "total": 30,
+    "status200": 30,
+    "expectedTextPresent": 30,
+    "crashed": 0,
+    "phoneInputs": 0,
+    "sensitiveIdentityInputs": 0,
+    "signInScreens": 0,
+    "heuristicFalsePositivesReviewed": [
+      {
+        "path": "/admin/register",
+        "status": 200,
+        "hasAdminShellLinks": true,
+        "hasSignInHeading": false,
+        "reason": "Has a legitimate email input for registering a student; not a sign-in page."
+      },
+      {
+        "path": "/admin/people/new-admin",
+        "status": 200,
+        "hasAdminShellLinks": true,
+        "hasSignInHeading": false,
+        "reason": "Has a legitimate email input for adding an administrator; not a sign-in page."
+      }
+    ]
+  },
+  "registrationForm": {
+    "phoneInputs": 0,
+    "fileInputs": 0,
+    "hasBulkLink": true
+  },
+  "exports": {
+    "people": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false, "rows": 43 },
+    "classes": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false, "rows": 2 },
+    "rosters": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false, "rows": 4 },
+    "attendance": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false, "rows": 4 },
+    "leave": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false, "rows": 7 },
+    "audit": { "status": 200, "headerMatches": true, "hasForbiddenColumn": false, "rows": 34 },
+    "unknownDatasetStatus": 400,
+    "invalidRecordStatus": 400,
+    "validRecordStatus": 200,
+    "unauthenticatedStatus": 401
+  },
+  "access": {
+    "student": {
+      "signedIn": true,
+      "probedAdminRoutes": 9,
+      "allRedirectedTo": "/student",
+      "anyStillAdmin": false,
+      "anyAdminContentLeaked": false,
+      "exportStatus": 403
+    },
+    "faculty": {
+      "signedIn": true,
+      "probedAdminRoutes": 9,
+      "allRedirectedTo": "/faculty",
+      "anyStillAdmin": false,
+      "anyAdminContentLeaked": false,
+      "exportStatus": 403
+    }
+  },
+  "account360": {
+    "status": 200,
+    "hasForceSignOut": true,
+    "hasForcePasswordReset": true,
+    "hasPassportWord": false,
+    "hasVisaWord": false,
+    "hasTelInput": false,
+    "phoneWordOnlyInBoundaryCopy": true
+  },
+  "browserPageErrors": [],
+  "migrationStatus": {
+    "db/admin-operations.sqlAppliedLive": false,
+    "note": "Run db/admin-operations.sql last in the Supabase SQL Editor, after db/identity-access-correction.sql. Live mutation flows (forced sign-out, forced password reset, maintenance mode, feedback, canned replies, broadcasts, tenant settings) still need a post-migration check."
+  }
+}

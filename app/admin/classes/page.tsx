@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { StaffShell } from "@/components/StaffShell";
 import {
@@ -53,27 +54,84 @@ export default async function AdminClassesPage() {
   }[];
 
   const ids = classes.map((klass) => klass.id);
-  const [{ data: memberRows }, { data: sessionRows }] = await Promise.all([
-    ids.length
-      ? supabase.from("class_members").select("class_id").in("class_id", ids)
-      : Promise.resolve({ data: [] as { class_id: string }[] }),
-    ids.length
-      ? supabase.from("sessions").select("class_id").in("class_id", ids)
-      : Promise.resolve({ data: [] as { class_id: string }[] }),
-  ]);
+  const [{ data: memberRows }, { data: sessionRows }, { data: statRows }] =
+    await Promise.all([
+      ids.length
+        ? supabase.from("class_members").select("class_id").in("class_id", ids)
+        : Promise.resolve({ data: [] as { class_id: string }[] }),
+      ids.length
+        ? supabase
+            .from("sessions")
+            .select("class_id, status")
+            .in("class_id", ids)
+        : Promise.resolve({
+            data: [] as { class_id: string; status: string }[],
+          }),
+      ids.length
+        ? supabase
+            .from("attendance_stats")
+            .select("class_id, below_threshold")
+            .in("class_id", ids)
+        : Promise.resolve({
+            data: [] as { class_id: string; below_threshold: boolean }[],
+          }),
+    ]);
 
   const memberCount = new Map<string, number>();
   for (const row of (memberRows ?? []) as { class_id: string }[]) {
     memberCount.set(row.class_id, (memberCount.get(row.class_id) ?? 0) + 1);
   }
   const sessionCount = new Map<string, number>();
-  for (const row of (sessionRows ?? []) as { class_id: string }[]) {
+  const openSessionCount = new Map<string, number>();
+  for (const row of (sessionRows ?? []) as {
+    class_id: string;
+    status: string;
+  }[]) {
     sessionCount.set(row.class_id, (sessionCount.get(row.class_id) ?? 0) + 1);
+    if (row.status === "open") {
+      openSessionCount.set(
+        row.class_id,
+        (openSessionCount.get(row.class_id) ?? 0) + 1,
+      );
+    }
+  }
+  const atRiskCount = new Map<string, number>();
+  for (const row of (statRows ?? []) as {
+    class_id: string;
+    below_threshold: boolean;
+  }[]) {
+    if (row.below_threshold) {
+      atRiskCount.set(row.class_id, (atRiskCount.get(row.class_id) ?? 0) + 1);
+    }
   }
 
   const assigned = classes.filter((klass) => klass.faculty_id).length;
   const unassigned = classes.length - assigned;
   const active = classes.filter((klass) => klass.is_active).length;
+  const totalAtRisk = Array.from(atRiskCount.values()).reduce(
+    (sum, value) => sum + value,
+    0,
+  );
+  const totalOpen = Array.from(openSessionCount.values()).reduce(
+    (sum, value) => sum + value,
+    0,
+  );
+
+  function healthFor(klass: {
+    id: string;
+    faculty_id: string | null;
+    is_active: boolean;
+  }) {
+    const members = memberCount.get(klass.id) ?? 0;
+    const sessions = sessionCount.get(klass.id) ?? 0;
+    const atRisk = atRiskCount.get(klass.id) ?? 0;
+    if (!klass.is_active) return { tone: "neutral" as const, label: "Archived" };
+    if (!klass.faculty_id) return { tone: "warn" as const, label: "No teacher" };
+    if (members === 0) return { tone: "warn" as const, label: "No roster" };
+    if (sessions === 0) return { tone: "warn" as const, label: "No sessions" };
+    if (atRisk > 0) return { tone: "bad" as const, label: `${atRisk} at risk` };
+    return { tone: "good" as const, label: "Healthy" };
+  }
 
   return (
     <StaffShell
@@ -86,7 +144,7 @@ export default async function AdminClassesPage() {
       current="/admin/classes"
       badge="Administrator"
     >
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Stat label="Classes" value={classes.length} />
         <Stat label="Active" value={active} tone="good" />
         <Stat
@@ -95,6 +153,12 @@ export default async function AdminClassesPage() {
           tone={unassigned > 0 ? "warn" : "neutral"}
         />
         <Stat label="Teachers available" value={teachers.length} />
+        <Stat
+          label={`At risk (< 75%)`}
+          value={totalAtRisk}
+          tone={totalAtRisk > 0 ? "bad" : "good"}
+          hint={`${totalOpen} open session${totalOpen === 1 ? "" : "s"} now`}
+        />
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -117,6 +181,9 @@ export default async function AdminClassesPage() {
                   <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     Size
                   </th>
+                  <th className="pb-2 pr-3 text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
+                    Health
+                  </th>
                   <th className="pb-2 text-right text-[10.5px] font-semibold uppercase tracking-wider text-[#64748b]">
                     State
                   </th>
@@ -129,9 +196,12 @@ export default async function AdminClassesPage() {
                     className="border-b border-[#f1f5f9] align-top last:border-0"
                   >
                     <td className="py-3 pr-3">
-                      <p className="tabular text-[11px] font-semibold text-[#1d4ed8]">
+                      <Link
+                        href={`/admin/classes/${klass.id}`}
+                        className="tabular text-[11px] font-semibold text-[#1d4ed8] hover:underline"
+                      >
                         {klass.code}
-                      </p>
+                      </Link>
                       <p className="text-[12.5px] font-medium text-[#1e293b]">
                         {klass.name}
                       </p>
@@ -179,8 +249,26 @@ export default async function AdminClassesPage() {
                     <td className="tabular py-3 pr-3 text-[11px] text-[#475569]">
                       {memberCount.get(klass.id) ?? 0} students
                       <span className="block text-[#64748b]">
-                        {sessionCount.get(klass.id) ?? 0} sessions
+                        {sessionCount.get(klass.id) ?? 0} sessions ·{" "}
+                        {atRiskCount.get(klass.id) ?? 0} at risk
                       </span>
+                      <Link
+                        href={`/admin/classes/${klass.id}`}
+                        className="mt-1 inline-block text-[10.5px] font-medium text-[#1d4ed8] hover:underline"
+                      >
+                        Manage roster →
+                      </Link>
+                    </td>
+                    <td className="py-3 pr-3">
+                      <Badge tone={healthFor(klass).tone}>
+                        {healthFor(klass).label}
+                      </Badge>
+                      {(openSessionCount.get(klass.id) ?? 0) > 0 ? (
+                        <p className="mt-1 text-[10px] text-[#1d4ed8]">
+                          {openSessionCount.get(klass.id)} open session
+                          {(openSessionCount.get(klass.id) ?? 0) === 1 ? "" : "s"}
+                        </p>
+                      ) : null}
                     </td>
                     <td className="py-3 text-right">
                       <div className="flex flex-col items-end gap-1.5">

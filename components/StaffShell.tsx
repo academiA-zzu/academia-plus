@@ -261,6 +261,14 @@ export function StaffShell({
                 )}
               </p>
             </div>
+            <div className="flex flex-wrap items-center gap-3 text-[11.5px]">
+              <Link
+                href="/feedback"
+                className="font-medium text-[#1d4ed8] hover:underline"
+              >
+                {t("Send feedback")}
+              </Link>
+            </div>
           </div>
         </footer>
       </main>

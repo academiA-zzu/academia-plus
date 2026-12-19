@@ -32,8 +32,7 @@ export async function registerPerson(
   const idNumber = String(formData.get("id_number") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
-  const phone = String(formData.get("phone") ?? "").trim();
-  const department = String(formData.get("department") ?? "").trim();
+  const department = String(formData.get("department") ?? "");
   const classId = String(formData.get("class_id") ?? "").trim();
 
   if (role !== "student" && role !== "faculty") {
@@ -87,7 +86,6 @@ export async function registerPerson(
     fullName,
     role,
     idNumber,
-    phone: phone || null,
     department: department || null,
     university: adminUniversity.name,
   });
