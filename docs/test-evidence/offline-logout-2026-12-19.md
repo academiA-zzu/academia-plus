@@ -54,6 +54,30 @@ Steps exercised by `06-srs/check-offline-logout.mjs`:
 4. Open `/student` directly — redirected to `/signin` (no session).
 5. Sign in again — lands on `/student`, so the marker does not lock the account.
 
+### Faculty workspace (StaffShell)
+
+The same script was run against the faculty workspace
+(`06-srs/check-offline-logout-faculty.mjs`, signed in as
+`teacher2@zzu.edu.cn`, opened `/faculty`):
+
+```json
+{
+  "role": "faculty",
+  "overlayShown": true,
+  "overlayMentionsSecurity": true,
+  "signInPageShown": true,
+  "protectedRedirected": true,
+  "signedInAgain": true,
+  "pageErrors": []
+}
+```
+
+Stored as `offline-logout-faculty-2026-12-19.json`. Both `StudentShell` and
+`StaffShell` mount `SessionGuard`, and all 14 student pages and all 14 faculty
+pages use one of those two shells. `DashboardShell` (account password page) is
+covered too. The administration area uses `StaffShell`, so it receives the same
+guard.
+
 Other checks on the merged code plus this change:
 
 | Check | Result |
