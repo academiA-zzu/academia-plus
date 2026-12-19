@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { signOut } from "@/app/login/actions";
 import type { Profile } from "@/lib/auth";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { UnreadBadge } from "@/components/UnreadBadge";
 import { useT } from "@/components/LocaleProvider";
 import { NavIcon } from "@/components/module-icons";
 
@@ -42,11 +44,13 @@ export function MobileMenu({
   groups,
   profile,
   homeHref,
+  unreadHref,
 }: {
   area: string;
   groups: MobileMenuGroup[];
   profile: Profile;
   homeHref: string;
+  unreadHref: string;
 }) {
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -188,20 +192,28 @@ export function MobileMenu({
                 </div>
 
                 <div className="border-b border-[#e6ebf3] bg-white px-4 py-3">
-                  <div className="flex items-center gap-2.5 rounded-xl border border-[#e6ebf3] bg-[#f8fafc] px-3 py-2.5">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#dbeafe] to-[#eff6ff] text-[11.5px] font-bold text-[#1d4ed8] ring-2 ring-white">
-                      {initials(profile.full_name)}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[12.5px] font-semibold text-[#0f172a]">
-                        {profile.full_name}
+                  <div className="rounded-xl border border-[#e6ebf3] bg-[#f8fafc] px-3 py-2.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#dbeafe] to-[#eff6ff] text-[11.5px] font-bold text-[#1d4ed8] ring-2 ring-white">
+                        {initials(profile.full_name)}
                       </span>
-                      <span className="block truncate text-[10.5px] text-[#64748b]">
-                        {profile.university ?? area}
-                        {profile.student_no ? ` · ${profile.student_no}` : ""}
-                        {profile.staff_no ? ` · ${profile.staff_no}` : ""}
+                      <span className="min-w-0">
+                        <span className="block truncate text-[12.5px] font-semibold text-[#0f172a]">
+                          {profile.full_name}
+                        </span>
+                        <span className="block truncate text-[10.5px] text-[#64748b]">
+                          {profile.university ?? area}
+                          {profile.student_no ? ` · ${profile.student_no}` : ""}
+                          {profile.staff_no ? ` · ${profile.staff_no}` : ""}
+                        </span>
                       </span>
-                    </span>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#e6ebf3] pt-2.5">
+                      <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94a3b8]">
+                        {t("Language")}
+                      </span>
+                      <LanguageSwitcher />
+                    </div>
                   </div>
                 </div>
 
@@ -235,6 +247,9 @@ export function MobileMenu({
                 </nav>
 
                 <div className="border-t border-[#e6ebf3] bg-white p-4">
+                  <div className="mb-2.5 empty:hidden">
+                    <UnreadBadge href={unreadHref} />
+                  </div>
                   <Link
                     href="/feedback"
                     onClick={() => setOpen(false)}

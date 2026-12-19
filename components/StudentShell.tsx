@@ -137,6 +137,12 @@ export function StudentShell({
           <p className="mt-1 text-[12.5px] font-semibold leading-snug text-[#1e293b]">
             {profile.university ?? t("University")}
           </p>
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#e8edf5] pt-2.5">
+            <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#7b8aa0]">
+              {t("Language")}
+            </span>
+            <LanguageSwitcher />
+          </div>
         </div>
 
         <nav
@@ -205,6 +211,9 @@ export function StudentShell({
                 </p>
               </div>
             </div>
+            <div className="mt-2.5 empty:hidden">
+              <UnreadBadge href="/student/messages" />
+            </div>
             <div className="mt-3 grid grid-cols-2 gap-1.5">
               <Link
                 href="/account/password"
@@ -247,21 +256,17 @@ export function StudentShell({
                 </span>
               </Link>
               <div className="flex shrink-0 items-center gap-1.5">
-                <UnreadBadge href="/student/messages" />
-                <LanguageSwitcher />
                 <MobileMenu
                   area={t("Student portal")}
                   groups={menuGroups}
                   profile={profile}
                   homeHref="/student"
+                  unreadHref="/student/messages"
                 />
               </div>
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2 text-[10.5px] text-[#64748b]">
+            <div className="mt-2 flex items-center justify-end gap-2 text-[10.5px] text-[#64748b]">
               <ChinaClock />
-              <span className="truncate font-medium text-[#475569]">
-                {profile.full_name}
-              </span>
             </div>
           </header>
           <nav
@@ -296,14 +301,9 @@ export function StudentShell({
               {profile.university ?? t("University")}
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-2.5">
-            <UnreadBadge href="/student/messages" />
-            <LanguageSwitcher />
-            <span aria-hidden className="h-4 w-px bg-[#dbe3ee]" />
-            <span className="text-[11px] font-medium text-[#64748b]">
-              <ChinaClock />
-            </span>
-          </div>
+          <span className="text-[11px] font-medium text-[#64748b]">
+            <ChinaClock />
+          </span>
         </div>
 
         {/* pb-28 keeps the last line of every page clear of the floating support

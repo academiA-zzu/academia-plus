@@ -524,3 +524,137 @@ html[dir="rtl"] .mr-auto {
     animation: none;
   }
 }
+
+/* Connection-lost screen: a calmer version of the offline overlay with a tiny
+   "link down" console and a floating satellite. All motion is decorative and
+   respects prefers-reduced-motion. */
+.offline-stage {
+  background:
+    radial-gradient(
+      640px 380px at 50% 0%,
+      rgba(56, 189, 248, 0.16),
+      transparent 64%
+    ),
+    radial-gradient(
+      520px 320px at 100% 100%,
+      rgba(16, 185, 129, 0.12),
+      transparent 60%
+    ),
+    linear-gradient(160deg, #0b1f3a 0%, #071426 100%);
+}
+
+.offline-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image:
+    linear-gradient(to right, #fff 1px, transparent 1px),
+    linear-gradient(to bottom, #fff 1px, transparent 1px);
+  background-size: 38px 38px;
+  mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 74%);
+}
+
+.offline-float {
+  animation: offline-float 3.6s ease-in-out infinite;
+}
+
+@keyframes offline-float {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(4deg);
+  }
+}
+
+.offline-scan {
+  animation: offline-scan 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes offline-scan {
+  0% {
+    transform: translateY(-120%);
+    opacity: 0;
+  }
+  18%,
+  82% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(520%);
+    opacity: 0;
+  }
+}
+
+.offline-flicker {
+  animation: offline-flicker 2.8s steps(1) infinite;
+}
+
+@keyframes offline-flicker {
+  0%,
+  82%,
+  100% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  88% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 0.5;
+  }
+  95% {
+    opacity: 1;
+  }
+}
+
+.offline-progress-bar {
+  animation: offline-progress 2.4s ease-in-out infinite;
+}
+
+@keyframes offline-progress {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.offline-cursor {
+  animation: offline-blink 1.05s steps(1) infinite;
+}
+
+@keyframes offline-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offline-float,
+  .offline-scan,
+  .offline-flicker,
+  .offline-progress-bar,
+  .offline-cursor {
+    animation: none;
+  }
+
+  .offline-scan {
+    display: none;
+  }
+
+  .offline-progress-bar {
+    transform: translateX(50%);
+  }
+}

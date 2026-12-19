@@ -49,7 +49,7 @@ export function ShellSkeleton({
             <Bar className="h-2.5 w-20" />
           </div>
         </div>
-        <Bar className="mt-4 h-[52px] w-full rounded-xl" />
+        <Bar className="mt-4 h-[88px] w-full rounded-xl" />
         <div className="mt-5 flex-1 space-y-5">
           {groupSizes.map((count, group) => (
             <div key={group}>
@@ -77,12 +77,9 @@ export function ShellSkeleton({
                   <Bar className="h-2.5 w-28" />
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Bar className="h-9 w-16 rounded-lg" />
-                <Bar className="h-10 w-10 rounded-xl" />
-              </div>
+              <Bar className="h-10 w-10 rounded-xl" />
             </div>
-            <Bar className="mt-2.5 h-2.5 w-32" />
+            <Bar className="mt-2.5 ms-auto h-2.5 w-32" />
           </div>
           <div className="flex gap-2 border-b border-[#e4e9f2] bg-white/85 px-3 py-2.5">
             {Array.from({ length: 5 }).map((_, index) => (
@@ -97,11 +94,7 @@ export function ShellSkeleton({
             <Bar className="h-6 w-28 rounded-full" />
             <Bar className="h-3 w-32" />
           </div>
-          <div className="flex items-center gap-2.5">
-            <Bar className="h-8 w-16 rounded-lg" />
-            <Bar className="h-8 w-16 rounded-lg" />
-            <Bar className="h-3 w-32" />
-          </div>
+          <Bar className="h-3 w-24" />
         </div>
 
         <main className="mx-auto w-full max-w-[1160px] px-4 py-6 sm:px-7 lg:px-9 lg:py-8">

@@ -108,6 +108,12 @@ export function StaffShell({
           <p className="mt-1 text-[12.5px] font-semibold leading-snug text-[#1e293b]">
             {profile.university ?? t("University")}
           </p>
+          <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-[#e8edf5] pt-2.5">
+            <span className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#7b8aa0]">
+              {t("Language")}
+            </span>
+            <LanguageSwitcher />
+          </div>
         </div>
 
         <nav
@@ -175,6 +181,9 @@ export function StaffShell({
                 </p>
               </div>
             </div>
+            <div className="mt-2.5 empty:hidden">
+              <UnreadBadge href={unreadHref} />
+            </div>
             <div className="mt-3 grid grid-cols-2 gap-1.5">
               <Link
                 href="/account/password"
@@ -217,21 +226,17 @@ export function StaffShell({
                 </span>
               </Link>
               <div className="flex shrink-0 items-center gap-1.5">
-                <UnreadBadge href={unreadHref} />
-                <LanguageSwitcher />
                 <MobileMenu
                   area={t(area)}
                   groups={menuGroups}
                   profile={profile}
                   homeHref={links[0].href}
+                  unreadHref={unreadHref}
                 />
               </div>
             </div>
-            <div className="mt-2 flex items-center justify-between gap-2 text-[10.5px] text-[#64748b]">
+            <div className="mt-2 flex items-center justify-end gap-2 text-[10.5px] text-[#64748b]">
               <ChinaClock />
-              <span className="truncate font-medium text-[#475569]">
-                {profile.full_name}
-              </span>
             </div>
           </header>
           <nav
@@ -264,14 +269,9 @@ export function StaffShell({
             </span>
             {badge ? <Badge tone="info">{badge}</Badge> : null}
           </div>
-          <div className="flex shrink-0 items-center gap-2.5">
-            <UnreadBadge href={unreadHref} />
-            <LanguageSwitcher />
-            <span aria-hidden className="h-4 w-px bg-[#dbe3ee]" />
-            <span className="text-[11px] font-medium text-[#64748b]">
-              <ChinaClock />
-            </span>
-          </div>
+          <span className="text-[11px] font-medium text-[#64748b]">
+            <ChinaClock />
+          </span>
         </div>
 
         <main

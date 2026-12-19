@@ -1,0 +1,255 @@
+{
+  "date": "2026-12-20",
+  "build": "local production build (Next.js 15.5.29) on http://localhost:3111",
+  "scope": "Follow-up UI pass: animated connection-lost console and right-side top bar cleanup; no route, permission, action, data or business-rule change",
+  "staticChecks": {
+    "tsc": "clean",
+    "vitest": { "files": 11, "tests": 113, "passed": 113 },
+    "i18n": { "dictionaryKeys": 636, "phrasesUsed": 463, "missing": 0 },
+    "nextBuild": "success"
+  },
+  "changedFiles": [
+    "app/globals.css",
+    "components/SessionGuard.tsx",
+    "components/StudentShell.tsx",
+    "components/StaffShell.tsx",
+    "components/MobileMenu.tsx",
+    "components/ShellSkeleton.tsx"
+  ],
+  "offlineConsole": {
+    "role": "alertdialog",
+    "ariaModal": "true",
+    "labelledBy": "offline-title",
+    "textIncludesConnectionLostAndSecurity": true,
+    "mascot": "🛰️",
+    "decorativeTerminalAriaHidden": true,
+    "animations": {
+      "mascot": "offline-float",
+      "scanLine": "offline-scan",
+      "flicker": "offline-flicker",
+      "progressBar": "offline-progress-bar",
+      "cursor": "offline-blink"
+    },
+    "desktop": {
+      "viewport": { "width": 1440, "height": 950 },
+      "terminal": { "width": 304, "height": 152 },
+      "card": { "top": 226, "bottom": 724, "height": 498, "fitsViewport": true }
+    },
+    "mobile": {
+      "viewport": { "width": 390, "height": 844 },
+      "scrollWidth": 390,
+      "card": { "top": 166, "bottom": 678, "fitsWithoutScroll": true },
+      "overlayScrollHeight": 844,
+      "overlayClientHeight": 844
+    },
+    "reducedMotion": {
+      "mascot": "none",
+      "scan": "none",
+      "scanDisplay": "none",
+      "cursor": "none"
+    },
+    "reconnect": {
+      "path": "/signin",
+      "signInExplainsOffline": true
+    },
+    "offlineLogoutRegression": {
+      "student": {
+        "script": "06-srs/check-offline-logout.mjs",
+        "overlayShown": true,
+        "overlayMentionsSecurity": true,
+        "signInPageShown": true,
+        "protectedRedirected": true,
+        "signedInAgain": true,
+        "pageErrors": 0
+      },
+      "faculty": {
+        "script": "06-srs/check-offline-logout-faculty.mjs",
+        "overlayShown": true,
+        "overlayMentionsSecurity": true,
+        "signInPageShown": true,
+        "protectedRedirected": true,
+        "signedInAgain": true,
+        "pageErrors": 0
+      }
+    }
+  },
+  "topBarCleanup": {
+    "student": {
+      "desktopUtilityBar": {
+        "text": "STUDENT PORTAL Zhengzhou University Sun 20 Dec·01:17 CST",
+        "rightText": "Sun 20 Dec·01:17 CST",
+        "rightHasClockShape": true,
+        "interactiveElementsInBar": 0,
+        "showsUserName": false,
+        "showsPasswordWord": false,
+        "hasLanguageButton": false,
+        "sidebarHasLanguageSwitcher": true,
+        "sidebarHasName": true,
+        "sidebarHasPasswordLink": true
+      },
+      "mobileHeader390": {
+        "text": "A+ AcademiA+ Zhengzhou University Sun 20 Dec·01:17 CST",
+        "anchors": 1,
+        "menuTriggers": 1,
+        "languageButtons": 0,
+        "showsUserName": false,
+        "showsPasswordWord": false,
+        "scrollWidth": 390,
+        "viewport": 390
+      },
+      "drawer": {
+        "languageRow": true,
+        "languageButtons": 1,
+        "passwordLinks": 1,
+        "signOutButtons": 1,
+        "activeFocus": "Close menu button inside dialog",
+        "bodyScrollLocked": true,
+        "triggerAriaExpanded": "true",
+        "shiftTabFromFirstWrapsToLast": true,
+        "tabFromLastWrapsToFirst": true,
+        "escapeClosesDialog": true,
+        "focusReturnsToTrigger": true,
+        "rtlArabic": {
+          "dir": "rtl",
+          "drawerX": 0,
+          "drawerWidth": 336,
+          "drawerHeight": 844,
+          "languageRow": true,
+          "bodyScrollLocked": true,
+          "escapeClosesDialog": true,
+          "focusReturnsToTrigger": true
+        }
+      }
+    },
+    "faculty": {
+      "userNameInSidebar": "Demo Teacher Two",
+      "desktopUtilityBar": {
+        "text": "FACULTY WORKSPACE Faculty Sun 20 Dec·01:18 CST",
+        "rightText": "Sun 20 Dec·01:18 CST",
+        "rightHasClockShape": true,
+        "interactiveElementsInBar": 0,
+        "showsUserName": false,
+        "showsPasswordWord": false,
+        "hasLanguageButton": false,
+        "sidebarHasLanguageSwitcher": true,
+        "sidebarHasName": true,
+        "sidebarHasPasswordLink": true
+      },
+      "mobileHeader390": {
+        "anchors": 1,
+        "menuTriggers": 1,
+        "languageButtons": 0,
+        "showsUserName": false,
+        "showsPasswordWord": false,
+        "scrollWidth": 390,
+        "viewport": 390
+      },
+      "drawer": {
+        "languageRow": true,
+        "languageButtons": 1,
+        "passwordLinks": 1,
+        "signOutButtons": 1,
+        "activeFocus": "Close menu button inside dialog",
+        "bodyScrollLocked": true,
+        "tabWrapBothWays": true,
+        "escapeClosesDialog": true,
+        "focusReturnsToTrigger": true
+      }
+    },
+    "admin": {
+      "userNameInSidebar": "Nakhkhottro Mustafi",
+      "desktopUtilityBar": {
+        "text": "ADMINISTRATION Administrator Sun 20 Dec·01:18 CST",
+        "rightText": "Sun 20 Dec·01:18 CST",
+        "rightHasClockShape": true,
+        "interactiveElementsInBar": 0,
+        "showsUserName": false,
+        "showsPasswordWord": false,
+        "hasLanguageButton": false,
+        "sidebarHasLanguageSwitcher": true,
+        "sidebarHasName": true,
+        "sidebarHasPasswordLink": true
+      },
+      "mobileHeader390": {
+        "anchors": 1,
+        "menuTriggers": 1,
+        "languageButtons": 0,
+        "showsUserName": false,
+        "showsPasswordWord": false,
+        "scrollWidth": 390,
+        "viewport": 390
+      },
+      "drawer": {
+        "languageRow": true,
+        "languageButtons": 1,
+        "passwordLinks": 1,
+        "signOutButtons": 1,
+        "activeFocus": "Close menu button inside dialog",
+        "bodyScrollLocked": true,
+        "tabWrapBothWays": true,
+        "escapeClosesDialog": true,
+        "focusReturnsToTrigger": true
+      }
+    },
+    "pageErrors": 0
+  },
+  "mobileLayoutRegression": {
+    "script": "scripts/check-mobile.mjs (same checks; navigation wait changed from networkidle to load because Supabase-backed server actions keep networkidle pending)",
+    "en": { "pagesPassed": 14, "pagesTotal": 14, "supportMarkTucksAway": true, "checks": "15/15" },
+    "ar": { "pagesPassed": 14, "pagesTotal": 14, "rtl": true, "supportMarkTucksAway": true, "checks": "15/15" }
+  },
+  "routeSweep": {
+    "script": "06-srs/sweep-routes.mjs",
+    "pagesChecked": { "student": 16, "faculty": 12, "admin": 9, "total": 37 },
+    "failures": 0,
+    "negativeAccess": {
+      "otherFaculty": { "seesKenzaOnProgress": false, "seesPassportNumber": false, "seesPassportForm": false },
+      "studentOnFacultyPage": { "finalPath": "/student", "seesPassportForm": false, "seesFacultyEditorHeading": false }
+    }
+  },
+  "adminOperationsRegression": {
+    "script": "06-srs/check-admin-operations.mjs",
+    "adminRoutes": 30,
+    "adminRoutesStatus200": 30,
+    "adminRoutesExpectedTextPresent": 30,
+    "crashed": 0,
+    "phoneInputs": 0,
+    "sensitiveIdentityInputs": 0,
+    "heuristicFlagged": ["/admin/people/new-admin", "/admin/register"],
+    "heuristicNote": "Same two email-input false positives as the previous evidence; both were checked directly on the prior commit and show their own admin headings and shell links, no sign-in heading and no password/phone/file inputs.",
+    "studentAdminProbes": { "routes": 9, "allRedirectedTo": "/student", "contentLeaked": false, "exportStatus": 403 },
+    "facultyAdminProbes": { "routes": 9, "allRedirectedTo": "/faculty", "contentLeaked": false, "exportStatus": 403 },
+    "exports": {
+      "people": 200, "classes": 200, "rosters": 200, "attendance": 200, "leave": 200, "audit": 200,
+      "unknownDataset": 400, "invalidRecord": 400, "validRecord": 200, "unauthenticated": 401
+    },
+    "account360": {
+      "hasForceSignOut": true,
+      "hasForcePasswordReset": true,
+      "hasPassportWord": false,
+      "hasVisaWord": false,
+      "hasTelInput": false
+    },
+    "pageErrors": 0
+  },
+  "visualReview": {
+    "screenshots": [
+      "/tmp/nk-final-ui/student-desktop.png",
+      "/tmp/nk-final-ui/student-mobile.png",
+      "/tmp/nk-final-ui/student-mobile-menu.png",
+      "/tmp/nk-final-ui/student-mobile-menu-ar.png",
+      "/tmp/nk-final-ui/faculty-desktop.png",
+      "/tmp/nk-final-ui/faculty-mobile.png",
+      "/tmp/nk-final-ui/admin-desktop.png",
+      "/tmp/nk-final-ui/admin-mobile.png",
+      "/tmp/nk-final-ui/offline-desktop.png",
+      "/tmp/nk-final-ui/offline-mobile.png"
+    ],
+    "notes": [
+      "Desktop utility bar ends with the date/time clock only; the student, faculty and admin shells all place the area badge and university on the opposite side.",
+      "Language switcher and unread badge live in the sidebar account area and the mobile drawer; the name and Password link remain in the account footer/drawer rather than the top bar.",
+      "The connection-lost screen shows the satellite mascot and a compact decorative terminal console; it fits at 1440x950 and 390x844 without scrolling.",
+      "The loading skeleton now mirrors the reduced top-bar layout and the taller sidebar card."
+    ]
+  }
+}
