@@ -12,17 +12,21 @@ export function SplashWordmark() {
   const letters = "AcademiA+".split("");
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="relative flex flex-col items-center">
       <span
         dir="ltr"
         aria-hidden
-        className="splash-word flex select-none items-baseline rounded-2xl text-[clamp(3.4rem,13vw,10rem)] font-semibold leading-none tracking-tight transition-[filter] duration-500 hover:drop-shadow-[0_0_28px_rgba(255,255,255,0.35)]"
+        className="splash-word relative flex select-none items-baseline rounded-2xl text-[clamp(3.4rem,12.5vw,9.5rem)] font-semibold leading-none tracking-[-0.045em] transition-[filter] duration-500 hover:drop-shadow-[0_0_32px_rgba(147,197,253,0.45)]"
         style={{ perspective: "900px" }}
       >
         {letters.map((letter, index) => (
           <span
             key={`${letter}-${index}`}
-            className="splash-letter"
+            className={`splash-letter ${
+              letter === "+"
+                ? "splash-plus bg-gradient-to-br from-white via-[#dbeafe] to-[#7dd3fc] bg-clip-text text-transparent"
+                : ""
+            }`}
             style={{ animationDelay: `${index * 85}ms` }}
           >
             {letter}
@@ -30,9 +34,13 @@ export function SplashWordmark() {
         ))}
       </span>
 
-      <p className="mt-7 text-[11px] uppercase tracking-[0.34em] text-white/55">
-        {t("Smart Campus Student Support System")}
-      </p>
+      <div className="splash-rule mt-7 flex items-center gap-3">
+        <span aria-hidden className="h-px w-8 bg-gradient-to-r from-transparent to-white/40 sm:w-12" />
+        <p className="text-center text-[10px] uppercase tracking-[0.32em] text-white/60 sm:text-[11px]">
+          {t("Smart Campus Student Support System")}
+        </p>
+        <span aria-hidden className="h-px w-8 bg-gradient-to-l from-transparent to-white/40 sm:w-12" />
+      </div>
     </div>
   );
 }

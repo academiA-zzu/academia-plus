@@ -21,8 +21,8 @@ export default async function WelcomePage() {
     translate(locale, source, vars);
 
   return (
-    <main className="relative bg-[#0b4a8f] text-white">
-      <div className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6">
+    <main className="relative overflow-hidden bg-[#04162e] text-white">
+      <div className="absolute right-4 top-4 z-30 sm:right-6 sm:top-6">
         <LanguageSwitcher tone="dark" />
       </div>
 

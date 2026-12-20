@@ -109,18 +109,375 @@ body {
 }
 
 .auth-panel {
-  background-color: #f7f9fc;
+  background-color: #f5f8fd;
   background-image:
     radial-gradient(
-      620px 320px at 88% -4%,
-      rgba(29, 78, 216, 0.09),
+      720px 420px at 88% -4%,
+      rgba(29, 78, 216, 0.12),
       transparent 65%
     ),
     radial-gradient(
-      520px 280px at 0% 104%,
-      rgba(14, 165, 233, 0.07),
+      620px 380px at 0% 104%,
+      rgba(14, 165, 233, 0.1),
       transparent 65%
+    ),
+    linear-gradient(180deg, #fbfdff 0%, #f1f6fc 100%);
+}
+
+.auth-dotgrid {
+  background-image: radial-gradient(rgba(11, 74, 143, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85), transparent 72%);
+}
+
+.auth-glow {
+  filter: blur(44px);
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+.auth-glow-a {
+  background: radial-gradient(circle, rgba(147, 197, 253, 0.55), transparent 68%);
+  animation: auth-glow 16s ease-in-out infinite alternate;
+}
+
+.auth-glow-b {
+  background: radial-gradient(circle, rgba(125, 211, 252, 0.35), transparent 68%);
+  animation: auth-glow 20s ease-in-out -6s infinite alternate-reverse;
+}
+
+@keyframes auth-glow {
+  from {
+    transform: translate3d(-2%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.1);
+  }
+}
+
+/* ---------- Welcome stage and sign-in atmosphere (2026-12-20) ---------- */
+.splash-stage {
+  background:
+    radial-gradient(
+      1100px 620px at 50% 42%,
+      rgba(37, 99, 235, 0.35),
+      transparent 62%
+    ),
+    linear-gradient(
+      155deg,
+      #03101f 0%,
+      #051b3c 38%,
+      #0a316d 72%,
+      #0d469a 100%
     );
+}
+
+.splash-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: 0.26;
+  mask-image: radial-gradient(ellipse at center, #000 18%, transparent 78%);
+}
+
+.splash-aurora {
+  filter: blur(38px);
+  opacity: 0.6;
+  mix-blend-mode: screen;
+}
+
+.splash-aurora-a {
+  background: radial-gradient(
+    circle at 35% 35%,
+    rgba(56, 189, 248, 0.5),
+    rgba(37, 99, 235, 0.22) 40%,
+    transparent 68%
+  );
+  animation: splash-aurora-a 18s ease-in-out infinite alternate;
+}
+
+.splash-aurora-b {
+  background: radial-gradient(
+    circle at 60% 60%,
+    rgba(99, 102, 241, 0.46),
+    rgba(14, 165, 233, 0.16) 45%,
+    transparent 70%
+  );
+  animation: splash-aurora-b 22s ease-in-out -4s infinite alternate;
+}
+
+@keyframes splash-aurora-a {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.1);
+  }
+}
+
+@keyframes splash-aurora-b {
+  from {
+    transform: translate3d(3%, 2%, 0) scale(1.06);
+  }
+  to {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+}
+
+.splash-beam {
+  background: linear-gradient(
+    105deg,
+    transparent,
+    rgba(147, 197, 253, 0.1) 45%,
+    rgba(255, 255, 255, 0.05) 55%,
+    transparent
+  );
+  filter: blur(8px);
+  animation: splash-beam 13s ease-in-out 1.2s infinite;
+}
+
+@keyframes splash-beam {
+  0% {
+    transform: translateX(0) skewX(-10deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(430%) skewX(-10deg);
+    opacity: 0;
+  }
+}
+
+.splash-orbits svg {
+  animation: splash-orbit-spin 70s linear infinite;
+}
+
+@keyframes splash-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.splash-orbit-dot {
+  animation: splash-dot 4.2s ease-in-out infinite;
+}
+
+.splash-orbit-dot-b {
+  animation-delay: -1.8s;
+}
+
+@keyframes splash-dot {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateX(-50%) scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.15);
+  }
+}
+
+.splash-contours {
+  animation: splash-contours 20s ease-in-out infinite alternate;
+}
+
+@keyframes splash-contours {
+  from {
+    transform: translate3d(-1.5%, 0, 0);
+  }
+  to {
+    transform: translate3d(1.5%, 0, 0);
+  }
+}
+
+.splash-mark {
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.16),
+    rgba(255, 255, 255, 0.05)
+  );
+}
+
+.splash-mark-dot {
+  animation: splash-dot 3.6s ease-in-out infinite;
+}
+
+.splash-chip {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.11),
+    rgba(255, 255, 255, 0.04)
+  );
+  box-shadow:
+    0 24px 48px -28px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+.splash-chip-a {
+  animation: splash-chip-float 7.5s ease-in-out infinite;
+}
+
+.splash-chip-b {
+  animation: splash-chip-float 8.5s ease-in-out -2.4s infinite;
+}
+
+.splash-chip-c {
+  animation: splash-chip-float 9s ease-in-out -4.2s infinite;
+}
+
+.splash-chip-d {
+  animation: splash-chip-float 8s ease-in-out -1.2s infinite;
+}
+
+@keyframes splash-chip-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.splash-halo {
+  background: radial-gradient(
+    circle,
+    rgba(125, 211, 252, 0.2) 0%,
+    rgba(59, 130, 246, 0.08) 38%,
+    transparent 68%
+  );
+  filter: blur(8px);
+  animation: splash-halo 8s ease-in-out infinite;
+}
+
+@keyframes splash-halo {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.08);
+    opacity: 1;
+  }
+}
+
+.splash-plus {
+  filter: drop-shadow(0 0 26px rgba(125, 211, 252, 0.35));
+}
+
+.splash-rule {
+  animation: splash-rule-in 900ms ease-out 1.05s both;
+}
+
+@keyframes splash-rule-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.splash-hint-dot {
+  animation: splash-hint-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes splash-hint-dot {
+  0%,
+  100% {
+    opacity: 0.45;
+    box-shadow: 0 0 0 0 rgba(125, 211, 252, 0);
+  }
+  50% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 5px rgba(125, 211, 252, 0.12),
+      0 0 16px rgba(125, 211, 252, 0.8);
+  }
+}
+
+.signin-aurora {
+  filter: blur(30px);
+  mix-blend-mode: screen;
+  opacity: 0.7;
+}
+
+.signin-aurora-a {
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(56, 189, 248, 0.32),
+    transparent 66%
+  );
+  animation: signin-aurora-a 18s ease-in-out infinite alternate;
+}
+
+.signin-aurora-b {
+  background: radial-gradient(
+    circle at 60% 60%,
+    rgba(99, 102, 241, 0.28),
+    transparent 66%
+  );
+  animation: signin-aurora-b 22s ease-in-out -5s infinite alternate;
+}
+
+@keyframes signin-aurora-a {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4%, 3%, 0) scale(1.12);
+  }
+}
+
+@keyframes signin-aurora-b {
+  from {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+  to {
+    transform: translate3d(-4%, -3%, 0) scale(1);
+  }
+}
+
+.signin-band-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(105deg, transparent 0%, #000 55%, #000 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-glow,
+  .signin-aurora,
+  .splash-aurora,
+  .splash-beam,
+  .splash-orbits svg,
+  .splash-orbit-dot,
+  .splash-mark-dot,
+  .splash-contours,
+  .splash-chip,
+  .splash-halo,
+  .splash-rule,
+  .splash-hint-dot {
+    animation: none !important;
+  }
+
+  .splash-rule {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Skeletons share one calm shimmer so loading never looks like a broken page. */
