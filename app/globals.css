@@ -594,6 +594,92 @@ body {
   mask-image: linear-gradient(105deg, transparent 0%, #000 55%, #000 100%);
 }
 
+/* ---------- Choose-university campus preview ---------- */
+.campus-preview {
+  background-color: #eef7ff;
+  background-image:
+    radial-gradient(rgba(11, 74, 143, 0.09) 1px, transparent 1px),
+    linear-gradient(135deg, #eff8ff 0%, #f8fcff 48%, #e6f3ff 100%);
+  background-size: 18px 18px, 100% 100%;
+}
+
+.campus-route {
+  stroke-dasharray: 5 9;
+  animation: campus-route 7s linear infinite;
+}
+
+@keyframes campus-route {
+  to {
+    stroke-dashoffset: -56;
+  }
+}
+
+.campus-pin {
+  animation: campus-pin-bob 4.6s ease-in-out infinite;
+}
+
+.campus-pin-b {
+  animation-delay: -1.5s;
+}
+
+.campus-pin-c {
+  animation-delay: -3s;
+}
+
+@keyframes campus-pin-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.campus-pin-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: campus-pin-pulse 3.4s ease-out infinite;
+}
+
+.campus-pin-ring-b {
+  animation-delay: -1.1s;
+}
+
+.campus-pin-ring-c {
+  animation-delay: -2.2s;
+}
+
+@keyframes campus-pin-pulse {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.8;
+  }
+  75%,
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+
+.campus-float {
+  animation: campus-float 7s ease-in-out infinite;
+}
+
+.campus-float-b {
+  animation-delay: -3.2s;
+}
+
+@keyframes campus-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .auth-glow,
   .signin-aurora,
@@ -606,7 +692,11 @@ body {
   .splash-halo,
   .splash-rule,
   .splash-brand-bar,
-  .splash-particle {
+  .splash-particle,
+  .campus-route,
+  .campus-pin,
+  .campus-pin-ring,
+  .campus-float {
     animation: none !important;
   }
 

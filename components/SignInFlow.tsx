@@ -82,6 +82,53 @@ function RoleIcon({ role }: { role: Role }) {
   );
 }
 
+const WELCOME_FEATURES = [
+  {
+    label: "Attendance",
+    line: "Code, geofence, history",
+    accent: "bg-[#ecfdf5] text-[#059669] ring-[#a7f3d0]",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]" aria-hidden>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="m8.2 12.4 2.6 2.6 5-5.4" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    label: "Class routine",
+    line: "The week, room by room",
+    accent: "bg-[#eef2ff] text-[#4f46e5] ring-[#c7d2fe]",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]" aria-hidden>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    label: "EMA support",
+    line: "Ask about your record",
+    accent: "bg-[#f5f3ff] text-[#7c3aed] ring-[#ddd6fe]",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]" aria-hidden>
+        <path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.4l-1.9-5.6L4.5 10.9 10.1 9 12 3.5Z" strokeLinejoin="round" />
+        <path d="M18.5 16.5 19.3 19l2.5.8-2.5.8-.8 2.5-.8-2.5-2.5-.8 2.5-.8.8-2.5Z" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    label: "Campus map",
+    line: "Find the classroom",
+    accent: "bg-[#f0f9ff] text-[#0284c7] ring-[#bae6fd]",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-[18px] w-[18px]" aria-hidden>
+        <path d="M12 21s6.5-5.2 6.5-10.2A6.5 6.5 0 0 0 5.5 10.8C5.5 15.8 12 21 12 21Z" strokeLinejoin="round" />
+        <circle cx="12" cy="10.8" r="2.3" />
+      </svg>
+    ),
+  },
+] as const;
+
 /**
  * The whole sign-in, on one screen.
  *
@@ -422,7 +469,9 @@ export function SignInFlow({
 
         <div
           className={`relative z-10 w-full ${
-            needsSchool && !schoolPicked ? "max-w-3xl" : "max-w-md"
+            !university || (needsSchool && !schoolPicked)
+              ? "max-w-3xl"
+              : "max-w-md"
           }`}
         >
           {error && !university ? (
@@ -445,7 +494,7 @@ export function SignInFlow({
             </p>
           ) : null}
           {!university ? (
-            <div className="motion-panel relative overflow-hidden rounded-[26px] border border-white/80 bg-white/85 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_30px_60px_-36px_rgba(15,23,42,0.45)] backdrop-blur-xl">
+            <div className="motion-panel relative overflow-hidden rounded-[30px] border border-white/80 bg-white/85 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_34px_70px_-40px_rgba(15,23,42,0.5)] backdrop-blur-xl sm:p-7">
               <span
                 aria-hidden
                 className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#0b4a8f] via-[#38bdf8] to-transparent"
@@ -461,19 +510,175 @@ export function SignInFlow({
                   </svg>
                 </span>
               </div>
-              <h1 className="mt-5 text-xl font-semibold tracking-[-0.025em] text-[#0f172a]">
+              <h1 className="mt-4 text-[22px] font-semibold tracking-[-0.03em] text-[#0f172a] sm:text-[25px]">
                 {t("Choose university")}
               </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+              <p className="mt-1 text-sm leading-relaxed text-slate-600">
                 {t("Pick one on the left to continue.")}
               </p>
-              <div aria-hidden className="mt-5 grid grid-cols-3 gap-2">
-                {[0, 1, 2].map((i) => (
-                  <span
-                    key={i}
-                    className="h-1.5 rounded-full bg-gradient-to-r from-[#dbeafe] to-[#eff6ff]"
-                    style={{ opacity: 1 - i * 0.25 }}
+
+              {/* Soft campus-map illustration: river, park, roads, buildings,
+                  pulsing pins and a moving route. Decorative and reduced-motion safe. */}
+              <div className="campus-preview relative mt-4 h-44 overflow-hidden rounded-[22px] border border-[#dbe7f6] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] sm:h-56">
+                <svg
+                  aria-hidden
+                  viewBox="0 0 640 240"
+                  preserveAspectRatio="xMidYMid slice"
+                  fill="none"
+                  className="h-full w-full"
+                >
+                  {/* park areas */}
+                  <ellipse cx="104" cy="74" rx="86" ry="46" fill="#bbf7d0" opacity="0.42" />
+                  <ellipse cx="524" cy="60" rx="96" ry="50" fill="#bbf7d0" opacity="0.36" />
+                  <ellipse cx="318" cy="36" rx="70" ry="30" fill="#bae6fd" opacity="0.32" />
+
+                  {/* river */}
+                  <path
+                    d="M-20 198C104 160 176 232 296 208S470 158 660 194"
+                    stroke="#bae6fd"
+                    strokeWidth="24"
+                    strokeLinecap="round"
+                    opacity="0.7"
                   />
+                  <path
+                    d="M-20 198C104 160 176 232 296 208S470 158 660 194"
+                    stroke="#e0f2fe"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                    opacity="0.9"
+                  />
+
+                  {/* roads */}
+                  <path
+                    d="M20 152C132 122 196 58 322 72S508 150 632 118"
+                    stroke="#dbeafe"
+                    strokeWidth="18"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M20 152C132 122 196 58 322 72S508 150 632 118"
+                    stroke="#ffffff"
+                    strokeWidth="12"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M114 242C176 192 258 170 340 118S436 48 530 26"
+                    stroke="#dbeafe"
+                    strokeWidth="15"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M114 242C176 192 258 170 340 118S436 48 530 26"
+                    stroke="#ffffff"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                  />
+
+                  {/* buildings */}
+                  <g stroke="#bfdbfe" strokeWidth="1.5">
+                    <rect x="196" y="86" width="46" height="34" rx="7" fill="#ffffff" />
+                    <rect x="252" y="52" width="62" height="46" rx="8" fill="#f8fbff" />
+                    <rect x="358" y="96" width="48" height="36" rx="7" fill="#ffffff" />
+                    <rect x="452" y="58" width="58" height="40" rx="8" fill="#f8fbff" />
+                    <rect x="302" y="150" width="40" height="28" rx="6" fill="#ffffff" />
+                  </g>
+                  <g fill="#bfdbfe">
+                    <rect x="266" y="64" width="8" height="8" rx="2" />
+                    <rect x="282" y="64" width="8" height="8" rx="2" />
+                    <rect x="266" y="78" width="8" height="8" rx="2" />
+                    <rect x="282" y="78" width="8" height="8" rx="2" />
+                    <rect x="466" y="70" width="8" height="8" rx="2" />
+                    <rect x="482" y="70" width="8" height="8" rx="2" />
+                    <rect x="466" y="84" width="8" height="8" rx="2" />
+                    <rect x="482" y="84" width="8" height="8" rx="2" />
+                  </g>
+
+                  {/* trees */}
+                  <g fill="#86efac" opacity="0.72">
+                    <circle cx="96" cy="62" r="10" />
+                    <circle cx="118" cy="78" r="7" />
+                    <circle cx="76" cy="86" r="6" />
+                    <circle cx="562" cy="52" r="9" />
+                    <circle cx="584" cy="70" r="7" />
+                    <circle cx="538" cy="76" r="6" />
+                    <circle cx="164" cy="176" r="7" />
+                    <circle cx="420" cy="196" r="8" />
+                    <circle cx="452" cy="184" r="5" />
+                    <circle cx="406" cy="40" r="6" />
+                  </g>
+
+                  {/* animated route */}
+                  <path
+                    d="M62 134C142 112 186 82 254 77S396 128 456 106S548 54 604 64"
+                    stroke="#2563eb"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    className="campus-route"
+                  />
+
+                  {/* pins */}
+                  <g transform="translate(254, 78)">
+                    <circle cx="0" cy="-19" r="12" fill="none" stroke="#38bdf8" strokeWidth="2" className="campus-pin-ring" />
+                    <g className="campus-pin">
+                      <path d="M0 0C-7-9-9-15-9-19a9 9 0 1 1 18 0C9-15 7-9 0 0Z" fill="#0b4a8f" />
+                      <circle cx="0" cy="-19" r="3.4" fill="#ffffff" />
+                    </g>
+                  </g>
+                  <g transform="translate(456, 106)">
+                    <circle cx="0" cy="-19" r="12" fill="none" stroke="#34d399" strokeWidth="2" className="campus-pin-ring campus-pin-ring-b" />
+                    <g className="campus-pin campus-pin-b">
+                      <path d="M0 0C-7-9-9-15-9-19a9 9 0 1 1 18 0C9-15 7-9 0 0Z" fill="#059669" />
+                      <circle cx="0" cy="-19" r="3.4" fill="#ffffff" />
+                    </g>
+                  </g>
+                  <g transform="translate(604, 64)">
+                    <circle cx="0" cy="-19" r="12" fill="none" stroke="#f59e0b" strokeWidth="2" className="campus-pin-ring campus-pin-ring-c" />
+                    <g className="campus-pin campus-pin-c">
+                      <path d="M0 0C-7-9-9-15-9-19a9 9 0 1 1 18 0C9-15 7-9 0 0Z" fill="#d97706" />
+                      <circle cx="0" cy="-19" r="3.4" fill="#ffffff" />
+                    </g>
+                  </g>
+                </svg>
+
+                <div className="absolute start-3 top-3 flex items-center gap-2 rounded-full border border-white/80 bg-white/85 px-3 py-1.5 text-[11px] font-semibold text-[#0b4a8f] shadow-[0_10px_24px_-16px_rgba(11,74,143,0.7)] backdrop-blur">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#e0f2fe] text-[#0284c7]">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3 w-3" aria-hidden>
+                      <path d="M12 21s6.5-5.2 6.5-10.2A6.5 6.5 0 0 0 5.5 10.8C5.5 15.8 12 21 12 21Z" strokeLinejoin="round" />
+                      <circle cx="12" cy="10.8" r="2.2" />
+                    </svg>
+                  </span>
+                  {t("Student campus map")}
+                </div>
+
+                <div className="campus-float absolute bottom-3 end-3 hidden items-center gap-1.5 rounded-xl border border-white/80 bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-[#065f46] shadow-[0_12px_26px_-16px_rgba(5,150,105,0.7)] backdrop-blur sm:flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#34d399]" />
+                  {t("Attendance")}
+                </div>
+                <div className="campus-float campus-float-b absolute bottom-3 start-3 hidden items-center gap-1.5 rounded-xl border border-white/80 bg-white/90 px-2.5 py-1.5 text-[11px] font-bold text-[#5b21b6] shadow-[0_12px_26px_-16px_rgba(124,58,237,0.65)] backdrop-blur sm:flex">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#a78bfa]" />
+                  {t("EMA support")}
+                </div>
+              </div>
+
+              {/* Four quiet feature notes that explain the product before sign-in. */}
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3">
+                {WELCOME_FEATURES.map((feature) => (
+                  <div
+                    key={feature.label}
+                    className="flex items-center gap-3 rounded-2xl border border-[#e3e8f1] bg-white/90 px-3 py-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition duration-200 hover:-translate-y-0.5 hover:border-[#bfdbfe] hover:shadow-[0_14px_30px_-22px_rgba(11,74,143,0.55)] sm:px-3.5 sm:py-3"
+                  >
+                    <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${feature.accent}`}>
+                      {feature.icon}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[12px] font-bold leading-[1.25] tracking-[-0.01em] text-[#0f172a] sm:text-[13px]">
+                        {t(feature.label)}
+                      </span>
+                      <span className="mt-0.5 block text-[10px] leading-[1.35] text-slate-500 sm:text-[11.5px]">
+                        {t(feature.line)}
+                      </span>
+                    </span>
+                  </div>
                 ))}
               </div>
             </div>

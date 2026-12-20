@@ -52,3 +52,22 @@ Advanced visual design for the first two pages of the sign-in journey, without c
 - Added a central breathing aurora, reverse-spinning dotted orbit ring, third orbit node and slow rising particles; all disabled under `prefers-reduced-motion`.
 - New i18n key `Student campus map` added with zh / bn / ar / fr translations (645 keys, 0 missing).
 - Final checks: `tsc --noEmit` clean, `next build` success, 1440 px and 390 px no horizontal overflow, Arabic RTL labels render, brand subtitle single-line on desktop, 0 page errors.
+
+## Choose-university white panel (same day)
+- When no university is selected, the right panel now widens to `max-w-3xl` and shows a fuller composition instead of a small empty card:
+  - Soft campus-map illustration: park areas, river, roads, buildings, trees, animated dashed route, three pulsing pins (navy, green, amber) and floating `Attendance` / `EMA support` mini chips.
+  - `Student campus map` pill on the map.
+  - Four feature tiles with existing i18n copy: `Attendance` — “Code, geofence, history”; `Class routine` — “The week, room by room”; `EMA support` — “Ask about your record”; `Campus map` — “Find the classroom”.
+  - Kept the `AuthSteps` rail, `Choose university` heading and `Pick one on the left to continue.` line.
+- Mobile tiles wrap their text instead of truncating; map height `h-44` on mobile, `sm:h-56` above.
+- RTL uses logical `start`/`end` and `rtl-flip` unchanged.
+- `prefers-reduced-motion` disables route dash travel, pin bob, pin pulse rings and floating chip drift.
+
+### Verification
+- `tsc --noEmit` clean; i18n 645 keys / 468 phrases / 0 missing; `next build` success.
+- `scripts/check-mobile.mjs en`: 15/15; Vitest: 11 files / 113 tests passed.
+- 1440 px and 390 px choose-university state: `scrollWidth` equals viewport (no overflow); card 654 × 574 px on desktop.
+- Arabic RTL: heading `اختر الجامعة`, all four tiles translated, no overflow.
+- Picking Zhengzhou University still moves to the role step with Student / Faculty / Administrator.
+- Reduced motion: `.campus-route`, `.campus-pin`, `.campus-pin-ring`, `.campus-float` all `animation-name: none`.
+- 0 page errors; screenshots at `/tmp/nk-choose-v1/`.
