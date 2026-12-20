@@ -107,6 +107,12 @@ const phrases: Record<string, Translation> = {
     ar: "خريطة الحرم الجامعي",
     fr: "Plan du campus",
   },
+  "Student campus map": {
+    zh: "学生校园地图",
+    bn: "শিক্ষার্থী ক্যাম্পাস ম্যাপ",
+    ar: "خريطة الحرم الجامعي للطلاب",
+    fr: "Plan du campus étudiant",
+  },
   Alerts: { zh: "提醒", bn: "সতর্কতা", ar: "التنبيهات", fr: "Alertes" },
   "About AcademiA+": {
     zh: "关于 AcademiA+",

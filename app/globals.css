@@ -225,6 +225,58 @@ body {
   }
 }
 
+.splash-aurora-c {
+  left: 50%;
+  top: 50%;
+  width: 64vmin;
+  height: 64vmin;
+  margin-left: -32vmin;
+  margin-top: -32vmin;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(56, 189, 248, 0.3),
+    rgba(37, 99, 235, 0.13) 46%,
+    transparent 70%
+  );
+  opacity: 0.55;
+  animation: splash-aurora-c 16s ease-in-out infinite alternate;
+}
+
+@keyframes splash-aurora-c {
+  from {
+    transform: scale(0.9);
+    opacity: 0.42;
+  }
+  to {
+    transform: scale(1.12);
+    opacity: 0.66;
+  }
+}
+
+.splash-particle {
+  opacity: 0;
+  box-shadow: 0 0 12px rgba(186, 230, 253, 0.85);
+  animation: splash-particle-rise 12s ease-in-out infinite;
+}
+
+@keyframes splash-particle-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.6);
+  }
+  22% {
+    opacity: 0.9;
+  }
+  55% {
+    opacity: 0.6;
+    transform: translate3d(8px, -26px, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-6px, -76px, 0) scale(1.1);
+  }
+}
+
 .splash-beam {
   background: linear-gradient(
     105deg,
@@ -254,13 +306,23 @@ body {
   }
 }
 
-.splash-orbits svg {
+.splash-orbits > svg:first-child {
   animation: splash-orbit-spin 70s linear infinite;
+}
+
+.splash-orbit-reverse {
+  animation: splash-orbit-spin-reverse 46s linear infinite;
 }
 
 @keyframes splash-orbit-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes splash-orbit-spin-reverse {
+  to {
+    transform: rotate(-360deg);
   }
 }
 
@@ -270,6 +332,10 @@ body {
 
 .splash-orbit-dot-b {
   animation-delay: -1.8s;
+}
+
+.splash-orbit-dot-c {
+  animation-delay: -3.1s;
 }
 
 @keyframes splash-dot {
@@ -297,62 +363,150 @@ body {
   }
 }
 
-.splash-mark {
-  background-image: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.16),
-    rgba(255, 255, 255, 0.05)
-  );
+.splash-brand-bar {
+  animation: splash-brand-glow 4.8s ease-in-out infinite;
 }
 
-.splash-mark-dot {
-  animation: splash-dot 3.6s ease-in-out infinite;
+@keyframes splash-brand-glow {
+  0%,
+  100% {
+    opacity: 0.75;
+    filter: brightness(0.95);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.25);
+  }
 }
 
+/* Deep navy glass cards with bold white lettering. */
 .splash-chip {
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.26);
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.11),
-    rgba(255, 255, 255, 0.04)
+    rgba(4, 20, 44, 0.9),
+    rgba(7, 34, 70, 0.68)
   );
   box-shadow:
-    0 24px 48px -28px rgba(0, 0, 0, 0.75),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(18px);
+    0 28px 56px -30px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 1px rgba(2, 10, 24, 0.28);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.splash-chip-label {
+  color: #ffffff;
+  text-shadow: 0 1px 14px rgba(2, 10, 24, 0.85);
 }
 
 .splash-chip-a {
-  animation: splash-chip-float 7.5s ease-in-out infinite;
+  animation: splash-chip-drift-a 10.5s ease-in-out infinite;
 }
 
 .splash-chip-b {
-  animation: splash-chip-float 8.5s ease-in-out -2.4s infinite;
+  animation: splash-chip-drift-b 12s ease-in-out -2.6s infinite;
 }
 
 .splash-chip-c {
-  animation: splash-chip-float 9s ease-in-out -4.2s infinite;
+  animation: splash-chip-drift-c 11.5s ease-in-out -4.4s infinite;
 }
 
 .splash-chip-d {
-  animation: splash-chip-float 8s ease-in-out -1.2s infinite;
+  animation: splash-chip-drift-d 13s ease-in-out -1.4s infinite;
 }
 
-@keyframes splash-chip-float {
+.splash-chip-e {
+  animation: splash-chip-drift-e 12.5s ease-in-out -6.2s infinite;
+}
+
+.splash-chip-f {
+  animation: splash-chip-drift-f 11s ease-in-out -3.4s infinite;
+}
+
+@keyframes splash-chip-drift-a {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0) rotate(-1.2deg);
   }
-  50% {
-    transform: translateY(-9px);
+  30% {
+    transform: translate3d(16px, -14px, 0) rotate(1deg);
+  }
+  65% {
+    transform: translate3d(-10px, -24px, 0) rotate(-0.5deg);
+  }
+}
+
+@keyframes splash-chip-drift-b {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(1deg);
+  }
+  35% {
+    transform: translate3d(-18px, 12px, 0) rotate(-0.8deg);
+  }
+  70% {
+    transform: translate3d(8px, 24px, 0) rotate(0.5deg);
+  }
+}
+
+@keyframes splash-chip-drift-c {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0.8deg);
+  }
+  30% {
+    transform: translate3d(14px, 16px, 0) rotate(-1.2deg);
+  }
+  66% {
+    transform: translate3d(-14px, -10px, 0) rotate(0.4deg);
+  }
+}
+
+@keyframes splash-chip-drift-d {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.9deg);
+  }
+  38% {
+    transform: translate3d(16px, 14px, 0) rotate(1.1deg);
+  }
+  72% {
+    transform: translate3d(-8px, -18px, 0) rotate(0.2deg);
+  }
+}
+
+@keyframes splash-chip-drift-e {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0.6deg);
+  }
+  34% {
+    transform: translate3d(-14px, -12px, 0) rotate(-1deg);
+  }
+  68% {
+    transform: translate3d(12px, 10px, 0) rotate(0.8deg);
+  }
+}
+
+@keyframes splash-chip-drift-f {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.7deg);
+  }
+  32% {
+    transform: translate3d(12px, -16px, 0) rotate(1deg);
+  }
+  68% {
+    transform: translate3d(-16px, 8px, 0) rotate(-0.4deg);
   }
 }
 
 .splash-halo {
   background: radial-gradient(
     circle,
-    rgba(125, 211, 252, 0.2) 0%,
-    rgba(59, 130, 246, 0.08) 38%,
+    rgba(125, 211, 252, 0.24) 0%,
+    rgba(59, 130, 246, 0.1) 38%,
     transparent 68%
   );
   filter: blur(8px);
@@ -387,24 +541,6 @@ body {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-.splash-hint-dot {
-  animation: splash-hint-dot 2.4s ease-in-out infinite;
-}
-
-@keyframes splash-hint-dot {
-  0%,
-  100% {
-    opacity: 0.45;
-    box-shadow: 0 0 0 0 rgba(125, 211, 252, 0);
-  }
-  50% {
-    opacity: 1;
-    box-shadow:
-      0 0 0 5px rgba(125, 211, 252, 0.12),
-      0 0 16px rgba(125, 211, 252, 0.8);
   }
 }
 
@@ -463,15 +599,19 @@ body {
   .signin-aurora,
   .splash-aurora,
   .splash-beam,
-  .splash-orbits svg,
+  .splash-orbits > svg,
   .splash-orbit-dot,
-  .splash-mark-dot,
   .splash-contours,
   .splash-chip,
   .splash-halo,
   .splash-rule,
-  .splash-hint-dot {
+  .splash-brand-bar,
+  .splash-particle {
     animation: none !important;
+  }
+
+  .splash-particle {
+    opacity: 0.3;
   }
 
   .splash-rule {
@@ -752,16 +892,6 @@ html[lang="bn"] .display {
   }
 }
 
-@keyframes splash-hint {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 0.85;
-  }
-}
-
 .splash-letter {
   display: inline-block;
   transform-origin: 50% 100%;
@@ -772,14 +902,9 @@ html[lang="bn"] .display {
   animation: splash-float 7s ease-in-out 1.4s infinite;
 }
 
-.splash-hint {
-  animation: splash-hint 2.6s ease-in-out 1.8s infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .splash-letter,
-  .splash-word,
-  .splash-hint {
+  .splash-word {
     animation: none;
   }
 }

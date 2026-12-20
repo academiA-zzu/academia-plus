@@ -42,3 +42,13 @@ Advanced visual design for the first two pages of the sign-in journey, without c
   - Normal motion: `splash-float`, `splash-roll`, `splash-aurora-a`, `splash-beam`, `splash-orbit-spin`, `splash-chip-float`, `splash-halo`, `splash-hint-dot` active
   - Welcome click navigates to `/signin?from=welcome`; student sign-in through new markup succeeds
   - 0 page errors
+
+## Welcome follow-up (same day)
+- Removed the top-left square `A+` mark (kept a bold `AcademiA+` brand with a slim cyan accent bar).
+- Removed the “Tap anywhere to continue” pill; clicking or pressing Enter/Space anywhere still opens `/signin?from=welcome`.
+- Replaced the single `Campus map` chip with `Student campus map` and added five more: `Attendance`, `Class routine`, `Notices`, `EMA support`, `Leave & documents`.
+- Chips now sit on deep-navy glass cards with pure white `font-weight: 700` labels and colour-coded icons.
+- Each chip drifts on its own path and timing (verified bounding boxes change over 1.7 s across all six chips).
+- Added a central breathing aurora, reverse-spinning dotted orbit ring, third orbit node and slow rising particles; all disabled under `prefers-reduced-motion`.
+- New i18n key `Student campus map` added with zh / bn / ar / fr translations (645 keys, 0 missing).
+- Final checks: `tsc --noEmit` clean, `next build` success, 1440 px and 390 px no horizontal overflow, Arabic RTL labels render, brand subtitle single-line on desktop, 0 page errors.
