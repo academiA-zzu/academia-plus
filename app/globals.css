@@ -828,3 +828,280 @@ html[dir="rtl"] .mr-auto {
     animation: none;
   }
 }
+
+/* ---------- Motion layer (2026-12-20) ----------
+   Shared, CSS-only movement for the signed-in workspace. Every animation is
+   short, ends with an explicit `none` transform so sticky/fixed children keep
+   their containing block, and is switched off under prefers-reduced-motion. */
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.997);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-160%) skewX(-18deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    transform: translateX(520%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes watermark-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes contours-drift {
+  from {
+    transform: translateX(-1.5%);
+  }
+  to {
+    transform: translateX(1.5%);
+  }
+}
+
+@keyframes nav-marker-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scaleY(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scaleY(1);
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes ring-draw {
+  from {
+    stroke-dashoffset: 264;
+  }
+}
+
+@keyframes tick-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(-4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes soft-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+
+/* Route content settles in block by block. `backwards` releases the transform
+   after the animation so sticky descendants are never trapped. */
+.app-main > * {
+  animation: page-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.app-main > *:nth-child(2) {
+  animation-delay: 55ms;
+}
+
+.app-main > *:nth-child(3) {
+  animation-delay: 110ms;
+}
+
+.app-main > *:nth-child(4) {
+  animation-delay: 165ms;
+}
+
+.app-main > *:nth-child(5) {
+  animation-delay: 220ms;
+}
+
+.app-main > *:nth-child(n + 6) {
+  animation-delay: 270ms;
+}
+
+/* Lists and card grids inside a page can opt into their own short cascade. */
+.motion-stagger > * {
+  animation: page-rise 440ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.motion-stagger > *:nth-child(2) {
+  animation-delay: 45ms;
+}
+
+.motion-stagger > *:nth-child(3) {
+  animation-delay: 90ms;
+}
+
+.motion-stagger > *:nth-child(4) {
+  animation-delay: 135ms;
+}
+
+.motion-stagger > *:nth-child(5) {
+  animation-delay: 180ms;
+}
+
+.motion-stagger > *:nth-child(n + 6) {
+  animation-delay: 220ms;
+}
+
+/* Dashboard hero light sweep, floating watermark and drifting contour lines. */
+.hero-sheen {
+  animation: sheen-sweep 7.5s cubic-bezier(0.4, 0, 0.2, 1) 1.2s infinite;
+}
+
+.hero-watermark {
+  animation: watermark-breathe 9s ease-in-out infinite;
+}
+
+.hero-contours {
+  animation: contours-drift 18s ease-in-out infinite alternate;
+}
+
+/* Sidebar navigation: the active marker drops in and icons respond on hover. */
+.student-nav-link .nav-marker {
+  animation: nav-marker-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.student-nav-link svg {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.student-nav-link:hover svg,
+.student-nav-link:focus-visible svg {
+  transform: scale(1.12) rotate(-3deg);
+}
+
+.student-nav-link:active {
+  transform: scale(0.985);
+}
+
+/* Progress fills grow from the inline start edge, mirrored for RTL. */
+.bar-grow {
+  transform-origin: left center;
+  animation: bar-grow 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+html[dir="rtl"] .bar-grow {
+  transform-origin: right center;
+}
+
+/* Attendance ring draws its arc once when the figure appears. */
+.ring-arc {
+  animation: ring-draw 1.05s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Countdown digits roll gently on each tick. */
+.countdown-tick {
+  display: inline-block;
+  animation: tick-in 280ms ease-out both;
+}
+
+.countdown-glow {
+  animation: soft-glow 6s ease-in-out infinite;
+}
+
+/* Mobile drawer backdrop and panel entrance. */
+.drawer-backdrop {
+  animation: fade-in 220ms ease-out both;
+}
+
+/* A gentle pulse for the live/due dots that are not already using pulse-ring. */
+.status-pulse {
+  animation: soft-glow 2.8s ease-in-out infinite;
+}
+
+/* Slightly springier shared cards; hover lift is removed for reduced motion. */
+.app-main .student-card {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.app-main .student-card:hover {
+  transform: translateY(-2px);
+}
+
+/* Support button and info buttons get a small press response. */
+.app-main button:not(:disabled):active,
+.app-main summary:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-main > *,
+  .motion-stagger > *,
+  .hero-sheen,
+  .hero-watermark,
+  .hero-contours,
+  .student-nav-link .nav-marker,
+  .bar-grow,
+  .ring-arc,
+  .countdown-tick,
+  .countdown-glow,
+  .drawer-backdrop,
+  .status-pulse {
+    animation: none !important;
+  }
+
+  .student-nav-link svg,
+  .student-nav-link:active,
+  .app-main .student-card,
+  .ring-arc,
+  .bar-grow {
+    transition: none !important;
+    transform: none;
+  }
+
+  .app-main .student-card:hover {
+    transform: none;
+  }
+
+  .app-main button:not(:disabled):active,
+  .app-main summary:active {
+    scale: none;
+  }
+}

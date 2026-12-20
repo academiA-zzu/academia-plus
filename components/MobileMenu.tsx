@@ -138,7 +138,7 @@ export function MobileMenu({
                 tabIndex={-1}
                 aria-label={t("Close menu")}
                 onClick={() => setOpen(false)}
-                className="absolute inset-0 h-full w-full cursor-default bg-[#0b1526]/50 backdrop-blur-[2px]"
+                className="drawer-backdrop absolute inset-0 h-full w-full cursor-default bg-[#0b1526]/50 backdrop-blur-[2px]"
               />
               <aside
                 ref={panelRef}

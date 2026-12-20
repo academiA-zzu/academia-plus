@@ -171,7 +171,7 @@ export function StudentShell({
                       <Link
                         href={href}
                         aria-current={active ? "page" : undefined}
-                        className={`group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] transition-colors duration-150 ${
+                        className={`student-nav-link group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] transition-colors duration-150 ${
                           active
                             ? "bg-white font-semibold text-[#1d4ed8] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_24px_-18px_rgba(29,78,216,0.55)] ring-1 ring-[#dbeafe]"
                             : "font-medium text-[#526077] hover:bg-[#f2f7fd] hover:text-[#0f172a]"
@@ -180,7 +180,7 @@ export function StudentShell({
                         {active ? (
                           <span
                             aria-hidden
-                            className="absolute start-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-e-full bg-gradient-to-b from-[#60a5fa] to-[#1d4ed8]"
+                            className="nav-marker absolute start-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-e-full bg-gradient-to-b from-[#60a5fa] to-[#1d4ed8]"
                           />
                         ) : null}
                         <span
@@ -284,7 +284,7 @@ export function StudentShell({
                 key={link.href}
                 href={link.href}
                 aria-current={current === link.href ? "page" : undefined}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11.5px] transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11.5px] transition duration-150 active:scale-[0.97] ${
                   current === link.href
                     ? "border-[#bfdbfe] bg-[#eff6ff] font-semibold text-[#1d4ed8] shadow-[0_1px_2px_rgba(29,78,216,0.08)]"
                     : "border-transparent text-[#526077] hover:bg-[#f5f8fc]"
@@ -327,7 +327,7 @@ export function StudentShell({
               <div className="max-w-3xl">
                 <span
                   aria-hidden
-                  className="mb-3 block h-1 w-9 rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#3b82f6] to-[#93c5fd]"
+                  className="mb-3 block h-1 w-9 origin-left rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#3b82f6] to-[#93c5fd] rtl:origin-right"
                 />
                 <h1 className="display text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#0f172a] sm:text-[32px]">
                   {title}

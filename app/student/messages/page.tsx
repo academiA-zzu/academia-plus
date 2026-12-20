@@ -19,10 +19,11 @@ export default async function StudentMessagesPage({
   const { with: withParam } = await searchParams;
   const { supabase, profile } = await requireRole("student");
 
-  const tableReady = await messagingReady(supabase);
-  const directory = tableReady
-    ? await getStudentContacts(supabase, profile.id)
-    : null;
+  const [tableReady, teachers] = await Promise.all([
+    messagingReady(supabase),
+    getStudentContacts(supabase, profile.id),
+  ]);
+  const directory = tableReady ? teachers : null;
   const ready = directory !== null;
   const contacts = directory ?? [];
 

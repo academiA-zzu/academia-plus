@@ -10,10 +10,16 @@ export default async function NoticesPage() {
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
 
-  const { data: memberships } = await supabase
-    .from("class_members")
-    .select("class_id")
-    .eq("student_id", user.id);
+  const [{ data: memberships }, { data: reads }] = await Promise.all([
+    supabase
+      .from("class_members")
+      .select("class_id")
+      .eq("student_id", user.id),
+    supabase
+      .from("notice_reads")
+      .select("notice_id")
+      .eq("student_id", user.id),
+  ]);
   const classIds = (memberships ?? []).map((m) => m.class_id);
 
   const { data: notices } = classIds.length
@@ -28,10 +34,6 @@ export default async function NoticesPage() {
         .limit(50)
     : { data: [] };
 
-  const { data: reads } = await supabase
-    .from("notice_reads")
-    .select("notice_id")
-    .eq("student_id", user.id);
   const readIds = new Set((reads ?? []).map((r) => r.notice_id));
   const unread = (notices ?? []).filter((n) => !readIds.has(n.id)).length;
 

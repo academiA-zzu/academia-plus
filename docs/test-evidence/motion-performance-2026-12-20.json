@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-20",
+  "build": "local production build on http://localhost:3111 against the live Supabase project",
+  "scope": "Signed-in workspace motion layer plus page-load latency reduction: parallel independent reads, deferred non-blocking reminder/document-expiry writes, CSS-only animations with prefers-reduced-motion support. No schema, RLS, role, route, form or response-shape change.",
+  "staticChecks": {
+    "tsc": "clean",
+    "vitest": { "files": 11, "tests": 113, "passed": 113 },
+    "i18n": { "dictionaryKeys": 644, "phrasesUsed": 468, "missing": 0 },
+    "nextBuild": "success"
+  },
+  "performance": {
+    "method": "Local next start -p 3111, live Supabase, two loads per route in a fresh Playwright context, median time until main h1 is visible; not a Lighthouse score.",
+    "pageLoadsMs": {
+      "/student": { "before": 10040, "after": 3880, "changePercent": -61 },
+      "/student/attendance": { "before": 6971, "after": 3418, "changePercent": -51 },
+      "/student/routine": { "before": 7569, "after": 3848, "changePercent": -49 },
+      "/student/notices": { "before": 6817, "after": 3198, "changePercent": -53 },
+      "/student/quiz": { "before": 8865, "after": 3833, "changePercent": -57 },
+      "/student/profile": { "before": 5441, "after": 2902, "changePercent": -47 },
+      "/student/course-plan": { "before": 5137, "after": 3329, "changePercent": -35 },
+      "/student/ema": { "before": 4747, "after": 3419, "changePercent": -28 },
+      "/student/leave": { "before": 10607, "after": 3378, "changePercent": -68 }
+    },
+    "pageLoadTotalsMs": { "before": 66194, "after": 31205, "changePercent": -53 },
+    "clientNavigationMs": {
+      "/student/attendance": { "before": 5319, "after": 3546, "changePercent": -33 },
+      "/student/routine": { "before": 4734, "after": 3658, "changePercent": -23 },
+      "/student/notices": { "before": 5759, "after": 3705, "changePercent": -36 },
+      "/student/quiz": { "before": 8765, "after": 4544, "changePercent": -48 }
+    },
+    "clientNavigationTotalsMs": { "before": 24577, "after": 15453, "changePercent": -37 },
+    "roundTripsRemoved": {
+      "middleware": "3 sequential Supabase calls -> 2 waves: getUser, then profiles + platform_settings in parallel",
+      "sessionProfile": "getUser then profiles -> getUser and profiles in parallel using the local token subject, still verified by getUser",
+      "dashboard": "contact/documents/adjusted attendance moved into the main batch; schedule and avatar share one wave; reminder upkeep and document-expiry notifications run after the response",
+      "attendance": "3 waves -> 1 wave",
+      "routine": "3 waves -> 2 waves",
+      "notices": "3 waves -> 2 waves",
+      "quiz": "reminder write + 3 waves -> 1 wave, reminder write after the response",
+      "messages": "thread headers fetched with the teacher directory; faculty class codes fetched with members and messages"
+    }
+  },
+  "motion": {
+    "routeReveal": {
+      "class": ".app-main > *",
+      "animation": "page-rise",
+      "duration": "0.48s",
+      "fillMode": "backwards",
+      "staggerMs": 55,
+      "settled": { "transform": "none", "opacity": "1" }
+    },
+    "dashboardCascade": ".motion-stagger > * page-rise 0.44s with 45 ms steps",
+    "hero": ["sheen-sweep 7.5s", "watermark-breathe 9s", "contours-drift 18s", "hero-aurora-drift 16s"],
+    "data": ["ring-draw 1.05s", "bar-grow 0.9s", "tick-in 0.28s", "soft-glow 6s"],
+    "navigation": ["nav-marker-in 0.26s", "icon scale/rotate on hover and focus", "press scale 0.985"],
+    "microInteractions": ["card hover translateY(-2px)", "hero action hover translateY(-2px)", "button press scale 0.97"],
+    "mobileDrawer": { "backdrop": "fade-in 0.22s", "panel": "panel-in 0.42s" },
+    "reducedMotion": {
+      "media": "prefers-reduced-motion: reduce",
+      "result": "all checked animations none, transitions 0s, transforms none, content opacity 1"
+    }
+  },
+  "browserChecks": {
+    "desktopMotion": {
+      "viewport": { "width": 1440, "height": 1050 },
+      "mainAnimation": "page-rise",
+      "heroAnimations": ["sheen-sweep", "watermark-breathe", "contours-drift", "hero-aurora-drift"],
+      "ringAnimation": "ring-draw",
+      "barAnimation": "bar-grow",
+      "countdownAnimation": "tick-in",
+      "navMarkerAnimation": "nav-marker-in",
+      "cardHoverTransform": "matrix(1, 0, 0, 1, 0, -2)",
+      "settledTransform": "none",
+      "settledOpacity": "1",
+      "scrollWidth": 1440,
+      "pageErrors": 0
+    },
+    "reducedMotion": {
+      "matches": true,
+      "mainAnimation": "none",
+      "heroAnimations": "none",
+      "ringAnimation": "none",
+      "barAnimation": "none",
+      "countdownAnimation": "none",
+      "cardTransition": "0s",
+      "opacity": "1",
+      "scrollWidth": 1440
+    },
+    "arabicRtl": {
+      "dir": "rtl",
+      "lang": "ar",
+      "h1": "مساء الخير, Kenza",
+      "scrollWidth": 1440,
+      "mainAnimation": "page-rise",
+      "barOriginMirrored": true,
+      "pageErrors": 0
+    },
+    "mobileDrawer": {
+      "viewport": { "width": 390, "height": 844 },
+      "backdropAnimation": "fade-in",
+      "panelAnimation": "panel-in",
+      "scrollWidth": 390,
+      "pageErrors": 0
+    },
+    "screenshots": [
+      "/tmp/nk-motion-after/dashboard-1440.png",
+      "/tmp/nk-motion-after/attendance-1440.png",
+      "/tmp/nk-motion-after/dashboard-ar-1440.png",
+      "/tmp/nk-motion-after/drawer-390.png"
+    ]
+  },
+  "regression": {
+    "checkMobile": {
+      "en": { "checks": "15/15", "pagesPassed": 14, "supportMarkTucksAway": true },
+      "ar": { "checks": "15/15", "pagesPassed": 14, "rtl": true, "supportMarkTucksAway": true }
+    },
+    "sweepRoutes": {
+      "studentChecked": 16,
+      "facultyChecked": 12,
+      "adminChecked": 9,
+      "studentIssues": 0,
+      "facultyIssues": 0,
+      "adminIssues": 0,
+      "otherFaculty": { "seesKenzaOnProgress": false, "seesPassportNumber": false, "seesPassportForm": false },
+      "studentOnFacultyPage": { "identityPath": "/student", "seesPassportForm": false, "seesFacultyEditorHeading": false }
+    },
+    "bugSweep": {
+      "documentOverflow": 0,
+      "profilePermitLabelNearVisa": true,
+      "clipped": ["sr-only: Contact and support"],
+      "scanControls": [],
+      "guardFollowUp": {
+        "/faculty": { "landed": "/student", "waitedMs": 2500 },
+        "/admin": { "landed": "/student", "waitedMs": 2000 }
+      },
+      "note": "The script's fixed 1.5 s guard read can still see /admin before the server redirect finishes; a wait-until-student follow-up confirms the guard."
+    },
+    "akibFixes": {
+      "profileTranslated": ["en", "zh", "ar"],
+      "attendanceAdviceFontSize": "14px",
+      "attendanceAdviceBelowRing": true,
+      "unmaskedDocumentNumbers": false
+    }
+  },
+  "changedFiles": [
+    "app/globals.css",
+    "app/student/attendance/page.tsx",
+    "app/student/messages/page.tsx",
+    "app/student/notices/page.tsx",
+    "app/student/page.tsx",
+    "app/student/quiz/page.tsx",
+    "app/student/routine/page.tsx",
+    "components/AttendanceRing.tsx",
+    "components/MobileMenu.tsx",
+    "components/NextClassCountdown.tsx",
+    "components/StudentShell.tsx",
+    "components/student-ui.tsx",
+    "components/ui.tsx",
+    "lib/auth.ts",
+    "lib/messaging.ts",
+    "lib/supabase/middleware.ts",
+    "docs/test-evidence/motion-performance-2026-12-20.md",
+    "docs/test-evidence/motion-performance-2026-12-20.json"
+  ],
+  "notExercised": [
+    "The live Vercel domain is unreachable from this agent network; NK should review the deployed build.",
+    "Absolute timings will differ on NK's network; the round-trip reduction is the transferable result."
+  ]
+}

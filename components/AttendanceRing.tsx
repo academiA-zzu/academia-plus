@@ -48,8 +48,9 @@ export function AttendanceRing({
           stroke={color}
           strokeWidth="7"
           strokeLinecap="round"
-          strokeDasharray={`${filled} ${circumference}`}
-          className="transition-[stroke-dasharray] duration-700"
+          strokeDasharray={circumference}
+          strokeDashoffset={Math.max(0, circumference - filled)}
+          className="ring-arc transition-[stroke-dashoffset] duration-700"
         />
       </svg>
       <span className="absolute inset-0 flex flex-col items-center justify-center">

@@ -34,10 +34,19 @@ export default async function RoutinePage() {
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
 
-  const { data: memberships } = await supabase
-    .from("class_members")
-    .select("class_id")
-    .eq("student_id", user.id);
+  const [{ data: memberships }, { data: calendar }] = await Promise.all([
+    supabase
+      .from("class_members")
+      .select("class_id")
+      .eq("student_id", user.id),
+    supabase
+      .from("academic_calendar")
+      .select("id, title, kind, starts_on, ends_on")
+      .eq("university", profile.university ?? "")
+      .gte("ends_on", new Date().toISOString().slice(0, 10))
+      .order("starts_on")
+      .limit(10),
+  ]);
   const classIds = (memberships ?? []).map((m) => m.class_id);
 
   let schedule: ScheduleRow[] = [];
@@ -62,14 +71,6 @@ export default async function RoutinePage() {
   const week = semesterWeek(new Date());
   const weekRows = weekClasses(schedule);
   const todayIndex = chinaNow().getDay();
-
-  const { data: calendar } = await supabase
-    .from("academic_calendar")
-    .select("id, title, kind, starts_on, ends_on")
-    .eq("university", profile.university ?? "")
-    .gte("ends_on", new Date().toISOString().slice(0, 10))
-    .order("starts_on")
-    .limit(10);
 
   // Monday of the current teaching week, so each day can carry a real date.
   const wall = chinaNow();

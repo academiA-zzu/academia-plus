@@ -21,27 +21,70 @@ export type Profile = {
   is_active?: boolean | null;
 };
 
+/** Read the subject claim of an access token without trusting it for access. */
+function tokenSubject(token: string | null): string | null {
+  if (!token) return null;
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const json = JSON.parse(
+      Buffer.from(
+        payload.replace(/-/g, "+").replace(/_/g, "/"),
+        "base64",
+      ).toString("utf8"),
+    ) as { sub?: unknown };
+    return typeof json.sub === "string" ? json.sub : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Current user plus their profile row. Returns nulls when nobody is signed in.
  */
 export async function getSessionProfile() {
   const supabase = await createClient();
 
+  // Reading the session is local (the cookie is already in the request), so
+  // the id is available before the network call that verifies it. The profile
+  // row is fetched by that id in parallel with auth.getUser(), which removes a
+  // full Supabase round trip from every page without skipping verification:
+  // if getUser() rejects the token, the profile result is discarded.
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const candidateId = tokenSubject(session?.access_token ?? null);
 
-  if (!user) {
-    return { supabase, user: null, profile: null as Profile | null };
+  if (!candidateId) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return { supabase, user: null, profile: null as Profile | null };
+    }
+    const { data } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", user.id)
+      .maybeSingle();
+    return { supabase, user, profile: (data as Profile | null) ?? null };
   }
 
-  // select("*") so a new profile column (university) does not break the shell
-  // before the migration has run.
-  const { data } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user.id)
-    .maybeSingle();
+  const [
+    {
+      data: { user },
+    },
+    { data },
+  ] = await Promise.all([
+    supabase.auth.getUser(),
+    // select("*") so a new profile column (university) does not break the
+    // shell before the migration has run.
+    supabase.from("profiles").select("*").eq("id", candidateId).maybeSingle(),
+  ]);
+
+  if (!user || user.id !== candidateId) {
+    return { supabase, user: null, profile: null as Profile | null };
+  }
 
   return { supabase, user, profile: (data as Profile | null) ?? null };
 }

@@ -13,14 +13,15 @@ export function HeroArt({ mark = "A+" }: { mark?: string }) {
     >
       <div className="hero-grid-lines" />
       <div className="hero-aurora absolute -end-16 -top-24 h-72 w-72 rounded-full bg-[#3b82f6]/25 blur-3xl" />
-      <div className="absolute -bottom-24 start-1/3 h-56 w-56 rounded-full bg-[#0ea5e9]/15 blur-3xl" />
+      <div className="hero-aurora absolute -bottom-24 start-1/3 h-56 w-56 rounded-full bg-[#0ea5e9]/15 blur-3xl" />
+      <span className="hero-sheen pointer-events-none absolute inset-y-0 start-0 w-1/3 bg-gradient-to-r from-transparent via-white/[0.09] to-transparent" />
       <svg
         viewBox="0 0 560 280"
         preserveAspectRatio="none"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.1"
-        className="absolute inset-y-0 end-0 h-full w-[72%] text-white opacity-[0.14]"
+        className="hero-contours absolute inset-y-0 end-0 h-full w-[72%] text-white opacity-[0.14]"
       >
         <path d="M-20 232 C 72 164, 144 258, 254 186 S 402 96, 580 168" />
         <path d="M-20 254 C 80 190, 154 278, 270 208 S 420 122, 580 190" />
@@ -30,7 +31,7 @@ export function HeroArt({ mark = "A+" }: { mark?: string }) {
         <circle cx="430" cy="112" r="104" strokeDasharray="3 6" />
         <path d="M430 30v26M430 168v26M348 112h26M486 112h26" />
       </svg>
-      <span className="absolute -bottom-10 end-1 select-none text-[148px] font-black leading-none tracking-[-0.09em] text-white/[0.06] sm:-bottom-14 sm:text-[184px]">
+      <span className="hero-watermark absolute -bottom-10 end-1 select-none text-[148px] font-black leading-none tracking-[-0.09em] text-white/[0.06] sm:-bottom-14 sm:text-[184px]">
         {mark}
       </span>
     </div>

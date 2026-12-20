@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { requireRole } from "@/lib/auth";
 import { syncStudentReminders } from "@/lib/reminders";
 import {
@@ -12,16 +13,31 @@ import { dateLocale, translate } from "@/lib/i18n";
 
 export default async function QuizPage() {
   const { supabase, user, profile } = await requireRole("student");
-  await syncStudentReminders(supabase, user.id);
+
+  // Reminders are for future visits; writing them after the response keeps
+  // them from delaying the quiz list.
+  after(async () => {
+    try {
+      await syncStudentReminders(supabase, user.id);
+    } catch {
+      // The quiz page still renders without a new reminder row.
+    }
+  });
 
   const locale = await getLocale();
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
 
-  const { data: memberships } = await supabase
-    .from("class_members")
-    .select("class_id")
-    .eq("student_id", user.id);
+  const [{ data: memberships }, { data: attempts }] = await Promise.all([
+    supabase
+      .from("class_members")
+      .select("class_id")
+      .eq("student_id", user.id),
+    supabase
+      .from("quiz_attempts")
+      .select("quiz_id, score, submitted_at")
+      .eq("student_id", user.id),
+  ]);
   const classIds = (memberships ?? []).map((m) => m.class_id);
 
   const { data: quizzes } = classIds.length
@@ -35,10 +51,6 @@ export default async function QuizPage() {
         .order("closes_at", { ascending: true })
     : { data: [] };
 
-  const { data: attempts } = await supabase
-    .from("quiz_attempts")
-    .select("quiz_id, score, submitted_at")
-    .eq("student_id", user.id);
   const attempted = new Map((attempts ?? []).map((a) => [a.quiz_id, a]));
 
   const now = Date.now();

@@ -20,12 +20,20 @@ import { dateLocale, translate } from "@/lib/i18n";
 
 export default async function AttendancePage() {
   const { supabase, user, profile } = await requireRole("student");
-  const contact = await getContact(supabase, user.id);
   const locale = await getLocale();
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
 
-  const [{ data: stats }, { data: history }] = await Promise.all([
+  // Contact, the record, history, the leave-adjusted figures and the class
+  // names are independent reads, so they share one round trip.
+  const [
+    contact,
+    { data: stats },
+    { data: history },
+    adjustedRows,
+    { data: classRows },
+  ] = await Promise.all([
+    getContact(supabase, user.id),
     supabase
       .from("attendance_stats")
       .select("sessions_held, sessions_attended, percentage, below_threshold")
@@ -39,11 +47,6 @@ export default async function AttendancePage() {
       .eq("student_id", user.id)
       .order("marked_at", { ascending: false })
       .limit(30),
-  ]);
-
-  // Per class, adjusted for approved leave: a closed session inside an
-  // approved leave range is excused and leaves the denominator.
-  const [adjustedRows, { data: classRows }] = await Promise.all([
     getAdjustedStats(supabase, user.id),
     supabase.from("classes").select("id, code, name"),
   ]);
@@ -123,7 +126,7 @@ export default async function AttendancePage() {
                   </div>
                   <div className="relative mt-1.5 h-2 rounded-full bg-[#e9edf1]">
                     <div
-                      className={`h-2 rounded-full ${
+                      className={`bar-grow h-2 rounded-full ${
                         below ? "bg-red-500" : "bg-[#1d4ed8]"
                       }`}
                       style={{ width: `${Math.min(pct, 100)}%` }}

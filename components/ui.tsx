@@ -30,7 +30,7 @@ export function Card({
 }) {
   return (
     <section
-      className={`rounded-2xl border border-[#e3e8f1] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_34px_-28px_rgba(15,23,42,0.3)] transition-shadow duration-200 hover:shadow-[0_1px_2px_rgba(15,23,42,0.05),0_18px_42px_-28px_rgba(15,23,42,0.32)] ${className}`}
+      className={`student-card rounded-2xl border border-[#e3e8f1] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_34px_-28px_rgba(15,23,42,0.3)] hover:shadow-[0_1px_2px_rgba(15,23,42,0.05),0_18px_42px_-28px_rgba(15,23,42,0.32)] ${className}`}
     >
       {title ? (
         <div className="mb-4 flex items-center justify-between gap-3">

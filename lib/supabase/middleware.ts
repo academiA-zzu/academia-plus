@@ -125,11 +125,21 @@ export async function updateSession(request: NextRequest) {
       mustChangePassword: false,
       isActive: true,
     };
-    const withFlags = await supabase
-      .from("profiles")
-      .select("role, session_revoked_at, must_change_password, is_active")
-      .eq("id", user.id)
-      .maybeSingle();
+    // The profile controls and the platform flag are independent reads; asking
+    // for them together saves one Supabase round trip on every signed-in
+    // navigation.
+    const [withFlags, settings] = await Promise.all([
+      supabase
+        .from("profiles")
+        .select("role, session_revoked_at, must_change_password, is_active")
+        .eq("id", user.id)
+        .maybeSingle(),
+      supabase
+        .from("platform_settings")
+        .select("maintenance_mode")
+        .eq("id", true)
+        .maybeSingle(),
+    ]);
 
     if (!withFlags.error && withFlags.data) {
       const row = withFlags.data as {
@@ -144,7 +154,9 @@ export async function updateSession(request: NextRequest) {
         mustChangePassword: Boolean(row.must_change_password),
         isActive: row.is_active !== false,
       };
-    } else {
+    } else if (withFlags.error) {
+      // Older schema before the admin migration: fall back to the columns that
+      // already existed.
       const fallback = await supabase
         .from("profiles")
         .select("role, is_active")
@@ -197,11 +209,6 @@ export async function updateSession(request: NextRequest) {
     // Maintenance mode: administrators keep working; everyone else is parked
     // on the maintenance notice. The health endpoint stays reachable so the
     // offline guard does not mistake maintenance for a lost connection.
-    const settings = await supabase
-      .from("platform_settings")
-      .select("maintenance_mode")
-      .eq("id", true)
-      .maybeSingle();
     const maintenance =
       !settings.error &&
       Boolean(

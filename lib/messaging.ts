@@ -84,7 +84,18 @@ export async function getStudentContacts(
   supabase: SupabaseClient,
   studentId: string,
 ): Promise<Contact[] | null> {
-  const { data: teachers, error } = await supabase.rpc("my_teachers");
+  // The teacher list and the thread headers are independent; fetching them
+  // together saves a round trip on the messages screen.
+  const [{ data: teachers, error }, { data: messages }] = await Promise.all([
+    supabase.rpc("my_teachers"),
+    supabase
+      .from("messages")
+      .select(
+        "id, sender_id, faculty_id, body, created_at, read_by_student_at",
+      )
+      .eq("student_id", studentId)
+      .order("created_at", { ascending: false }),
+  ]);
 
   if (error) {
     if (missingFunction(error)) return null;
@@ -93,12 +104,6 @@ export async function getStudentContacts(
 
   const rows = (teachers ?? []) as Row[];
   if (rows.length === 0) return [];
-
-  const { data: messages } = await supabase
-    .from("messages")
-    .select("id, sender_id, faculty_id, body, created_at, read_by_student_at")
-    .eq("student_id", studentId)
-    .order("created_at", { ascending: false });
 
   const latest = new Map<string, Row>();
   const unread = new Map<string, number>();
@@ -152,25 +157,23 @@ export async function getFacultyContacts(
 ): Promise<Contact[]> {
   if (classIds.length === 0) return [];
 
-  const [{ data: members }, { data: messages }] = await Promise.all([
-    supabase
-      .from("class_members")
-      .select(
-        "class_id, student_id, profiles!class_members_student_id_fkey(id, full_name, email, student_no)",
-      )
-      .in("class_id", classIds),
-    supabase
-      .from("messages")
-      .select("id, sender_id, student_id, body, created_at, read_by_faculty_at")
-      .eq("faculty_id", facultyId)
-      .order("created_at", { ascending: false }),
-  ]);
+  const [{ data: members }, { data: messages }, { data: classes }] =
+    await Promise.all([
+      supabase
+        .from("class_members")
+        .select(
+          "class_id, student_id, profiles!class_members_student_id_fkey(id, full_name, email, student_no)",
+        )
+        .in("class_id", classIds),
+      supabase
+        .from("messages")
+        .select("id, sender_id, student_id, body, created_at, read_by_faculty_at")
+        .eq("faculty_id", facultyId)
+        .order("created_at", { ascending: false }),
+      supabase.from("classes").select("id, code").in("id", classIds),
+    ]);
 
   const classCodes = new Map<string, string>();
-  const { data: classes } = await supabase
-    .from("classes")
-    .select("id, code")
-    .in("id", classIds);
   for (const klass of (classes ?? []) as Row[]) {
     classCodes.set(klass.id as string, klass.code as string);
   }

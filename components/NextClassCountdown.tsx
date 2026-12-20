@@ -15,7 +15,10 @@ function parts(ms: number) {
 function Unit({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center">
-      <span className="tabular display text-[30px] font-semibold leading-none tracking-tight sm:text-[34px]">
+      <span
+        key={value}
+        className="countdown-tick tabular display text-[30px] font-semibold leading-none tracking-tight sm:text-[34px]"
+      >
         {String(value).padStart(2, "0")}
       </span>
       <span className="mt-1 text-[9px] uppercase tracking-[0.18em] text-white/60">
@@ -102,11 +105,11 @@ export function NextClassCountdown({
     <div className="relative overflow-hidden rounded-2xl border border-[#1e3355] bg-[linear-gradient(135deg,#0b1930_0%,#10264a_58%,#12336b_100%)] p-5 text-white shadow-[0_20px_48px_-28px_rgba(8,24,48,0.7)] sm:p-6">
       <div
         aria-hidden
-        className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#3b82f6]/25 blur-3xl"
+        className="countdown-glow pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-[#3b82f6]/25 blur-3xl"
       />
       <div
         aria-hidden
-        className="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-[#0ea5e9]/15 blur-3xl"
+        className="countdown-glow pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-[#0ea5e9]/15 blur-3xl"
       />
       <div
         aria-hidden
@@ -185,7 +188,7 @@ export function NextClassCountdown({
         <div className="relative mt-4">
           <div className="h-1 overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full rounded-full bg-[#f59e0b] transition-[width] duration-1000"
+              className="bar-grow h-full rounded-full bg-[#f59e0b] transition-[width] duration-1000"
               style={{ width: `${progress}%` }}
             />
           </div>

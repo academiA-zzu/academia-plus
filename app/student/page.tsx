@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { after } from "next/server";
 import { requireRole } from "@/lib/auth";
 import {
   Badge,
@@ -178,9 +179,18 @@ export default async function StudentPage() {
   const t = (source: string, vars?: Record<string, string | number>) =>
     translate(locale, source, vars);
 
-  // Reminder upkeep runs alongside the reads instead of blocking first paint.
-  const reminderUpkeep = syncStudentReminders(supabase, user.id);
+  // Reminder upkeep only writes alerts for future visits, so it runs after the
+  // response instead of adding several round trips to the dashboard.
+  after(async () => {
+    try {
+      await syncStudentReminders(supabase, user.id);
+    } catch {
+      // A reminder write failure must not affect the page.
+    }
+  });
 
+  // Everything the dashboard needs is asked for in one wave. Only the routine
+  // depends on the class memberships, and only the avatar depends on contact.
   const [
     { data: stats },
     { data: notices },
@@ -189,6 +199,9 @@ export default async function StudentPage() {
     // A `head: true` count query returns the number in `count`, never in `data`,
     // so reading `data` here reported zero unread alerts however many there were.
     { count: unreadAlerts },
+    contact,
+    identityDocuments,
+    adjustedRows,
   ] = await Promise.all([
     supabase
       .from("attendance_stats")
@@ -213,20 +226,32 @@ export default async function StudentPage() {
       .select("id", { count: "exact", head: true })
       .eq("user_id", user.id)
       .eq("is_read", false),
+    getContact(supabase, user.id),
+    getStudentDocuments(supabase, user.id),
+    getAdjustedStats(supabase, user.id),
   ]);
 
-  await reminderUpkeep;
-
   const classIds = (memberships ?? []).map((m) => m.class_id);
+
+  const [scheduleResult, avatarSigned] = await Promise.all([
+    classIds.length > 0
+      ? supabase
+          .from("class_schedule")
+          .select(
+            "id, class_id, weekday, start_time, end_time, room, building_id, classes(code, name)",
+          )
+          .in("class_id", classIds)
+      : Promise.resolve({ data: null, error: null }),
+    contact.avatar_url && !contact.avatar_url.startsWith("http")
+      ? supabase.storage
+          .from("documents")
+          .createSignedUrl(contact.avatar_url, 300)
+      : Promise.resolve({ data: null }),
+  ]);
+
   let schedule: ScheduleRow[] = [];
-  if (classIds.length > 0) {
-    const { data, error } = await supabase
-      .from("class_schedule")
-      .select(
-        "id, class_id, weekday, start_time, end_time, room, building_id, classes(code, name)",
-      )
-      .in("class_id", classIds);
-    if (!error) schedule = (data ?? []) as unknown as ScheduleRow[];
+  if (!scheduleResult.error) {
+    schedule = (scheduleResult.data ?? []) as unknown as ScheduleRow[];
   }
   if (schedule.length === 0 && profile.university === ZZU_UNIVERSITY) {
     schedule = zzuSchedule;
@@ -241,21 +266,13 @@ export default async function StudentPage() {
     hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const firstName = (profile.full_name ?? "student").split(/\s+/)[0];
 
-  const [contact, identityDocuments] = await Promise.all([
-    getContact(supabase, user.id),
-    getStudentDocuments(supabase, user.id),
-  ]);
-
   // The photo lives in the private bucket, so the dashboard shows a
   // short-lived signed URL (the raw storage path will not load in an <img>).
   let avatarUrl: string | null = null;
   if (contact.avatar_url?.startsWith("http")) {
     avatarUrl = contact.avatar_url;
   } else if (contact.avatar_url) {
-    const { data } = await supabase.storage
-      .from("documents")
-      .createSignedUrl(contact.avatar_url, 300);
-    avatarUrl = data?.signedUrl ?? null;
+    avatarUrl = avatarSigned.data?.signedUrl ?? null;
   }
   const contactInitials =
     (contact.full_name ?? profile.full_name ?? "ST")
@@ -272,12 +289,21 @@ export default async function StudentPage() {
     (d) => d.extract.type === "residence_permit",
   );
 
-  // A document expiring within a month warns the student and their teachers.
+  // A document expiring within a month warns the student and their teachers;
+  // the writes are deferred so they never delay the dashboard.
   const expiring = expiringDocuments(identityDocuments);
-  if (expiring.length > 0) await notifyDocumentExpiries(supabase, user.id);
+  if (expiring.length > 0) {
+    after(async () => {
+      try {
+        await notifyDocumentExpiries(supabase, user.id);
+      } catch {
+        // The visual warning still appears on this page.
+      }
+    });
+  }
 
   // Approved leave is taken out of the denominator before the ring is drawn.
-  const attendance = combineStats(await getAdjustedStats(supabase, user.id));
+  const attendance = combineStats(adjustedRows);
   const pct = attendance.percentage;
   const below = attendance.below;
   const toThreshold = sessionsToThreshold(attendance);
@@ -402,7 +428,7 @@ export default async function StudentPage() {
         <div className="mt-5 flex flex-wrap items-center gap-2">
           <Link
             href="/student/attendance"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-white px-4 py-2 text-[12px] font-semibold text-[#0b3b8f] shadow-[0_10px_24px_-14px_rgba(0,0,0,0.7)] transition duration-150 hover:-translate-y-px hover:bg-[#eff6ff]"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-white px-4 py-2 text-[12px] font-semibold text-[#0b3b8f] shadow-[0_10px_24px_-14px_rgba(0,0,0,0.7)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#eff6ff] active:translate-y-0"
           >
             <svg
               aria-hidden
@@ -420,7 +446,7 @@ export default async function StudentPage() {
           </Link>
           <Link
             href="/student/ema"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2 text-[12px] font-semibold text-white backdrop-blur transition duration-150 hover:border-white/25 hover:bg-white/15"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2 text-[12px] font-semibold text-white backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/15 active:translate-y-0"
           >
             <svg
               aria-hidden
@@ -438,7 +464,7 @@ export default async function StudentPage() {
           </Link>
           <Link
             href="/student/map"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2 text-[12px] font-semibold text-white backdrop-blur transition duration-150 hover:border-white/25 hover:bg-white/15"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2 text-[12px] font-semibold text-white backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/15 active:translate-y-0"
           >
             <svg
               aria-hidden
@@ -456,7 +482,7 @@ export default async function StudentPage() {
           </Link>
           <Link
             href="/student/leave"
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2 text-[12px] font-semibold text-white backdrop-blur transition duration-150 hover:border-white/25 hover:bg-white/15"
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-2 text-[12px] font-semibold text-white backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/15 active:translate-y-0"
           >
             <svg
               aria-hidden
@@ -521,7 +547,7 @@ export default async function StudentPage() {
         </div>
 
         {attention.length > 0 ? (
-          <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="motion-stagger mt-3.5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
             {attention.map((item) => (
               <Link
                 key={item.key}
@@ -644,7 +670,7 @@ export default async function StudentPage() {
                 </div>
                 <div className="relative mt-1.5 h-2 rounded-full bg-[#e9edf1]">
                   <div
-                    className={`h-2 rounded-full transition-[width] duration-700 ${
+                    className={`bar-grow h-2 rounded-full transition-[width] duration-700 ${
                       below ? "bg-red-500" : "bg-[#1d4ed8]"
                     }`}
                     style={{
@@ -835,7 +861,7 @@ export default async function StudentPage() {
       </div>
 
       {/* Four facts, not four decorations. */}
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="motion-stagger mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
           {
             label: t("Classes today"),
@@ -1050,7 +1076,7 @@ export default async function StudentPage() {
               className="h-px flex-1 bg-gradient-to-r from-[#e6edf5] to-transparent"
             />
           </h3>
-          <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="motion-stagger mt-2.5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {group.items.map((item) => (
               <Link
                 key={item.href}
