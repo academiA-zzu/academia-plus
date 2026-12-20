@@ -78,12 +78,18 @@ export function StudentShell({
   title,
   subtitle,
   current,
+  hero,
+  headerActions,
   children,
 }: {
   profile: Profile;
   title: string;
   subtitle: string;
   current: string;
+  /** A page-specific header that replaces the standard title block (must contain the page h1). */
+  hero?: ReactNode;
+  /** Optional quick action rendered beside the standard page title. */
+  headerActions?: ReactNode;
   children: ReactNode;
 }) {
   const t = useT();
@@ -109,7 +115,7 @@ export function StudentShell({
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="hidden flex-col border-e border-[#e4e9f2] bg-white/95 px-3.5 pb-4 pt-5 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="hidden flex-col border-e border-[#e4e9f2] bg-[linear-gradient(180deg,#ffffff_0%,#fcfdff_58%,#f3f8ff_100%)] px-3.5 pb-4 pt-5 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen">
         <Link
           href="/student"
           className="flex items-center gap-2.5 rounded-xl px-2 py-1.5"
@@ -130,7 +136,7 @@ export function StudentShell({
           </span>
         </Link>
 
-        <div className="mt-4 rounded-xl border border-[#e8edf5] bg-[#f8fafc] px-3 py-2.5">
+        <div className="mt-4 rounded-2xl border border-[#e6edf7] bg-[linear-gradient(160deg,#ffffff_0%,#f5f9ff_100%)] px-3 py-3 shadow-[inset_0_1px_0_#ffffff]">
           <p className="text-[10px] font-medium uppercase tracking-[0.1em] text-[#7b8aa0]">
             {t("Enrolled at")}
           </p>
@@ -167,14 +173,14 @@ export function StudentShell({
                         aria-current={active ? "page" : undefined}
                         className={`group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-[12.5px] transition-colors duration-150 ${
                           active
-                            ? "bg-gradient-to-r from-[#eff6ff] to-[#f8fbff] font-semibold text-[#1d4ed8] shadow-[inset_0_0_0_1px_rgba(29,78,216,0.12)]"
-                            : "font-medium text-[#526077] hover:bg-[#f4f7fb] hover:text-[#0f172a]"
+                            ? "bg-white font-semibold text-[#1d4ed8] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_24px_-18px_rgba(29,78,216,0.55)] ring-1 ring-[#dbeafe]"
+                            : "font-medium text-[#526077] hover:bg-[#f2f7fd] hover:text-[#0f172a]"
                         }`}
                       >
                         {active ? (
                           <span
                             aria-hidden
-                            className="absolute start-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-e-full bg-[#1d4ed8]"
+                            className="absolute start-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-e-full bg-gradient-to-b from-[#60a5fa] to-[#1d4ed8]"
                           />
                         ) : null}
                         <span
@@ -197,9 +203,9 @@ export function StudentShell({
         </nav>
 
         <div className="mt-3 border-t border-[#eef2f7] pt-3">
-          <div className="rounded-2xl border border-[#e8edf5] bg-[#f8fafc] p-3">
+          <div className="rounded-2xl border border-[#e6edf7] bg-[linear-gradient(180deg,#f8fbff_0%,#ffffff_100%)] p-3 shadow-[inset_0_1px_0_#ffffff]">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#dbeafe] to-[#eff6ff] text-[11px] font-bold text-[#1d4ed8] ring-2 ring-white">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1d4ed8] to-[#0b3b9e] text-[11px] font-bold text-white shadow-[0_6px_14px_-8px_rgba(29,78,216,0.9)] ring-2 ring-white">
                 {initials(profile.full_name)}
               </span>
               <div className="min-w-0">
@@ -278,12 +284,13 @@ export function StudentShell({
                 key={link.href}
                 href={link.href}
                 aria-current={current === link.href ? "page" : undefined}
-                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] transition ${
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[11.5px] transition ${
                   current === link.href
                     ? "border-[#bfdbfe] bg-[#eff6ff] font-semibold text-[#1d4ed8] shadow-[0_1px_2px_rgba(29,78,216,0.08)]"
                     : "border-transparent text-[#526077] hover:bg-[#f5f8fc]"
                 }`}
               >
+                <NavIcon path={moduleIcon(link.href)} className="h-3.5 w-3.5" />
                 {t(link.label)}
               </Link>
             ))}
@@ -313,20 +320,40 @@ export function StudentShell({
           tabIndex={-1}
           className="app-main mx-auto w-full max-w-[1160px] px-4 py-6 pb-28 outline-none sm:px-7 lg:px-9 lg:py-8"
         >
-          <header className="mb-7 max-w-3xl">
-            <h1 className="display text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#0f172a] sm:text-[32px]">
-              {title}
-            </h1>
-            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#5b6b82]">
-              {subtitle}
-            </p>
-          </header>
+          {hero ? (
+            hero
+          ) : (
+            <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
+              <div className="max-w-3xl">
+                <span
+                  aria-hidden
+                  className="mb-3 block h-1 w-9 rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#3b82f6] to-[#93c5fd]"
+                />
+                <h1 className="display text-[26px] font-semibold leading-[1.15] tracking-[-0.03em] text-[#0f172a] sm:text-[32px]">
+                  {title}
+                </h1>
+                <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#5b6b82]">
+                  {subtitle}
+                </p>
+              </div>
+              {headerActions ? (
+                <div className="shrink-0">{headerActions}</div>
+              ) : null}
+            </header>
+          )}
           {children}
 
-          <footer className="mt-12 border-t border-[#e2e8f1] pt-6">
-            <div className="flex flex-wrap items-start justify-between gap-5">
+          <footer className="mt-12">
+            <div className="flex flex-wrap items-start justify-between gap-5 rounded-2xl border border-[#e3e8f1] bg-white/75 px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] backdrop-blur">
               <div className="max-w-3xl">
-                <p className="text-[12px] font-semibold text-[#334155]">
+                <p className="flex items-center gap-2 text-[12px] font-semibold text-[#334155]">
+                  <span
+                    aria-hidden
+                    dir="ltr"
+                    className="flex h-5 w-5 items-center justify-center rounded-md bg-gradient-to-br from-[#2563eb] to-[#0b3b9e] text-[8px] font-bold text-white shadow-[0_4px_10px_-6px_rgba(29,78,216,0.9)]"
+                  >
+                    A+
+                  </span>
                   {t("About AcademiA+")}
                 </p>
                 <p className="mt-1.5 text-[11.5px] leading-relaxed text-[#5b6b82]">

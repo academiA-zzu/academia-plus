@@ -15,12 +15,15 @@ import type { ReactNode } from "react";
 export function Card({
   title,
   action,
+  icon,
   children,
   className = "",
   bodyClassName = "",
 }: {
   title?: string;
   action?: ReactNode;
+  /** Optional leading icon; when omitted the blue accent bar marks the title. */
+  icon?: ReactNode;
   children: ReactNode;
   className?: string;
   bodyClassName?: string;
@@ -32,11 +35,17 @@ export function Card({
       {title ? (
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="flex min-w-0 items-center gap-2 text-[13.5px] font-semibold tracking-[-0.01em] text-[#0f172a]">
-            <span
-              aria-hidden
-              className="h-3.5 w-[3px] shrink-0 rounded-full bg-[#1d4ed8]/80"
-            />
-            {title}
+            {icon ? (
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#dbeafe] bg-[#eff6ff] text-[#1d4ed8]">
+                {icon}
+              </span>
+            ) : (
+              <span
+                aria-hidden
+                className="h-3.5 w-[3px] shrink-0 rounded-full bg-[#1d4ed8]/80"
+              />
+            )}
+            <span className="truncate">{title}</span>
           </h2>
           {action ? <div className="shrink-0">{action}</div> : null}
         </div>
@@ -83,10 +92,10 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-[#d8e0eb] bg-[linear-gradient(180deg,#fbfcfe_0%,#f6f8fb_100%)] px-5 py-9 text-center">
+    <div className="rounded-2xl border border-dashed border-[#d7e2f0] bg-[linear-gradient(180deg,#fcfdff_0%,#f4f8fd_100%)] px-5 py-9 text-center">
       <span
         aria-hidden
-        className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-[#e3e8f1] bg-white text-[#64748b] shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
+        className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl border border-[#dbeafe] bg-white text-[#1d4ed8] shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_22px_-18px_rgba(29,78,216,0.55)]"
       >
         <svg
           viewBox="0 0 24 24"

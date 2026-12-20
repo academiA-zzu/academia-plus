@@ -752,3 +752,79 @@ html[dir="rtl"] .mr-auto {
     transform: translateX(50%);
   }
 }
+
+/* ---------- Student portal design layer ----------
+   A shared visual layer for the student workspace: branded navy hero panels,
+   softer elevated surfaces and consistent keyboard focus. Everything here is
+   decorative or shared; each page still owns its own content and layout. */
+.student-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #1d3357;
+  background:
+    radial-gradient(
+      1100px 380px at 100% -30%,
+      rgba(59, 130, 246, 0.36),
+      transparent 60%
+    ),
+    radial-gradient(
+      760px 340px at -5% 125%,
+      rgba(14, 165, 233, 0.22),
+      transparent 62%
+    ),
+    linear-gradient(135deg, #081a36 0%, #0d2750 48%, #143a7c 100%);
+  box-shadow:
+    0 1px 2px rgba(8, 24, 48, 0.12),
+    0 26px 54px -34px rgba(8, 24, 48, 0.72);
+}
+
+.student-hero::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  background: linear-gradient(180deg, #60a5fa, #3b82f6, #1d4ed8);
+  pointer-events: none;
+}
+
+.hero-grid-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.55;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(125% 125% at 100% 0%, #000 6%, transparent 72%);
+}
+
+.hero-aurora {
+  animation: hero-aurora-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes hero-aurora-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+  }
+}
+
+/* A quiet focus outline for links, buttons and disclosures inside the
+   workspace; inputs keep their own ring styles. */
+.app-main a:focus-visible,
+.app-main button:focus-visible,
+.app-main summary:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-aurora {
+    animation: none;
+  }
+}

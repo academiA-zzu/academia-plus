@@ -39,19 +39,31 @@ export function InfoCard({
 
   return (
     <div ref={box} className={`relative ${className}`}>
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-[#e5e7eb] bg-white px-4 py-2.5">
-        <span className="text-[11.5px] font-medium text-[#475569]">
-          {title}
+      <div
+        className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 transition ${
+          open
+            ? "border-[#bfdbfe] bg-[#f5f9ff]"
+            : "border-[#e3e8f1] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+        }`}
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <span
+            aria-hidden
+            className="h-3.5 w-[3px] shrink-0 rounded-full bg-[#1d4ed8]/80"
+          />
+          <span className="truncate text-[12.5px] font-semibold text-[#1e293b]">
+            {title}
+          </span>
         </span>
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-label={`${title} — information`}
-          className={`flex h-6 w-6 items-center justify-center rounded-full border text-[11px] font-semibold transition ${
+          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold transition ${
             open
-              ? "border-[#1d4ed8] bg-[#1d4ed8] text-white"
-              : "border-[#cbd5e1] text-[#1d4ed8] hover:bg-[#eff6ff]"
+              ? "border-[#1d4ed8] bg-[#1d4ed8] text-white shadow-[0_6px_14px_-8px_rgba(29,78,216,0.9)]"
+              : "border-[#cbd8e8] bg-white text-[#1d4ed8] hover:border-[#93c5fd] hover:bg-[#eff6ff]"
           }`}
         >
           i
@@ -59,7 +71,7 @@ export function InfoCard({
       </div>
 
       {open ? (
-        <div className="motion-panel absolute end-0 z-40 mt-2 w-[min(22rem,90vw)] rounded-xl border border-[#e5e7eb] bg-white p-4 text-[12px] leading-relaxed text-[#475569] shadow-[0_24px_50px_-24px_rgba(20,37,61,0.45)]">
+        <div className="motion-panel absolute end-0 z-40 mt-2 w-[min(22rem,90vw)] rounded-2xl border border-[#dbe4f0] bg-white p-4 text-[12px] leading-relaxed text-[#475569] shadow-[0_24px_50px_-24px_rgba(15,23,42,0.45)]">
           {children}
         </div>
       ) : null}

@@ -3424,6 +3424,54 @@ const phrases: Record<string, Translation> = {
     ar: "انقر في أي مكان للمتابعة",
     fr: "Touchez n'importe où pour continuer",
   },
+  "Needs your attention": {
+    zh: "需要你留意",
+    bn: "আপনার মনোযোগ প্রয়োজন",
+    ar: "يحتاج إلى انتباهك",
+    fr: "À votre attention",
+  },
+  "You're all caught up.": {
+    zh: "目前没有需要处理的事项。",
+    bn: "এই মুহূর্তে আপনার কোনো বাকি কাজ নেই।",
+    ar: "لا يوجد ما يستدعي انتباهك الآن.",
+    fr: "Vous êtes à jour.",
+  },
+  "Mark attendance": {
+    zh: "标记出勤",
+    bn: "উপস্থিতি দিন",
+    ar: "تسجيل الحضور",
+    fr: "Marquer la présence",
+  },
+  "All your tools, one login": {
+    zh: "所有工具，一次登录",
+    bn: "সব টুল, এক লগইন",
+    ar: "كل أدواتك بتسجيل دخول واحد",
+    fr: "Tous vos outils, une seule connexion",
+  },
+  "Private note to a teacher": {
+    zh: "给老师的私信",
+    bn: "শিক্ষককে ব্যক্তিগত বার্তা",
+    ar: "رسالة خاصة إلى أستاذك",
+    fr: "Message privé à un enseignant",
+  },
+  "Leave decisions and warnings": {
+    zh: "请假决定与提醒",
+    bn: "ছুটির সিদ্ধান্ত ও সতর্কতা",
+    ar: "قرارات الإجازة والتنبيهات",
+    fr: "Décisions de congé et alertes",
+  },
+  "Expiring soon": {
+    zh: "即将到期",
+    bn: "শিগগিরই মেয়াদ শেষ",
+    ar: "تنتهي قريبًا",
+    fr: "Expire bientôt",
+  },
+  "Awaiting review": {
+    zh: "等待审核",
+    bn: "পর্যালোচনার অপেক্ষায়",
+    ar: "قيد المراجعة",
+    fr: "En attente de validation",
+  },
 };
 
 function interpolate(text: string, vars?: Record<string, string | number>) {

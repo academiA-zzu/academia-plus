@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-20",
+  "build": "local production build on http://localhost:3111",
+  "scope": "Student portal UI upgrade: dashboard command-center hero, attention cards, restyled shared cards/shell/footer, RTL-safe decorative artwork and focus styles; data logic, permissions, offline handling and forms unchanged",
+  "staticChecks": {
+    "tsc": "clean",
+    "vitest": { "files": 11, "tests": 113, "passed": 113 },
+    "i18n": { "dictionaryKeys": 644, "phrasesUsed": 468, "missing": 0 },
+    "nextBuild": "success"
+  },
+  "changedFiles": [
+    "app/globals.css",
+    "app/student/page.tsx",
+    "components/InfoCard.tsx",
+    "components/StudentShell.tsx",
+    "components/student-ui.tsx",
+    "components/ui.tsx",
+    "lib/i18n.ts",
+    "docs/test-evidence/student-portal-ui-2026-12-20.md",
+    "docs/test-evidence/student-portal-ui-2026-12-20.json"
+  ],
+  "uiChanges": {
+    "dashboardHero": "Branded navy-to-blue student-hero with blueprint grid, contour SVG, reduced-motion-aware aurora, oversized A+ watermark, status pills, translated greeting, date/week/time line and four quick actions.",
+    "attention": "Card listing below-75% attendance, expiring documents, unread alerts and pending leave from the student's own rows, with a caught-up state when empty.",
+    "statTiles": "Four linked summary tiles with icon chips and hover accent line, existing values and labels kept.",
+    "identityContact": "Passport/visa/phone tiles restyled with icon labels, tabular numbers and existing X1 permit note.",
+    "moduleDirectory": "Study / Records / Support module cards with section rules, colour-coded icons, EMA mark, arrow hover affordance and focus outlines.",
+    "sharedCards": "Card has an optional icon slot and softer elevation; EmptyState has a larger blue-tinted icon tile; InfoCard uses the shared accent bar and rounded popover.",
+    "studentShell": "Sidebar gradient surface and active nav pill, reworked university/account cards, header accent rule, rounded footer with A+ mark, mobile nav icons, optional hero/headerActions slots.",
+    "designTokens": "Shared .student-hero, .hero-grid-lines, .hero-aurora and .app-main :focus-visible outline rules; aurora animation disabled under prefers-reduced-motion.",
+    "i18n": "Added 8 keys (Needs your attention, You're all caught up., Mark attendance, All your tools, one login, Private note to a teacher, Leave decisions and warnings, Expiring soon, Awaiting review) in zh/bn/ar/fr; dashboard greeting uses t(greeting)."
+  },
+  "browserChecks": {
+    "desktop": {
+      "viewport": { "width": 1440, "height": 1050 },
+      "pagesCaptured": 13,
+      "allPagesScrollWidth": 1440,
+      "dashboardHeight": 2349,
+      "pageErrors": 0
+    },
+    "dashboard": {
+      "h1": "Good evening, Kenza",
+      "adviceFontSize": "14px",
+      "adviceBelowRingAt390": true,
+      "scrollWidthAt390": 390,
+      "mobileHeight": 4334
+    },
+    "arabicRtl": {
+      "dir": "rtl",
+      "dashboardScrollWidth": 1440,
+      "dashboardHeight": 2362,
+      "h1": "مساء الخير, Kenza",
+      "attendanceScrollWidth": 1440,
+      "profileScrollWidth": 1440,
+      "coursePlanScrollWidth": 1440,
+      "mobileScrollWidth": 390,
+      "pageErrors": 0
+    }
+  },
+  "regression": {
+    "checkMobile": {
+      "script": "scripts/check-mobile.mjs (navigation wait changed from networkidle to load in scratch)",
+      "en": { "checks": "15/15", "pagesPassed": 14, "supportMarkTucksAway": true },
+      "ar": { "checks": "15/15", "pagesPassed": 14, "rtl": true, "supportMarkTucksAway": true }
+    },
+    "sweepRoutes": {
+      "studentChecked": 16,
+      "facultyChecked": 12,
+      "adminChecked": 9,
+      "studentIssues": 0,
+      "facultyIssues": 0,
+      "adminIssues": 0,
+      "otherFaculty": { "seesKenzaOnProgress": false, "seesPassportNumber": false, "seesPassportForm": false },
+      "studentOnFacultyPage": { "identityPath": "/student", "seesPassportForm": false, "seesFacultyEditorHeading": false }
+    },
+    "bugSweep": {
+      "documentOverflow": 0,
+      "profilePermitLabelNearVisa": true,
+      "profileClipped": ["sr-only: Contact and support"],
+      "scanControls": [],
+      "guardNote": "1.5 s wait landed on /faculty and /admin before the slow server redirect finished; a 5 s follow-up landed on /student with the dashboard heading, matching sweep-routes.mjs."
+    },
+    "akibFixes": {
+      "profileTranslatedEnZhAr": true,
+      "longNameNotClipped": true,
+      "documentSpecificFileInputNames": true,
+      "leaveProfileLinks": 3,
+      "leaveProfileLinkAboveDownloads": true,
+      "attendanceAdviceFontSize": "14px",
+      "attendanceAdviceBelowRingAt390": true,
+      "unmaskedDocumentNumbersOnDashboard": false
+    }
+  },
+  "visualReview": {
+    "screenshots": [
+      "/tmp/nk-portal-before/today-desktop.png",
+      "/tmp/nk-portal-after/today-desktop.png",
+      "/tmp/nk-portal-after/today-mobile.png",
+      "/tmp/nk-portal-final/today-desktop-full.png",
+      "/tmp/nk-portal-final/today-mobile-full.png",
+      "/tmp/nk-portal-after-rtl/today-desktop.png",
+      "/tmp/nk-portal-after-rtl/today-mobile.png",
+      "/tmp/nk-portal-after/attendance-desktop.png",
+      "/tmp/nk-portal-after/routine-desktop.png",
+      "/tmp/nk-portal-after/course-plan-desktop.png",
+      "/tmp/nk-portal-after/ema-desktop.png",
+      "/tmp/nk-portal-after/profile-desktop.png",
+      "/tmp/nk-portal-after/leave-desktop.png",
+      "/tmp/nk-portal-after/results-desktop.png"
+    ],
+    "notes": [
+      "The dashboard now has a clear hierarchy: hero and quick actions, what needs attention, next class and attendance, identity tiles, stats, today and notices, then the grouped module directory.",
+      "The new shell, cards and empty states apply consistently to all student pages, including pages whose inner controls were left as they were.",
+      "Arabic RTL mirrors the sidebar, hero and cards with no horizontal overflow."
+    ]
+  },
+  "notExercised": [
+    "Live Vercel domain remains unreachable from the agent network; NK should review the deployed student portal.",
+    "Pre-existing hardcoded English strings in messages and activities pages were left untouched in this visual pass."
+  ]
+}
