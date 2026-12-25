@@ -21,10 +21,8 @@
  * ("North 4-302" is North Building 4), so a room number on the routine page
  * leads to the right entry here.
  *
- * One building is still unplaced. The timetable names a "Middle Building"
- * (rooms 2313 and 3405) that OpenStreetMap has no record of, so its coordinate
- * is null and the map lists it for confirmation instead of dropping a pin on a
- * guess.
+ * Every displayed place has a real coordinate; the campus map never drops a
+ * pin on a guessed position.
  */
 export type CampusPlaceKind =
   "teaching" | "dining" | "sport" | "landmark" | "service";
@@ -185,16 +183,6 @@ export const zzuCampusPlaces: CampusPlace[] = [
     lat: 34.81583,
     lng: 113.53065,
     source: OSM,
-  },
-  {
-    id: "middle",
-    name: "Middle Building",
-    nameZh: "中核教学区",
-    kind: "teaching",
-    lat: null,
-    lng: null,
-    rooms: ["Middle Building 2313", "Middle Building 3405", "Lab 2313"],
-    source: "Official 2026 timetable room labels",
   },
   {
     id: "foreign-languages",

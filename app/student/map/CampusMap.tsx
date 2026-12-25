@@ -19,8 +19,6 @@ type RouteInfo = {
   duration: number;
 };
 
-type Confirmed = { name: string; lat: number; lng: number };
-
 const KIND_COLOR: Record<CampusPlaceKind, string> = {
   teaching: "#1d4ed8",
   dining: "#b45309",
@@ -64,8 +62,6 @@ const toneDot: Record<Status["tone"], string> = {
 const PANEL =
   "rounded-2xl border border-[#e3e8f1] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_34px_-28px_rgba(15,23,42,0.3)]";
 
-const CONFIRM_KEY = "academia_confirmed_buildings";
-
 /**
  * The campus map shows only the student's own university.
  *
@@ -103,13 +99,12 @@ export function CampusMap({
   const destRef = useRef<import("leaflet").CircleMarker | null>(null);
   const routeRef = useRef<import("leaflet").GeoJSON | null>(null);
   const pickRef = useRef<"none" | "me" | "destination">("none");
-  const confirmRef = useRef<string | null>(null);
   const filterRef = useRef<"all" | CampusPlaceKind>("all");
   const declutterRef = useRef<() => void>(() => {});
 
   const [status, setStatus] = useState<Status>({
     tone: "idle",
-    text: t("Location is opt-in. It is read once and never stored."),
+    text: "",
   });
   const [pick, setPick] = useState<"none" | "me" | "destination">("none");
   const [coords, setCoords] = useState<string | null>(null);
@@ -123,8 +118,6 @@ export function CampusMap({
   const [limit, setLimit] = useState(14);
   const [zoom, setZoom] = useState(16);
   const [ready, setReady] = useState(false);
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const [confirmed, setConfirmed] = useState<Confirmed[]>([]);
 
   const placeMap = useMemo(
     () => new Map(places.map((place) => [place.id, place])),
@@ -136,22 +129,8 @@ export function CampusMap({
   }, [pick]);
 
   useEffect(() => {
-    confirmRef.current = confirming;
-  }, [confirming]);
-
-  useEffect(() => {
     filterRef.current = filter;
   }, [filter]);
-
-  // Confirmed positions are a local verification note, never a server write.
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(CONFIRM_KEY);
-      if (raw) setConfirmed(JSON.parse(raw) as Confirmed[]);
-    } catch {
-      // Private browsing can refuse storage; the tool still works in memory.
-    }
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,9 +161,9 @@ export function CampusMap({
         const marker = L.marker([place.lat, place.lng], {
           icon: L.divIcon({
             className: "",
-            html: `<span style="display:block;width:10px;height:10px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 1px 3px rgba(15,23,42,0.45)"></span>`,
-            iconSize: [10, 10],
-            iconAnchor: [5, 5],
+            html: `<span style="display:block;width:13px;height:13px;border-radius:9999px;background:${color};border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(15,23,42,0.14),0 2px 6px rgba(15,23,42,0.4)"></span>`,
+            iconSize: [16, 16],
+            iconAnchor: [8, 8],
           }),
           title: place.name,
         })
@@ -206,50 +185,14 @@ export function CampusMap({
       });
 
       map.on("click", (event) => {
-        const verifying = confirmRef.current;
-        if (verifying) {
-          const entry = {
-            name: verifying,
-            lat: event.latlng.lat,
-            lng: event.latlng.lng,
-          };
-          setConfirmed((previous) => {
-            const next = [
-              ...previous.filter((item) => item.name !== verifying),
-              entry,
-            ];
-            try {
-              window.localStorage.setItem(CONFIRM_KEY, JSON.stringify(next));
-            } catch {
-              // Keep it in memory if storage is unavailable.
-            }
-            return next;
-          });
-          setConfirming(null);
-          drawDestination({
-            lat: entry.lat,
-            lng: entry.lng,
-            label: verifying,
-          });
-          setStatus({
-            tone: "ok",
-            text: t("Position noted for {name}. Copy it when you are ready.", {
-              name: verifying,
-            }),
-          });
-          return;
-        }
-
         const mode = pickRef.current;
         if (mode === "none") return;
         if (mode === "me") {
           drawMe(event.latlng.lat, event.latlng.lng, null);
           setPick("none");
           setStatus({
-            tone: "warn",
-            text: t(
-              "Pinned by hand. This is your guess, not a GPS reading, and it stays on this device.",
-            ),
+            tone: "ok",
+            text: t("Location placed. Choose a destination from the list."),
           });
         } else {
           setDestination({
@@ -439,7 +382,7 @@ export function CampusMap({
       fillOpacity: 1,
     })
       .addTo(map)
-      .bindPopup(t("You — not stored"));
+      .bindPopup(t("Your location"));
 
     haloRef.current = L.marker([lat, lng], {
       icon: dot,
@@ -502,10 +445,7 @@ export function CampusMap({
     destRef.current = null;
     setRoute(null);
     setDestination(null);
-    setStatus({
-      tone: "idle",
-      text: t("Location is opt-in. It is read once and never stored."),
-    });
+    setStatus({ tone: "idle", text: "" });
   }
 
   async function fetchRoute(mode: "foot" | "bike") {
@@ -646,7 +586,7 @@ export function CampusMap({
       setPick("none");
       setStatus({
         tone: "ok",
-        text: t("Location found (±{n} m). Shown only on this device.", {
+        text: t("Location found (±{n} m).", {
           n: Math.round(position.coords.accuracy),
         }),
       });
@@ -707,17 +647,6 @@ export function CampusMap({
   const placed = places.filter(
     (place) => place.lat !== null && place.lng !== null,
   );
-  const pending = places.filter((place) => {
-    if (place.lat !== null && place.lng !== null) return false;
-    if (filter !== "all" && place.kind !== filter) return false;
-    if (!search) return true;
-    return (
-      place.name.toLowerCase().includes(search) ||
-      place.nameZh.includes(search) ||
-      (place.rooms ?? []).some((room) => room.toLowerCase().includes(search))
-    );
-  });
-
   const matches = placed.filter((place) => {
     if (filter !== "all" && place.kind !== filter) return false;
     if (!search) return true;
@@ -794,23 +723,14 @@ export function CampusMap({
                 </span>
               </span>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10.5px] font-medium text-white/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur">
-              <span
-                aria-hidden
-                className="h-2.5 w-2.5 rounded-full border-2 border-white bg-[#60a5fa] shadow-[0_0_0_3px_rgba(96,165,250,0.25)]"
-              />
-              {t("You — not stored")}
-            </span>
           </div>
         </div>
 
         <div className="relative bg-[#e9f0f8]" dir="ltr">
-          <div
-            className={pick !== "none" || confirming ? "cursor-crosshair" : ""}
-          >
+          <div className={pick !== "none" ? "cursor-crosshair" : ""}>
             <div
               ref={ref}
-              className="campus-map h-[420px] w-full sm:h-[560px]"
+              className="campus-map h-[430px] w-full sm:h-[600px]"
             />
           </div>
 
@@ -850,18 +770,12 @@ export function CampusMap({
             </svg>
           </div>
 
-          {pick !== "none" || confirming ? (
-            <div className="pointer-events-none absolute inset-x-3 top-14 z-[500] flex justify-center">
-              <p className="max-w-full rounded-xl border border-white/10 bg-[#071e48]/90 px-3.5 py-2 text-center text-[11.5px] leading-snug text-white shadow-[0_16px_36px_-16px_rgba(2,6,23,0.8)] backdrop-blur">
-                {confirming
-                  ? t("Tap the middle of {name} on the map.", {
-                      name: confirming,
-                    })
-                  : pick === "me"
-                    ? t(
-                        "Tap your position on the map. This pin never leaves your device.",
-                      )
-                    : t("Tap a building or the map to set a destination.")}
+          {pick !== "none" ? (
+            <div className="pointer-events-none absolute inset-x-3 top-3 z-[500] flex justify-center">
+              <p className="max-w-full rounded-xl border border-white/10 bg-[#071e48]/92 px-3.5 py-2 text-center text-[11.5px] leading-snug text-white shadow-[0_16px_36px_-16px_rgba(2,6,23,0.8)] backdrop-blur">
+                {pick === "me"
+                  ? t("Tap the map to place your location.")
+                  : t("Tap a building or the map to set a destination.")}
               </p>
             </div>
           ) : null}
@@ -895,15 +809,12 @@ export function CampusMap({
               onClick={() => {
                 const next = pick === "me" ? "none" : "me";
                 setPick(next);
-                setConfirming(null);
                 setStatus({
                   tone: "idle",
                   text:
                     next === "none"
-                      ? t("Location is opt-in. It is read once and never stored.")
-                      : t(
-                          "Tap the map to place yourself. Nothing is uploaded.",
-                        ),
+                      ? ""
+                      : t("Tap the map to place your location."),
                 });
               }}
               className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-[12px] font-semibold shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition duration-150 active:translate-y-px ${
@@ -976,17 +887,32 @@ export function CampusMap({
             ) : null}
           </div>
 
-          <p
-            role="status"
-            aria-live="polite"
-            className={`mt-3 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-[11.5px] leading-relaxed ${toneShell[status.tone]}`}
-          >
-            <span
-              aria-hidden
-              className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${toneDot[status.tone]}`}
-            />
-            <span>{status.text}</span>
-          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[10.5px] font-medium text-[#64748b]">
+            {KINDS.map((kind) => (
+              <span key={kind} className="inline-flex items-center gap-1.5">
+                <span
+                  aria-hidden
+                  className="h-2 w-2 rounded-full ring-2 ring-white"
+                  style={{ background: KIND_COLOR[kind] }}
+                />
+                {t(KIND_LABEL[kind])}
+              </span>
+            ))}
+          </div>
+
+          {status.text ? (
+            <p
+              role="status"
+              aria-live="polite"
+              className={`mt-3 flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-[11.5px] leading-relaxed ${toneShell[status.tone]}`}
+            >
+              <span
+                aria-hidden
+                className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${toneDot[status.tone]}`}
+              />
+              <span>{status.text}</span>
+            </p>
+          ) : null}
         </div>
       </section>
 
@@ -1234,7 +1160,6 @@ export function CampusMap({
 
           <ul className="mt-3 space-y-0.5">
             {shown.map((place) => {
-              const noted = confirmed.find((item) => item.name === place.name);
               const active = destination?.label === place.name;
               return (
                 <li
@@ -1258,11 +1183,6 @@ export function CampusMap({
                         .filter(Boolean)
                         .join(" · ")}
                     </p>
-                    {noted ? (
-                      <p className="tabular mt-0.5 text-[10px] text-emerald-700">
-                        {noted.lat.toFixed(5)}, {noted.lng.toFixed(5)}
-                      </p>
-                    ) : null}
                   </div>
                   <button
                     type="button"
@@ -1298,85 +1218,6 @@ export function CampusMap({
             </button>
           ) : null}
 
-          {pending.length > 0 ? (
-            <div className="mt-4 rounded-xl border border-dashed border-[#d8e2ee] bg-[#f8fafc] p-3.5">
-              <p className="flex items-center gap-1.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#7b8aa0]">
-                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-                {t("Not placed yet")}
-              </p>
-              {pending.map((place) => {
-                const noted = confirmed.find(
-                  (item) => item.name === place.name,
-                );
-                return (
-                  <div key={place.id} className="mt-3 first:mt-2">
-                    <p className="text-[12px] font-semibold text-[#1e293b]">
-                      {place.name}
-                      <span className="ms-1.5 text-[10.5px] font-normal text-[#64748b]">
-                        {place.nameZh}
-                      </span>
-                    </p>
-                    <p className="mt-0.5 text-[10.5px] text-[#64748b]">
-                      {(place.rooms ?? []).join(" · ")}
-                    </p>
-                    {noted ? (
-                      <div className="mt-1 flex flex-wrap items-center gap-2">
-                        <span className="tabular text-[10.5px] text-emerald-700">
-                          {noted.lat.toFixed(5)}, {noted.lng.toFixed(5)}
-                        </span>
-                        <a
-                          href={`https://www.openstreetmap.org/?mlat=${noted.lat}&mlon=${noted.lng}#map=19/${noted.lat}/${noted.lng}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="text-[10.5px] font-medium text-[#1d4ed8] hover:underline"
-                        >
-                          {t("Check on OpenStreetMap")}
-                        </a>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setConfirming(place.name);
-                          setPick("none");
-                        }}
-                        className={`mt-1 rounded-lg px-2 py-0.5 text-[11px] font-semibold transition ${
-                          confirming === place.name
-                            ? "bg-amber-100 text-[#92400e]"
-                            : "text-[#1d4ed8] hover:bg-[#eff6ff]"
-                        }`}
-                      >
-                        {confirming === place.name
-                          ? t("Tap the map now…")
-                          : t("Set its position")}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
-
-          {confirmed.length > 0 ? (
-            <button
-              type="button"
-              onClick={() =>
-                copyText(
-                  confirmed
-                    .map(
-                      (item) =>
-                        `${item.name}: ${item.lat.toFixed(6)}, ${item.lng.toFixed(6)}`,
-                    )
-                    .join("\n"),
-                )
-              }
-              className="mt-3 flex min-h-[38px] w-full items-center justify-center rounded-xl border border-[#bfdbfe] bg-[#eff6ff]/60 px-3 py-2 text-[11.5px] font-semibold text-[#1d4ed8] transition hover:border-[#1d4ed8] hover:bg-[#eff6ff]"
-            >
-              {copied
-                ? t("Copied")
-                : t("Copy {n} confirmed positions", { n: confirmed.length })}
-            </button>
-          ) : null}
         </section>
       </div>
     </div>

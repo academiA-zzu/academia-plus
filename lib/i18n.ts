@@ -1878,6 +1878,12 @@ const phrases: Record<string, Translation> = {
     ar: "اضغط على موقعك في الخريطة. هذه العلامة لا تغادر جهازك.",
     fr: "Touchez votre position sur la carte. Ce repère ne quitte jamais votre appareil.",
   },
+  "Tap the map to place your location.": {
+    zh: "点击地图标记你的位置。",
+    bn: "মানচিত্রে ক্লিক করে আপনার অবস্থান বসান।",
+    ar: "انقر على الخريطة لتحديد موقعك.",
+    fr: "Cliquez sur la carte pour placer votre position.",
+  },
   "Location is opt-in. It is read once and never stored.": {
     zh: "位置需主动开启，只读取一次，从不保存。",
     bn: "অবস্থান ঐচ্ছিক। একবার পড়া হয় এবং কখনও সংরক্ষণ করা হয় না।",
@@ -1889,6 +1895,18 @@ const phrases: Record<string, Translation> = {
     bn: "আপনি — সংরক্ষিত নয়",
     ar: "أنت — غير محفوظ",
     fr: "Vous — non conservé",
+  },
+  "Location found (±{n} m).": {
+    zh: "已定位（±{n} 米）。",
+    bn: "অবস্থান পাওয়া গেছে (±{n} মি)।",
+    ar: "تم تحديد الموقع (±{n} م).",
+    fr: "Position trouvée (±{n} m).",
+  },
+  "Location placed. Choose a destination from the list.": {
+    zh: "位置已标记。请从列表中选择目的地。",
+    bn: "অবস্থান বসানো হয়েছে। তালিকা থেকে গন্তব্য বেছে নিন।",
+    ar: "تم تحديد الموقع. اختر وجهة من القائمة.",
+    fr: "Position placée. Choisissez une destination dans la liste.",
   },
   "Location found (±{n} m). Shown only on this device.": {
     zh: "已找到位置（±{n} 米）。仅在此设备显示。",

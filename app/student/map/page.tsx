@@ -67,20 +67,6 @@ export default async function MapPage() {
         university={profile.university ?? t("University")}
       />
 
-      <p className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#e3e8f1] bg-white/75 px-4 py-3 text-[11px] leading-relaxed text-[#526077] shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-        <span
-          aria-hidden
-          className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#dbeafe] bg-[#eff6ff] text-[10px] font-bold text-[#1d4ed8]"
-        >
-          i
-        </span>
-        <span>
-          {t(
-            "Building positions come from OpenStreetMap, so each pin sits on the real footprint. The tiles underneath keep their original place labels; the English names are drawn by AcademiA+.",
-          )}
-        </span>
-      </p>
-
       {isZzu ? (
         <details className="group mt-4 overflow-hidden rounded-2xl border border-[#e3e8f1] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_14px_34px_-28px_rgba(15,23,42,0.3)]">
           <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-[12.5px] font-semibold text-[#0f172a] transition hover:bg-[#f8fafc] sm:px-5 [&::-webkit-details-marker]:hidden">
